@@ -268,12 +268,23 @@ export function parseOrderText(text: string): ParsedOrder {
 }
 
 export function isAffirmative(text: string): boolean {
-  const t = text.trim().toLowerCase();
+  const t = text.trim().toLowerCase().replace(/[.!,?]+$/g, '').trim();
   if (!t) return false;
-  if (/^(no|nope|nahi|nahin|nai|cancel|stop|wait|mat karo|ruko)\b/.test(t)) return false;
-  return /^(yes|y|yeah|yep|ya|yup|sure|ok|okay|confirm(?:ed)?|place it|place order|order it|do it|go ahead|proceed|haan|han|ha|haan ji|theek hai|thik hai|thik|karo|kar do|order karo|confirm karo|bilkul|done|please do)\b/.test(
-    t,
-  );
+  // Standalone, unambiguous yes only. Any trailing condition/edit makes it ambiguous.
+  if (/\b(but|lekin|par|however|wait|change|remove|make|quantity|don'?t|dont|not|unless|except)\b/.test(t)) {
+    return false;
+  }
+  if (isNegative(t)) return false;
+  const core = t.replace(/\s+(please|ji|now|thanks)$/g, '').trim();
+  const allowed = new Set([
+    'yes', 'y', 'yeah', 'yep', 'ya', 'yup', 'sure', 'ok', 'okay',
+    'confirm', 'confirmed', 'place it', 'place order', 'order it', 'do it',
+    'go ahead', 'proceed', 'haan', 'han', 'ha', 'haan ji', 'theek hai',
+    'thik hai', 'thik', 'karo', 'kar do', 'order karo', 'confirm karo',
+    'bilkul', 'done', 'please do', 'haan kar do', 'haan karo', 'haan ji karo',
+    'yes, place it', 'yes place it', 'place it', 'place order', 'order it',
+  ]);
+  return allowed.has(core);
 }
 
 export function isNegative(text: string): boolean {

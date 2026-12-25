@@ -1,3 +1,5 @@
+import { config } from './config';
+
 // Email sender with one small interface and three drivers: Brevo, Resend and console.
 // Set BREVO_API_KEY (preferred) or RESEND_API_KEY plus MAIL_FROM to send real email.
 // When no real driver is configured, the console driver logs the message (including the code)
@@ -127,6 +129,9 @@ export const brevoMailDriver: MailDriver = {
 export function mailDriver(): MailDriver {
   if (process.env.BREVO_API_KEY && process.env.MAIL_FROM) return brevoMailDriver;
   if (process.env.RESEND_API_KEY && process.env.MAIL_FROM) return resendMailDriver;
+  if (config.isProduction && !config.allowConsoleMail) {
+    throw new Error('A real mail driver (BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM) is required in production.');
+  }
   return consoleMailDriver;
 }
 

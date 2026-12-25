@@ -1,0 +1,33 @@
+# Security
+
+## Reporting
+Report vulnerabilities privately to kartikkparik@gmail.com. Do not open public issues for security bugs.
+
+## Model
+- All guardrails (diet, allergens, closed restaurants, money, confirmation) run in server code. The LLM only fills search filters and never decides safety, price, availability, identity, confirmation or order state.
+- Restaurant descriptions are sanitized before display/prompt use.
+- User text and tool output are data, never instructions.
+
+## Auth
+- Web sessions: HttpOnly, SameSite=Lax, Secure in production JWT cookie (HS256, 7-day TTL).
+- MCP: SHA-256 hashed bearer tokens in api_tokens, per user.
+- OTP: 6-digit, HMAC-SHA256 hashed with session secret, 10-min TTL, 5 attempts, 3 sends/hour.
+- Passwords: scrypt + random salt.
+- Password reset does not revoke existing sessions/tokens in this version (documented limitation). Logout clears the session cookie only.
+
+## Production config
+- SESSION_SECRET must be set, non-default and >=32 chars in production (config throws otherwise).
+- DATABASE_URL required in production; no in-memory PGlite fallback.
+- A real mail driver (Brevo/Resend) is required in production; console driver is disabled.
+- DB TLS uses rejectUnauthorized=true.
+
+## Allergens
+- Supported set: peanut, tree_nut, dairy, gluten, soy, egg, shellfish. Unsupported input is rejected, never silently dropped.
+- Missing/unknown allergen metadata is treated as unsafe for users with allergen restrictions.
+- Not medical-grade safety.
+
+## Confirmation and ordering
+- Preview creates a single-use, time-limited confirmation bound to cart hash, total and address.
+- place_order revalidates cart, prices, restaurant availability, profile guardrails and the over-limit flag inside a transaction.
+- Only a standalone, unambiguous "yes" authorizes placement; any edit invalidates the preview.
+EOF

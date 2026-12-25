@@ -92,8 +92,19 @@ export interface GuardResult {
 /** Check one dish against the user's diet and allergens. */
 export function checkDish(dish: GuardSubject, profile: DietProfile): GuardResult {
   const userAllergens = normalizeAllergens(profile.allergens);
+  // Fail safe: unknown allergen labels are never dropped silently. If a dish
+  // carries an allergen we cannot map to the supported set, treat it as a
+  // potential hit for any user with allergen restrictions.
+  const unknownDishAllergens = (dish.allergens ?? []).filter((a) => normalizeAllergen(String(a)) === null && String(a).trim() !== '');
   const dishAllergens = normalizeAllergens(dish.allergens);
   const hits = dishAllergens.filter((a) => userAllergens.includes(a));
+  if (hits.length === 0 && unknownDishAllergens.length > 0 && userAllergens.length > 0) {
+    return {
+      ok: false,
+      code: 'ALLERGEN_BLOCKED',
+      reason: `"${dish.name}" contains an unverified allergen (${unknownDishAllergens.join(', ')}); treated as unsafe for your profile.`,
+    };
+  }
   if (hits.length > 0) {
     return {
       ok: false,
