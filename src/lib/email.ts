@@ -1,6 +1,7 @@
-// Email sender with one small interface and two drivers: Resend and console.
-// Set RESEND_API_KEY and MAIL_FROM to send real email. When either is missing,
-// the console driver logs the message (including the code) for local dev/tests.
+// Email sender with one small interface and three drivers: Brevo, Resend and console.
+// Set BREVO_API_KEY (preferred) or RESEND_API_KEY plus MAIL_FROM to send real email.
+// When no real driver is configured, the console driver logs the message (including the code)
+// for local dev/tests.
 
 export interface MailMessage {
   to: string;
@@ -10,7 +11,7 @@ export interface MailMessage {
 }
 
 export interface MailDriver {
-  readonly name: 'resend' | 'console';
+  readonly name: 'brevo' | 'resend' | 'console';
   send(mail: MailMessage): Promise<void>;
 }
 
@@ -41,7 +42,7 @@ export const consoleMailDriver: MailDriver = {
     if (devOutbox.length > DEV_OUTBOX_LIMIT) devOutbox.shift();
     console.info(
       `[email:dev] To: ${mail.to} | Subject: ${mail.subject}\n${mail.text}\n` +
-        '(Set RESEND_API_KEY and MAIL_FROM to send real email.)',
+        '(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)',
     );
   },
 };
@@ -81,8 +82,52 @@ export const resendMailDriver: MailDriver = {
   },
 };
 
+/** Pull the bare email address out of a "Name <addr>" or plain address string. */
+export function parseMailAddress(value: string): string {
+  const match = value.match(/<([^>]+)>/);
+  const addr = (match ? match[1] : value).trim();
+  return addr;
+}
+
+export const brevoMailDriver: MailDriver = {
+  name: 'brevo',
+  async send(mail: MailMessage) {
+    const apiKey = process.env.BREVO_API_KEY;
+    const from = process.env.MAIL_FROM;
+    if (!apiKey || !from) {
+      // Callers pick the console driver in this case; keep this guard for safety.
+      return consoleMailDriver.send(mail);
+    }
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': apiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'Twiggy Genie', email: parseMailAddress(from) },
+        to: [{ email: mail.to }],
+        subject: mail.subject,
+        textContent: mail.text,
+        htmlContent: mail.html,
+      }),
+    });
+    if (!res.ok) {
+      let detail = '';
+      try {
+        detail = (await res.text()).slice(0, 200);
+      } catch {
+        // ignore unreadable error body
+      }
+      throw new Error(`Brevo API error ${res.status}${detail ? `: ${detail}` : ''}`);
+    }
+  },
+};
+
 export function mailDriver(): MailDriver {
-  return process.env.RESEND_API_KEY && process.env.MAIL_FROM ? resendMailDriver : consoleMailDriver;
+  if (process.env.BREVO_API_KEY && process.env.MAIL_FROM) return brevoMailDriver;
+  if (process.env.RESEND_API_KEY && process.env.MAIL_FROM) return resendMailDriver;
+  return consoleMailDriver;
 }
 
 /** Send one email through the active driver. */

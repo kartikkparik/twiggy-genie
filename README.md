@@ -22,8 +22,8 @@
 | **Genie web app** | `app/page.tsx`, `components/Dashboard.tsx`, `app/dashboard.css`, `app/api/chat/route.ts`, `src/agent/*` | Redesigned dashboard workspace: streaming chat with a real tool activity timeline, dish cards, order preview/confirm card, live cart, order progress tracking, profile editor, mobile bottom tabs |
 | **Guardrails** | `src/lib/guardrails.ts`, `src/core/cart.ts`, `src/core/orders.ts` | Allergen and diet blocking, closed-restaurant blocking, ₹2,000 extra confirmation, confirmation id lifecycle, prompt-injection stripping |
 | **Evals** | `scripts/eval.ts`, `evals/results/latest.json` | Runs all 40 sample intents end to end and reports success, violations, tool calls, latency, cost |
-| **Auth + email OTP** | `app/api/auth/*`, `components/AuthScreen.tsx`, `src/core/verifications.ts`, `src/lib/email.ts` | Split-screen login/signup with email verification codes (10 min TTL, single use, 5 attempts, 3 sends/email/hour), password reset, Resend or console email driver |
-| **Tests** | `tests/*.test.ts` (Vitest + PGlite) | 61 tests for guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting |
+| **Auth + email OTP** | `app/api/auth/*`, `components/AuthScreen.tsx`, `src/core/verifications.ts`, `src/lib/email.ts` | Split-screen login/signup with email verification codes (10 min TTL, single use, 5 attempts, 3 sends/email/hour), password reset, Brevo (preferred), Resend or console email driver |
+| **Tests** | `tests/*.test.ts` (Vitest + PGlite) | 71 tests for guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting, email driver |
 | **Smoke tests** | `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts` | Real MCP SDK client checks against a running `/mcp`, and HTTP checks for auth + chat |
 
 ## Quick start (one command, zero external accounts)
@@ -37,7 +37,7 @@ npm run dev            # http://localhost:3000
 
 That's it. Without `DATABASE_URL`, the app uses an embedded Postgres-compatible database (**PGlite**) at `.data/pglite` and seeds itself from `data/` on first start (120 restaurants, 3,000 dishes). No LLM key is needed: the deterministic agent handles search, cart edits, clarification, preview and confirmation.
 
-Signup and password reset send a 6-digit email code. Without `RESEND_API_KEY` and `MAIL_FROM`, the local email driver logs the code to the server console, so local runs and tests need no mail account.
+Signup and password reset send a 6-digit email code. With `BREVO_API_KEY` (preferred) or `RESEND_API_KEY` plus `MAIL_FROM`, real email is sent; otherwise the local email driver logs the code to the server console, so local runs and tests need no mail account.
 
 Production-like local run:
 
@@ -49,7 +49,7 @@ npm run start          # http://localhost:3000
 Other commands:
 
 ```bash
-npm test               # 61 Vitest tests (in-memory PGlite, no external services)
+npm test               # 71 Vitest tests (in-memory PGlite, no external services)
 npm run eval           # 40 sample intents end to end (in-process) -> evals/results/latest.json
 # Live eval mode (BASE_URL=...) still uses the old single-step signup body; it needs an OTP update before use. In-process eval is the verified mode.
 npm run db:seed        # explicit seed (auto-seed also runs on first connection)
@@ -231,8 +231,9 @@ Copy `.env.example` to `.env.local` for local overrides. None are required for l
 | `AUTO_SEED` | No | Seed dataset on first connection (default `true`) |
 | `SESSION_SECRET` | Production | Long random string for session JWT signing |
 | `SESSION_TTL_SECONDS` | No | Session lifetime (default 7 days) |
-| `RESEND_API_KEY` | Optional (needed for real email) | Resend API key for signup and password-reset codes. Without it (or without `MAIL_FROM`), codes log to the server console |
-| `MAIL_FROM` | Optional (needed with `RESEND_API_KEY`) | Verified Resend sender, e.g. `Twiggy Genie <no-reply@your-domain>` |
+| `BREVO_API_KEY` | Optional (preferred for real email) | Brevo (Sendinblue) API key for signup and password-reset codes. Takes priority over Resend when set with `MAIL_FROM` |
+| `RESEND_API_KEY` | Optional (needed for real email) | Resend API key for signup and password-reset codes. Used when `BREVO_API_KEY` is not set |
+| `MAIL_FROM` | Optional (needed with `BREVO_API_KEY` or `RESEND_API_KEY`) | Verified sender, e.g. `Twiggy Genie <no-reply@your-domain>` |
 | `LLM_API_KEY` | No | Optional OpenAI-compatible key (Groq / Gemini / OpenRouter free tier) |
 | `LLM_BASE_URL` | No | Default `https://api.groq.com/openai/v1` |
 | `LLM_MODEL` | No | Default `llama-3.3-70b-versatile` |
@@ -257,7 +258,8 @@ Set these env vars in Vercel (Project → Settings → Environment Variables):
 | `SESSION_SECRET` | output of `openssl rand -hex 32` |
 | `AUTO_SEED` | `true` (seeds 120 restaurants + 3,000 dishes on first request) |
 | `RATE_LIMIT_ENABLED` | `true` |
-| `RESEND_API_KEY` | optional now; required for real email codes (free Resend account) |
+| `BREVO_API_KEY` | optional now; preferred for real email codes (free Brevo account) |
+| `RESEND_API_KEY` | optional now; alternative real email driver (free Resend account) |
 | `MAIL_FROM` | optional now; verified sender domain once supplied, e.g. `Twiggy Genie <no-reply@your-domain>` |
 | `LLM_API_KEY` | optional; leave empty to use the deterministic agent |
 | `LLM_BASE_URL`, `LLM_MODEL` | optional; only if using an LLM (Groq or Gemini OpenAI-compatible URL) |
