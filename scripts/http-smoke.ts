@@ -251,7 +251,7 @@ async function main() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: 'Alice', email, password: 'supersecret1', confirm_password: 'supersecret1' }),
   });
-  check('duplicate email is rejected', emailAgain.status === 400);
+  check('duplicate email returns generic signup shape (no enumeration)', emailAgain.status === 200);
 
   const me = await alice.request('/api/auth/me');
   check('session cookie reads profile', me.status === 200 && (await me.json()).user.email === email);

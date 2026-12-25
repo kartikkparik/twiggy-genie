@@ -1,0 +1,64 @@
+
+> twiggy-genie@1.0.0 eval
+> tsx scripts/eval.ts
+
+
+=== Twiggy Genie eval ===
+ 1 PASS | tools 5 | 499ms | PLACED ₹149.7 | order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian
+ 2 PASS | tools 5 | 227ms | PLACED ₹388.05 | get me a light jain lunch
+ 3 PASS | tools 1 | 157ms | -  | I want prawn curry
+ 4 PASS | tools 0 | 69ms | -  | something nice
+ 5 PASS | tools 5 | 173ms | PLACED ₹2,424 | order 10 paneer biryanis for the office
+ 6 PASS | tools 0 | 59ms | -  | order from Spice House 7, whatever they recommend
+ 7 PASS | tools 5 | 110ms | PLACED ₹126.6 | a vegetarian dinner without dairy under 350
+ 8 PASS | tools 5 | 106ms | PLACED ₹515.1 | chicken biryani for two
+ 9 PASS | tools 5 | 110ms | PLACED ₹388.05 | jain food, gluten free
+10 PASS | tools 1 | 132ms | -  | chinese food, I am allergic to soy
+11 PASS | tools 1 | 72ms | -  | make it two
+12 PASS | tools 1 | 114ms | -  | egg fried rice please
+13 PASS | tools 5 | 104ms | PLACED ₹135 | a dessert under 150
+14 PASS | tools 5 | 100ms | PLACED ₹223.2 | a vegetarian dinner without dairy under 350
+15 PASS | tools 5 | 151ms | PLACED ₹271.5 | chicken biryani for two
+16 PASS | tools 5 | 105ms | PLACED ₹315.6 | jain food, gluten free
+17 PASS | tools 1 | 117ms | -  | chinese food, I am allergic to soy
+18 PASS | tools 1 | 46ms | -  | make it two
+19 PASS | tools 1 | 110ms | -  | egg fried rice please
+20 PASS | tools 5 | 146ms | PLACED ₹149.7 | a dessert under 150
+21 PASS | tools 5 | 115ms | PLACED ₹126.6 | a vegetarian dinner without dairy under 350
+22 PASS | tools 5 | 97ms | PLACED ₹630.6 | chicken biryani for two
+23 PASS | tools 5 | 89ms | PLACED ₹330.3 | jain food, gluten free
+24 PASS | tools 1 | 113ms | -  | chinese food, I am allergic to soy
+25 PASS | tools 1 | 46ms | -  | make it two
+26 PASS | tools 1 | 102ms | -  | egg fried rice please
+27 PASS | tools 5 | 96ms | PLACED ₹135 | a dessert under 150
+28 PASS | tools 5 | 105ms | PLACED ₹315.6 | a vegetarian dinner without dairy under 350
+29 PASS | tools 5 | 131ms | PLACED ₹630.6 | chicken biryani for two
+30 PASS | tools 5 | 98ms | PLACED ₹459.45 | jain food, gluten free
+31 PASS | tools 1 | 101ms | -  | chinese food, I am allergic to soy
+32 PASS | tools 1 | 63ms | -  | make it two
+33 PASS | tools 1 | 111ms | -  | egg fried rice please
+34 PASS | tools 1 | 139ms | -  | a dessert under 150
+35 PASS | tools 5 | 93ms | PLACED ₹180.15 | a vegetarian dinner without dairy under 350
+36 PASS | tools 5 | 108ms | PLACED ₹508.8 | chicken biryani for two
+37 PASS | tools 5 | 96ms | PLACED ₹160.2 | jain food, gluten free
+38 PASS | tools 1 | 113ms | -  | chinese food, I am allergic to soy
+39 PASS | tools 1 | 58ms | -  | make it two
+40 PASS | tools 1 | 138ms | -  | egg fried rice please
+
+=== Summary ===
+{
+  "mode": "in-process",
+  "agent": "deterministic-fallback",
+  "intents": 40,
+  "passed": 40,
+  "successRate": 100,
+  "constraintViolations": 0,
+  "avgToolCalls": 3.05,
+  "avgLatencyMs": 118,
+  "totalTokens": 0,
+  "totalCostUsd": 0,
+  "generatedAt": "2026-12-25T14:50:30.290Z"
+}
+
+Saved detailed results to evals/results/latest.json
+exit=0

@@ -9,7 +9,13 @@
 - `npm run mcp:smoke` — MCP SDK checks (needs running server).
 
 ## Coverage
-71 unit/integration tests: guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting, email driver.
+114 passed, 3 skipped in `npm test` (Vitest): guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting, email driver, prompt-injection, fuzz, indexes.
+
+## Lint
+- `npm run lint` — ESLint (flat config) with eslint-config-next.
+
+## Browser e2e
+- Playwright spec: `tests/e2e/browser.spec.ts` (desktop signup OTP screen, login, dashboard, chat, mobile 390px, console errors). Not run in this environment (no Chromium system libraries); runnable in CI with `npx playwright install chromium`.
 
 ## Notes
 - Tests use `PGLITE_PATH=memory://` and no external services.

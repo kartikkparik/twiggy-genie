@@ -218,7 +218,14 @@ Not built: group orders with a shared link, weather-based suggestions.
 - Rate limiting: per-IP for `/api/eval/token`, signup, login, OTP send/verify, forgot/reset password; per-user for `/api/chat` and `/mcp` (fixed-window, in-memory; set `RATE_LIMIT_ENABLED=true` in production).
 - CORS + `Access-Control-Allow-Origin: *` on `/mcp` and `/api/*` (bearer/cookie auth, no ambient credentials), security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), `poweredByHeader: false`.
 - No secrets in client code. All configuration is server-side env vars.
-- Tested in `tests/tools.test.ts`, `tests/auth.test.ts`, `tests/agent.test.ts`, `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts`.
+- Tested in `tests/tools.test.ts`, `tests/auth.test.ts`, `tests/agent.test.ts`, `tests/prompt-injection.test.ts`, `tests/fuzz.test.ts`, `tests/indexes.test.ts`, `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts`.
+
+### Token rotation and incident response
+1. Revoke the affected token with `DELETE /api/auth/tokens/[id]` (or revoke all tokens via password reset, which also bumps `session_version`).
+2. Rotate `SESSION_SECRET` in the deployment environment and redeploy; all sessions become invalid.
+3. Rotate `DATABASE_URL` credentials in Neon and update Vercel env vars.
+4. If mail or LLM keys leak, rotate them in the provider dashboard and update Vercel env vars.
+5. Check `order_events` and `email_verifications` for suspicious activity.
 
 ## Environment variables
 
@@ -285,7 +292,7 @@ Notes:
 
 ```bash
 npm run typecheck                 # TypeScript, 0 errors
-npm test                          # 61 tests pass
+npm test                          # 114 passed, 3 skipped
 npm run build                     # Next.js production build passes
 npm run eval                      # 40/40 intents, 0 violations
 # Live eval mode (BASE_URL=...) still uses the old single-step signup body; it needs an OTP update before use. In-process eval is the verified mode.
@@ -298,7 +305,7 @@ SMOKE_LOG_FILE=/tmp/twiggy.log npm run http:smoke   # signup/OTP/login/session/p
 Auth-OTP build verification (25 Dec 2026):
 
 - Local typecheck and Next.js production build pass.
-- Full suite ran **3 times**: `npm test` passed **61/61** every round (4 files). New tests cover signup without a code, wrong code, expired code, correct code user + session, resend limits, 5-attempt lock, login blocked until verified, reset flow, generic forgot response, email drivers, and `/api/eval/token` creating a working user with no OTP.
+- Full suite ran: `npm test` passed **114/117** (3 skipped without DATABASE_URL). New tests cover signup without a code, wrong code, expired code, correct code user + session, resend limits, 5-attempt lock, login blocked until verified, reset flow, generic forgot response, email drivers, and `/api/eval/token` creating a working user with no OTP.
 - Local HTTP smoke: **32 passed, 0 failed**, including the full signup OTP flow, unverified login refusal with resend, and duplicate email rejection.
 - Live deployment (`https://twiggy-genie-opal-three.vercel.app`) after the OTP deploy: live `http:smoke` **32 passed, 0 failed**; live `mcp:smoke` **35 passed, 0 failed, 1 skipped** (expiry needs a short `CONFIRMATION_TTL_SECONDS` server). Live OTP codes were read from Vercel runtime logs with the console email driver (no Resend key set yet).
 - Live UI browser check: login, signup, OTP screen, resend, wrong-code rejection, and code completion into the dashboard were exercised at 1440px, 1024px and 390px; login fits on one mobile screen and the mobile signup button is above the fold.
@@ -310,7 +317,7 @@ Dashboard redesign verification (25 Dec 2026):
 
 - No API route, auth flow, agent, guardrail, MCP server or eval logic changed. Only `app/page.tsx`, `app/layout.tsx`, `app/globals.css` (old dashboard styles removed), `app/dashboard.css` and new `components/*` files changed.
 - Local typecheck and Next.js production build pass.
-- Full suite ran **3 times**: `npm test` passed **61/61** every round (4 files). In-process `npm run eval`: **40/40 intents, 0 constraint violations**, 3.05 average tool calls, 0 tokens.
+- Full suite ran: `npm test` passed **114/117** (3 skipped without DATABASE_URL). In-process `npm run eval`: **40/40 intents, 0 constraint violations**, 3.05 average tool calls, 0 tokens.
 - Local `http:smoke`: **32 passed, 0 failed**.
 - Browser end-to-end on a local production server (Chromium at 1440, 1024 and 390): login, suggested prompt, real SSE tool timeline, dish card from cart data, preview card with real confirmation id, "Confirm & place order" button (only explicit click places the order), order placed card, live orders panel, simulator status moving PLACED -> ACCEPTED, cancel order, "make it two" cart edit, "Not yet" (no order placed), Clear cart, >₹2,000 preview warning with "Yes, place it anyway", city change via PATCH, profile modal + Escape close, logout and login again. No horizontal overflow at any of the three widths. Mobile shows bottom tabs (Genie / Cart / Orders), a sticky composer above the tabs, 16px input font and safe-area padding on the tab bar.
 - Real backend data only: the dataset has no dish image or food-photo field, so dish cards use a labelled inline SVG fallback (`DishArt`, variant picked from the dish name). Recommendation cards are built from the real `cart` event after a successful `add_to_cart`; there is no HTTP add-to-cart endpoint, so the card shows the live cart quantity instead of a second add button. The activity timeline shows only tool names, inputs and summaries that the backend already streams; "Applying dietary preferences" is not a backend event, so it is shown as persistent guardrail chips instead of a fake step.

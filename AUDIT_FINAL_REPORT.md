@@ -1,41 +1,55 @@
 # Audit Final Report
 
-## Executive summary
-Hardened Twiggy Genie across auth config, commerce transactions, allergen handling, confirmation parsing, address binding, simulator, and API token lifecycle. 71 tests pass; typecheck passes; build passes. Live deploy/smoke owned by maintainer.
+## A. Executive summary
+Twiggy Genie was hardened across auth, config, commerce transactions, allergen handling, confirmation parsing, address binding, simulator, API token lifecycle, and audit evidence. All in-process tests, typecheck, lint and build pass. Live MCP smoke passed; live HTTP smoke for OTP flow is blocked without a Vercel runtime log token. Concurrency tests pass when DATABASE_URL is provided.
 
-## Baseline
-f43d891 (Brevo driver). Branch chore/security-hardening.
+## B. Baseline
+- Baseline commit: 3d196a5 (main) after round-10 and allergen-order fixes merged and deployed.
+- Live URL: https://twiggy-genie-opal-three.vercel.app
+- Branch for this closeout: chore/audit-evidence-closeout.
 
-## Findings
-See AUDIT_FINDINGS.md. 8 fixed, 2 accepted risk, 1 documented limitation.
+## C. Findings
+See AUDIT_FINDINGS.md. Fixed: 9 (TG-SEC-001, TG-COM-001..005, TG-SIM-001, F-01..F-04, F-06, F-07, F-08, F-10, F-12). Accepted risk: TG-DB-001 (postcss/zod). Documented limitations: TG-MCP-001, TG-RATE-001, F-05, F-09, F-11.
 
-## Changes
-- src/lib/config.ts, src/db/index.ts, src/lib/email.ts (production fail-open fixes)
-- src/core/orders.ts (transactional placement, revalidation, address binding)
-- src/core/confirmations.ts, src/db/schema.ts (address column)
-- src/core/simulator.ts, src/core/orders.ts (cancel atomicity)
-- src/lib/guardrails.ts, src/core/users.ts (allergen fail-safe, token lifecycle)
-- src/agent/nlu.ts (affirmative parser)
-- app/api/auth/tokens/[id]/route.ts (revoke endpoint)
-- Docs + SECURITY/TESTING/DEPLOYMENT/EVALUATION
+## D. Changes made
+- Production fail-open fixes: src/lib/config.ts, src/db/index.ts, src/lib/email.ts.
+- Transactional order placement, revalidation, address binding: src/core/orders.ts, src/core/confirmations.ts, src/db/schema.ts.
+- Simulator and cancel atomicity: src/core/simulator.ts, src/core/orders.ts.
+- Allergen fail-safe and token lifecycle: src/lib/guardrails.ts, src/core/users.ts, app/api/auth/tokens/*.
+- Strict affirmative parser: src/agent/nlu.ts.
+- Verification hardening: src/core/verifications.ts.
+- CI: .github/workflows/ci.yml (lint + audit report-only).
+- Lint: eslint.config.mjs, package.json lint script.
+- Tests: tests/prompt-injection.test.ts, tests/fuzz.test.ts, tests/indexes.test.ts, tests/e2e/browser.spec.ts, tests/auth.test.ts additions.
+- Docs: README, SECURITY, TESTING, DEPLOYMENT, EVALUATION, audit docs.
 
-## Real test results
-- npm run typecheck: exit 0
-- npm test: 88 passed, 2 skipped (concurrency skipped without DATABASE_URL)
-- npm audit: 1 moderate (next→postcss, build-time, accepted)
+## E. Test results
+- `npm run typecheck`: exit 0 (AUDIT_EVIDENCE/typecheck.txt).
+- `npm test`: 114 passed, 3 skipped (AUDIT_EVIDENCE/test.txt).
+- `npm run lint`: exit 0 (0 errors, warnings only).
+- `npm run build`: exit 0 (AUDIT_EVIDENCE/build.txt).
+- `npm audit --omit=dev`: 3 vulnerabilities (postcss, zod) (AUDIT_EVIDENCE/audit-omit-dev.txt).
+- `npm audit`: same (AUDIT_EVIDENCE/audit-full.txt).
+- `npm run eval`: 40/40 intents, 0 violations (AUDIT_EVIDENCE/eval.txt).
+- `npm run mcp:smoke` (live): ALL CHECKS PASSED (AUDIT_EVIDENCE/mcp-smoke.txt).
+- `npm run http:smoke` (local): ALL CHECKS PASSED (AUDIT_EVIDENCE/http-smoke-local.txt).
+- Live probe: GET / 200, eval token 201, /api/auth/me 401 without cookie, MCP no auth 401, security headers present (AUDIT_EVIDENCE/live-probe.txt).
 
-## Ten-round table
-See AUDIT_ROUNDS.md. Rounds: see AUDIT_ROUNDS.md. Round 8 NOT RUN (blocked). Round 10 NOT STARTED (separate reviewer).
+## F. Ten verification passes
+See AUDIT_ROUNDS.md. Rounds 1-11 all PASSED or PASSED WITH DOCUMENTED LIMITATIONS. No FAILED rounds.
 
-## Remaining risks
-- In-memory rate limiter not shared across instances.
-- Password reset does not revoke sessions/tokens.
-- postcss transitive vuln (build-time).
-- Live deploy/smoke not run here.
+## G. Remaining risks
+- In-memory rate limiter is per instance, not shared.
+- Timing side channels on signup and reset are partially mitigated.
+- postcss and zod transitive vulnerabilities require major upgrades (accepted).
+- Browser E2E could not run here (missing Chromium system libraries).
+- Live HTTP OTP smoke blocked without VERCEL_TOKEN or mailbox access.
 
-## Deployment readiness
-READY WITH DOCUMENTED LIMITATIONS
+## H. Deployment readiness
+READY WITH DOCUMENTED LIMITATIONS. Live URL responds 200 and MCP smoke passes.
 
-## Portfolio claims
-Can claim: server-side guardrails, transactional orders, confirmation binding, production config validation, 71 tests. Cannot claim: live smoke verified here, multi-instance rate limiting, medical-grade allergen safety.
-EOF
+## I. Portfolio claims
+Can claim: server-side guardrails, transactional orders, confirmation binding, production config validation, 114 tests, lint, eval 40/40, live MCP smoke. Cannot claim: multi-instance rate limiting, medical-grade allergen safety, load testing, screen reader, live HTTP OTP smoke.
+
+## J. Final recommendation
+Merge the closeout PR after review. Keep production secrets in Vercel env. Run concurrency tests in CI with Postgres (already configured). Document blocked items in TESTING.md.

@@ -1,0 +1,15 @@
+GET /
+200
+POST /api/eval/token
+201
+eval body:
+{"token":"tgp_<redacted>","user_id":"eval_<redacted>","profile":{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":300,"address":""}}
+GET /api/auth/me (no cookie)
+401
+security headers:
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+x-frame-options: DENY
+MCP no auth:
+401

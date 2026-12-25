@@ -13,7 +13,8 @@ Report vulnerabilities privately to kartikkparik@gmail.com. Do not open public i
 - MCP: SHA-256 hashed bearer tokens in api_tokens, per user.
 - OTP: 6-digit, HMAC-SHA256 hashed with session secret, 10-min TTL, 5 attempts, 3 sends/hour.
 - Passwords: scrypt + random salt.
-- Password reset does not revoke existing sessions/tokens in this version (documented limitation). Logout clears the session cookie only.
+- Password reset revokes all API tokens and bumps `session_version`, so old cookies and tokens stop working. Logout clears the session cookie only.
+- Token rotation: DELETE `/api/auth/tokens/[id]` revokes one token. README lists the incident response steps.
 
 ## Production config
 - SESSION_SECRET must be set, non-default and >=32 chars in production (config throws otherwise).
@@ -38,4 +39,5 @@ EOF
 - `POST /api/eval/token` is intentionally public for judges; it is rate-limited.
 - `/mcp` CORS allows any origin by design for the public MCP endpoint; auth is via bearer token.
 - Rate limiting is in-memory per instance and not shared across instances.
+- Timing side channels on signup and password reset are partially mitigated (dummy hash on unknown user) but not fully eliminated.
 - The OTP send-cap serialization uses `pg_advisory_xact_lock`, so the database connection must be a transaction-mode pooler (Neon's pooled endpoint is fine) or a direct connection, not a statement-level pooler.
