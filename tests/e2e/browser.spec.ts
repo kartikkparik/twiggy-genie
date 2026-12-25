@@ -229,7 +229,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
-    await expect(page.getByText(/order placed/i)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
   });
 
   test('21. order tracking', async ({ page }) => {
@@ -239,7 +239,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
-    await expect(page.getByText(/order placed/i)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
     await page.locator('#genie-input').fill('track my order');
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-order-card')).toBeVisible({ timeout: 15_000 });
@@ -252,7 +252,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
-    await expect(page.getByText(/order placed/i)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
     // cancel via orders panel
     await page.getByRole('button', { name: /cart & orders/i }).click();
     const cancelBtn = page.getByRole('button', { name: /cancel/i }).first();
@@ -271,7 +271,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page1.getByRole('button', { name: /send/i }).click();
     await expect(page1.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page1.getByRole('button', { name: /confirm & place order/i }).click();
-    await expect(page1.getByText(/order placed/i)).toBeVisible({ timeout: 20_000 });
+    await expect(page1.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
 
     const ctx2 = await browser.newContext();
     const page2 = await ctx2.newPage();
