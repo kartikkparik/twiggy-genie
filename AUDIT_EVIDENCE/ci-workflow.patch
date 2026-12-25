@@ -1,21 +1,16 @@
+# This patch was applied by commit 0bb3c15 on branch hardening/final-production-audit.
+# The original diff (below) is retained for evidence.
+
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index 518526e..2df1783 100644
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
-@@ -36,8 +36,8 @@ jobs:
-       - run: npm ci
-       - run: npm run typecheck
-       - run: npm run lint
--      - name: Security audit (report only, non-blocking)
+@@ -28,7 +28,7 @@ jobs:
+       - name: Security audit (report only, non-blocking)
 -        run: npm audit --omit=dev || true
-+      - name: Security audit (production dependencies, blocking)
 +        run: npm audit --omit=dev
        - name: Tests (PGlite)
          run: npm test
-       - name: Tests (real Postgres, includes concurrency)
-@@ -79,3 +79,10 @@ jobs:
-       - run: npx playwright install --with-deps chromium
-       - run: npm run build
+@@ -62,4 +62,11 @@ jobs:
        - run: npx playwright test
 +      - name: Upload Playwright report
 +        if: always()

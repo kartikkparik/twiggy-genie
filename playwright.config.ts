@@ -17,6 +17,7 @@ export default defineConfig({
       DATABASE_URL: process.env.DATABASE_URL || '',
       SESSION_SECRET: process.env.SESSION_SECRET || 'dev-only-change-me-please-use-a-long-random-string-xxxxxxxx',
       ALLOW_CONSOLE_MAIL: 'true',
+      E2E_TEST_MODE: 'true',
       RATE_LIMIT_ENABLED: 'false',
       AUTO_SEED: 'true',
     },
