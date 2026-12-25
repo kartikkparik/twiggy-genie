@@ -137,7 +137,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /save preferences/i }).click();
     await page.waitForTimeout(500);
     // verify guardrail chip updated
-    await expect(page.getByText(/jain/i)).toBeVisible();
+    await expect(page.getByText(/guardrails on: jain/i)).toBeVisible();
   });
 
   test('11. allergen configuration', async ({ page }) => {

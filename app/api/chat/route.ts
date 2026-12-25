@@ -29,8 +29,14 @@ export async function POST(req: NextRequest) {
     const encoder = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
+        let closed = false;
         const send = (event: AgentEvent | { type: 'error'; message: string }) => {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+          if (closed) return;
+          try {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+          } catch {
+            closed = true;
+          }
         };
         try {
           await runAgentTurn({
@@ -44,8 +50,19 @@ export async function POST(req: NextRequest) {
           console.error('Chat agent error:', err);
           send({ type: 'error', message: 'Genie hit an error. Please try again.' });
         } finally {
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-          controller.close();
+          if (!closed) {
+            try {
+              controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+            } catch {
+              // ignore
+            }
+            try {
+              controller.close();
+            } catch {
+              // ignore
+            }
+            closed = true;
+          }
         }
       },
     });
