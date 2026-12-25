@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    const limited = rateLimit(`login:${ip}`, 30);
+    const limited = await rateLimit(`login:${ip}`, 30);
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const input = LoginSchema.parse(await readJson(req));

@@ -283,6 +283,7 @@ export function isAffirmative(text: string): boolean {
     'thik hai', 'thik', 'karo', 'kar do', 'order karo', 'confirm karo',
     'bilkul', 'done', 'please do', 'haan kar do', 'haan karo', 'haan ji karo',
     'yes, place it', 'yes place it', 'place it', 'place order', 'order it',
+    'yes, place the order', 'yes place the order',
   ]);
   return allowed.has(core);
 }

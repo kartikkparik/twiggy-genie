@@ -31,6 +31,23 @@ describe.skipIf(!hasDb)('concurrency (real Postgres)', () => {
     expect(rej.reason).toBeInstanceOf(ToolError);
   });
 
+  it('failed placement leaves no partial order row', async () => {
+    const user = await createEvalUser(db, { diet: 'veg', city: 'Bengaluru', address: 'Addr', budget: 500, allergens: [] });
+    const ctx = { db, userId: user.user_id };
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    const preview = await callTool(ctx, 'preview_order', {});
+    // mutate cart after preview -> placement must fail with mismatch
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    await expect(
+      callTool(ctx, 'place_order', { confirmation_id: preview.confirmation_id }),
+    ).rejects.toBeInstanceOf(ToolError);
+    const orders = await db.query('SELECT id FROM orders WHERE user_id = $1', [user.user_id]);
+    expect(orders.length).toBe(0);
+    // cart still has items (not cleared by failed placement)
+    const cart = await callTool(ctx, 'view_cart', {});
+    expect(cart.empty).toBe(false);
+  });
+
   it('duplicate-idempotency race: same order returned, one row', async () => {
     const user = await createEvalUser(db, { diet: 'veg', city: 'Bengaluru', address: 'Addr', budget: 500, allergens: [] });
     const ctx = { db, userId: user.user_id };

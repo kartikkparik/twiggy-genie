@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    const limited = rateLimit(`otp-send:${ip}`, 10);
+    const limited = await rateLimit(`otp-send:${ip}`, 10);
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const input = EmailOnlySchema.parse(await readJson(req));
