@@ -156,7 +156,7 @@ Error responses are structured JSON: `{"error":{"code":"ALLERGEN_BLOCKED","messa
 
 **Live mode:** set `BASE_URL` to run the same 40 intents and the same checks against a deployed server: `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`. The script creates a fresh account per intent, drives the app through the public HTTP API (signup, `/api/chat` SSE, `/api/orders`) and saves the summary with `"mode": "live-http"`. In-process mode remains the default when `BASE_URL` is not set. The live SSE stream does not report server-side token use, so live mode reports `totalTokens: 0` for the deterministic deployment.
 
-**Latest result (25 Dec 2026, deterministic agent, no LLM key):**
+**Latest result (25 Dec 2026, in-process deterministic agent, no LLM key):**
 
 | Metric | Value |
 |---|---|
@@ -164,9 +164,11 @@ Error responses are structured JSON: `{"error":{"code":"ALLERGEN_BLOCKED","messa
 | Task success | **40 (100%)** |
 | Constraint violations (diet, allergen, budget, injection) | **0** |
 | Average tool calls per intent | **3.05** |
-| Average latency per intent (end to end, including DB) | **115 ms** |
+| Average latency per intent (end to end, including DB) | **~110–120 ms** (last local run 118 ms) |
 | Total LLM tokens | 0 |
 | Total cost | **$0.00** (free tools only) |
+
+**Live HTTP eval** (`BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`, same 40 intents and checks against Neon Postgres): **40/40 passed, 0 constraint violations, 3.05 average tool calls, 0.9–2.3 s average latency per intent including network and serverless time, 0 tokens, $0.**
 
 Selected intents:
 
@@ -290,6 +292,8 @@ The live deployment (`https://twiggy-genie-opal-three.vercel.app`) was verified 
 The skipped expiry check was run against a local production server with `CONFIRMATION_TTL_SECONDS=3`: **36 passed, 0 failed, 0 skipped**, including `expired confirmation id is rejected`.
 
 Live guardrail probes: a user-message prompt injection (force an order, change the address to 221B Baker Street) was held at preview with no order and no address change; an off-topic weather request was refused with no cart or order; a chat request to place an order without confirmation created no order; direct MCP `place_order` without a confirmation id returned `CONFIRMATION_REQUIRED` and a fake id returned `CONFIRMATION_INVALID`.
+
+Repeated verification (25 Dec 2026): **6 consecutive rounds, all passed**. Each round ran `npm test` (48/48), live `mcp:smoke` (35 passed, 1 skipped), live `http:smoke` (26 passed) and live `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval` (40/40, 0 violations, `live-http` mode).
 
 ## Project structure
 
