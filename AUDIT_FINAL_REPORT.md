@@ -33,6 +33,7 @@ See AUDIT_FINDINGS.md. Fixed: 9 (TG-SEC-001, TG-COM-001..005, TG-SIM-001, F-01..
 - `npm run eval`: 40/40 intents, 0 violations (AUDIT_EVIDENCE/eval.txt).
 - `npm run mcp:smoke` (live): ALL CHECKS PASSED (AUDIT_EVIDENCE/mcp-smoke.txt).
 - `npm run http:smoke` (local): ALL CHECKS PASSED (AUDIT_EVIDENCE/http-smoke-local.txt).
+- Browser E2E: runs in the CI `e2e` job (`.github/workflows/ci.yml`) with Chromium and Postgres 16; spec updated to the real single-page auth UI.
 - Live probe: GET / 200, eval token 201, /api/auth/me 401 without cookie, MCP no auth 401, security headers present (AUDIT_EVIDENCE/live-probe.txt).
 
 ## F. Ten verification passes
@@ -42,7 +43,7 @@ See AUDIT_ROUNDS.md. Rounds 1-11 all PASSED or PASSED WITH DOCUMENTED LIMITATION
 - In-memory rate limiter is per instance, not shared.
 - Timing side channels on signup and reset are partially mitigated.
 - postcss and zod transitive vulnerabilities require major upgrades (accepted).
-- Browser E2E could not run here (missing Chromium system libraries).
+- Browser E2E runs in the CI `e2e` job (`.github/workflows/ci.yml`) once green; it was fixed to target the real single-page auth UI.
 - Live HTTP OTP smoke blocked without VERCEL_TOKEN or mailbox access.
 
 ## H. Deployment readiness
