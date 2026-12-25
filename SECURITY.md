@@ -31,3 +31,10 @@ Report vulnerabilities privately to kartikkparik@gmail.com. Do not open public i
 - place_order revalidates cart, prices, restaurant availability, profile guardrails and the over-limit flag inside a transaction.
 - Only a standalone, unambiguous "yes" authorizes placement; any edit invalidates the preview.
 EOF
+## Idempotency
+`idempotency_key` is the authority for a retry. A repeat request with the same key returns the earlier order even if a different confirmation id is supplied. This is intended.
+
+## Known limitations
+- `POST /api/eval/token` is intentionally public for judges; it is rate-limited.
+- `/mcp` CORS allows any origin by design for the public MCP endpoint; auth is via bearer token.
+- Rate limiting is in-memory per instance and not shared across instances.

@@ -6,6 +6,7 @@ import { sendMail, verificationEmail } from '@/lib/email';
 import { ToolError } from '@/lib/errors';
 import { hashPassword } from '@/auth/password';
 import { createVerifiedUser, normalizeEmail, type ProfileInput } from '@/core/users';
+import { normalizeAllergen, ALLERGENS } from '@/lib/guardrails';
 
 export const OTP_TTL_SECONDS = 600; // 10 minutes
 export const OTP_MAX_ATTEMPTS = 5;
@@ -106,14 +107,6 @@ async function sendVerificationCode(
   input: { email: string; purpose: VerificationPurpose; name?: string; passwordHash?: string; profile?: ProfileInput },
 ): Promise<{ expiresInSeconds: number }> {
   const email = normalizeEmail(input.email);
-  const recent = await countRecentSends(db, email);
-  if (recent >= OTP_MAX_SENDS_PER_HOUR) {
-    throw new ToolError(
-      'TOO_MANY_CODES',
-      'Too many codes requested for this email. Please try again in an hour.',
-    );
-  }
-
   const code = generateVerificationCode();
   const id = `ev_${randomUUID()}`;
   const expiresAt = new Date(Date.now() + OTP_TTL_SECONDS * 1000).toISOString();
@@ -122,17 +115,28 @@ async function sendVerificationCode(
       ? { name: input.name, password_hash: input.passwordHash, profile: input.profile }
       : {};
 
-  // Only the newest code for an email/purpose stays valid.
-  await db.query(
-    `UPDATE email_verifications SET used_at = now()
-      WHERE email = $1 AND purpose = $2 AND used_at IS NULL`,
-    [email, input.purpose],
-  );
-  await db.query(
-    `INSERT INTO email_verifications (id, email, code_hash, purpose, attempts, sent_at, expires_at, data)
-     VALUES ($1, $2, $3, $4, 0, now(), $5, $6::jsonb)`,
-    [id, email, hashVerificationCode(email, input.purpose, code), input.purpose, expiresAt, JSON.stringify(data)],
-  );
+  // Atomic send cap + insert: serialize per email with an advisory lock.
+  await db.transaction(async (tx) => {
+    await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [email]);
+    const recent = await countRecentSends(tx, email);
+    if (recent >= OTP_MAX_SENDS_PER_HOUR) {
+      throw new ToolError(
+        'TOO_MANY_CODES',
+        'Too many codes requested for this email. Please try again in an hour.',
+      );
+    }
+    // Only the newest code for an email/purpose stays valid.
+    await tx.query(
+      `UPDATE email_verifications SET used_at = now()
+        WHERE email = $1 AND purpose = $2 AND used_at IS NULL`,
+      [email, input.purpose],
+    );
+    await tx.query(
+      `INSERT INTO email_verifications (id, email, code_hash, purpose, attempts, sent_at, expires_at, data)
+       VALUES ($1, $2, $3, $4, 0, now(), $5, $6::jsonb)`,
+      [id, email, hashVerificationCode(email, input.purpose, code), input.purpose, expiresAt, JSON.stringify(data)],
+    );
+  });
 
   const content = verificationEmail(input.purpose, code, OTP_TTL_SECONDS / 60);
   try {
@@ -180,8 +184,14 @@ async function checkCode(
   const expected = row.code_hash;
   const actual = hashVerificationCode(email, purpose, code);
   if (!codesMatch(expected, actual)) {
-    const nextAttempts = Number(row.attempts) + 1;
-    await db.query('UPDATE email_verifications SET attempts = $2 WHERE id = $1', [row.id, nextAttempts]);
+    const updated = await db.query<{ attempts: number }>(
+      'UPDATE email_verifications SET attempts = attempts + 1 WHERE id = $1 AND attempts < $2 RETURNING attempts',
+      [row.id, OTP_MAX_ATTEMPTS],
+    );
+    if (updated.length === 0) {
+      throw new ToolError('TOO_MANY_ATTEMPTS', 'Too many wrong attempts. Request a new code.');
+    }
+    const nextAttempts = Number(updated[0].attempts);
     if (nextAttempts >= OTP_MAX_ATTEMPTS) {
       throw new ToolError('TOO_MANY_ATTEMPTS', 'Too many wrong attempts. Request a new code.');
     }
@@ -213,7 +223,15 @@ export async function startSignup(
   const email = normalizeEmail(input.email);
   const existing = await db.one('SELECT id FROM users WHERE email = $1', [email]);
   if (existing) {
-    throw new ToolError('INVALID_INPUT', 'An account with this email already exists.');
+    // Do not reveal whether the email is registered; return the same shape as a real signup.
+    return { verificationRequired: true, email, expiresInSeconds: OTP_TTL_SECONDS };
+  }
+  if (input.profile?.allergens) {
+    for (const a of input.profile.allergens) {
+      if (normalizeAllergen(a) === null) {
+        throw new ToolError('INVALID_INPUT', `Unsupported allergen: ${a}. Supported set: ${ALLERGENS.join(', ')}.`);
+      }
+    }
   }
   const passwordHash = await hashPassword(input.password);
   const sent = await sendVerificationCode(db, {
@@ -312,10 +330,12 @@ export async function resetPassword(
   }
   const passwordHash = await hashPassword(input.password);
   await consumeCode(db, row.id);
+  await db.query('DELETE FROM api_tokens WHERE user_id = $1', [user.id]);
   await db.query(
     `UPDATE users
         SET password_hash = $2,
-            email_verified_at = COALESCE(email_verified_at, now())
+            email_verified_at = COALESCE(email_verified_at, now()),
+            session_version = session_version + 1
       WHERE id = $1`,
     [user.id, passwordHash],
   );

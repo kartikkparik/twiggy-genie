@@ -38,7 +38,8 @@ export async function POST(req: NextRequest) {
       );
     }
     const user = await getUser(db, result.userId);
-    const token = await signSessionToken(result.userId);
+    const verRow = await db.one<{ session_version: number }>('SELECT session_version FROM users WHERE id = $1', [result.userId]);
+    const token = await signSessionToken(result.userId, Number(verRow?.session_version ?? 0));
     const res = NextResponse.json({ user });
     setSessionCookie(res, token);
     return res;

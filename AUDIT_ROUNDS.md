@@ -11,7 +11,7 @@
 | 7 | Agent and prompt injection | PASSED WITH DOCUMENTED LIMITATIONS | tests/guardrails.test.ts injection + NLU tests |
 | 8 | MCP and external clients | NOT RUN (BLOCKED) | scripts/mcp-smoke.ts not run (needs running server + token) |
 | 9 | DB, deployment, frontend, performance | PASSED WITH DOCUMENTED LIMITATIONS | tests/config.test.ts; no live deploy |
-| 10 | Independent final red team | NOT STARTED | Separate reviewer |
+| 10 | Independent final red team + F-series fixes | IN PROGRESS | F-01..F-11 addressed on fix/audit-round10; see AUDIT_FINDINGS.md |
 
 Commands: `npm run typecheck` (exit 0), `npm test` (88 passed, 2 skipped), `npm run build` (exit 0).
 EOF
