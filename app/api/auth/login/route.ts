@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { signSessionToken } from '@/auth/jwt';
 import { setSessionCookie } from '@/auth/http';
-import { getUser, LoginSchema, verifyLogin } from '@/core/users';
+import { checkLogin, getUser, LoginSchema } from '@/core/users';
 import { getDb } from '@/db';
 import { errorResponse, readJson, tooManyRequests } from '@/lib/http';
 import { rateLimit } from '@/lib/rate-limit';
@@ -17,15 +17,28 @@ export async function POST(req: NextRequest) {
 
     const input = LoginSchema.parse(await readJson(req));
     const db = await getDb();
-    const userId = await verifyLogin(db, input.email, input.password);
-    if (!userId) {
+    const result = await checkLogin(db, input.email, input.password);
+    if (result.status === 'unverified') {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'EMAIL_NOT_VERIFIED',
+            message: 'Please verify your email first. Enter the 6-digit code we sent, or request a new code.',
+          },
+          verification_required: true,
+          email: result.email,
+        },
+        { status: 403 },
+      );
+    }
+    if (result.status === 'invalid') {
       return NextResponse.json(
         { error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' } },
         { status: 401 },
       );
     }
-    const user = await getUser(db, userId);
-    const token = await signSessionToken(userId);
+    const user = await getUser(db, result.userId);
+    const token = await signSessionToken(result.userId);
     const res = NextResponse.json({ user });
     setSessionCookie(res, token);
     return res;

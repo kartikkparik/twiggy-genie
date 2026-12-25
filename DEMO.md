@@ -33,13 +33,17 @@ Total time: about 7 minutes 20 seconds (step 9 is optional if time is short).
 
 ### Step 1 — Sign-up and sign-in (0:00–0:50)
 
-1. Open <https://twiggy-genie-opal-three.vercel.app>. The sign-in page shows **Twiggy Genie**, the headline "Order food from any AI assistant, over MCP.", and the **Log in / Sign up** tabs.
-2. Click **Sign up**.
-   - Name: `Demo User`
+1. Open <https://twiggy-genie-opal-three.vercel.app>. The auth page is split in two: a cream panel on the left with **Twiggy Genie**, the headline "Good food. Great mood. Zero hassle." and the floating food scene, and a white panel on the right with the login form.
+2. Click **Sign up** at the bottom of the form.
+   - Full name: `Demo User`
    - Email: `demo-<date>@example.com` (fresh email)
    - Password: `supersecret1`
+   - Confirm password: `supersecret1`
    - Click **Create account**.
-   - **Expected on screen:** the dashboard loads with top bar "Twiggy Genie · MCP-native food ordering", a city pill "📍 Bengaluru", and the Genie chat greeting. The left card shows **Diet Vegetarian**, **Allergens None**, **Default budget ₹500**, **Address Not set**.
+   - **Expected on screen:** "Check your inbox" asks for the 6-digit code sent to that email. With real email configured (`RESEND_API_KEY` + `MAIL_FROM`) the code arrives by email. Before that, the local/console driver logs the code in the server console (Vercel runtime logs for the live app). Enter the code and click **Verify email**. Wrong or expired codes are rejected; **Resend code** sends a new one (at most 3 sends per email per hour); **Change email** goes back.
+   - **Expected on screen after the right code:** the dashboard loads with top bar "Twiggy Genie · MCP-native food ordering", a city pill "📍 Bengaluru", and the Genie chat greeting. The left card shows **Diet Vegetarian**, **Allergens None**, **Default budget ₹500**, **Address Not set**.
+   - Try logging in before verifying: the login form shows a clear "verify your email" message with a **Resend code** action and never creates a session.
+   - Optional reset check: click **Forgot password?**, enter the email, get the 6-digit code the same way, then set a new password. Known and unknown emails get the same generic response.
 3. Click **Profile** in the top bar (or **Edit preferences** in the left card). In "Your preferences":
    - Delivery address: `Flat 402, Indiranagar, Bengaluru`
    - City: `Bengaluru`

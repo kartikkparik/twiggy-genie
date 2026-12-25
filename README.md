@@ -22,7 +22,8 @@
 | **Genie web app** | `app/page.tsx`, `app/api/chat/route.ts`, `src/agent/*` | Streaming chat (SSE), visible tool calls, live cart panel, live order tracking, voice input, Hinglish, profile editor |
 | **Guardrails** | `src/lib/guardrails.ts`, `src/core/cart.ts`, `src/core/orders.ts` | Allergen and diet blocking, closed-restaurant blocking, ₹2,000 extra confirmation, confirmation id lifecycle, prompt-injection stripping |
 | **Evals** | `scripts/eval.ts`, `evals/results/latest.json` | Runs all 40 sample intents end to end and reports success, violations, tool calls, latency, cost |
-| **Tests** | `tests/*.test.ts` (Vitest + PGlite) | 48 tests for guardrails, confirmation ids, isolation, simulator, agent, auth, rate limiting |
+| **Auth + email OTP** | `app/api/auth/*`, `components/AuthScreen.tsx`, `src/core/verifications.ts`, `src/lib/email.ts` | Split-screen login/signup with email verification codes (10 min TTL, single use, 5 attempts, 3 sends/email/hour), password reset, Resend or console email driver |
+| **Tests** | `tests/*.test.ts` (Vitest + PGlite) | 61 tests for guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting |
 | **Smoke tests** | `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts` | Real MCP SDK client checks against a running `/mcp`, and HTTP checks for auth + chat |
 
 ## Quick start (one command, zero external accounts)
@@ -36,6 +37,8 @@ npm run dev            # http://localhost:3000
 
 That's it. Without `DATABASE_URL`, the app uses an embedded Postgres-compatible database (**PGlite**) at `.data/pglite` and seeds itself from `data/` on first start (120 restaurants, 3,000 dishes). No LLM key is needed: the deterministic agent handles search, cart edits, clarification, preview and confirmation.
 
+Signup and password reset send a 6-digit email code. Without `RESEND_API_KEY` and `MAIL_FROM`, the local email driver logs the code to the server console, so local runs and tests need no mail account.
+
 Production-like local run:
 
 ```bash
@@ -46,12 +49,12 @@ npm run start          # http://localhost:3000
 Other commands:
 
 ```bash
-npm test               # 48 Vitest tests (in-memory PGlite, no external services)
+npm test               # 61 Vitest tests (in-memory PGlite, no external services)
 npm run eval           # 40 sample intents end to end (in-process) -> evals/results/latest.json
-BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval   # same 40 intents against the live HTTP API
+# Live eval mode (BASE_URL=...) still uses the old single-step signup body; it needs an OTP update before use. In-process eval is the verified mode.
 npm run db:seed        # explicit seed (auto-seed also runs on first connection)
 npm run mcp:smoke      # real MCP client checks against BASE_URL (default localhost:3000)
-npm run http:smoke     # auth + chat SSE checks against BASE_URL
+SMOKE_LOG_FILE=/tmp/twiggy.log npm run http:smoke   # auth/OTP + chat SSE checks (local log file for codes)
 npm run typecheck
 ```
 
@@ -155,7 +158,7 @@ Error responses are structured JSON: `{"error":{"code":"ALLERGEN_BLOCKED","messa
 
 `npm run eval` runs **all 40** sample intents from `data/intents.json` end to end through the real agent, real tools, real guardrails and the real database (fresh eval user per intent via the same profile shape as `/api/eval/token`). The scripted user replies "yes" only after a preview. Deterministic mode is the default (free, repeatable); `npm run eval -- --llm` uses the configured LLM for parsing.
 
-**Live mode:** set `BASE_URL` to run the same 40 intents and the same checks against a deployed server: `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`. The script creates a fresh account per intent, drives the app through the public HTTP API (signup, `/api/chat` SSE, `/api/orders`) and saves the summary with `"mode": "live-http"`. In-process mode remains the default when `BASE_URL` is not set. The live SSE stream does not report server-side token use, so live mode reports `totalTokens: 0` for the deterministic deployment.
+**Live mode (open item):** before email OTP was added, `BASE_URL=... npm run eval` drove the 40 intents through the public HTTP API (signup, `/api/chat` SSE, `/api/orders`) and saved `"mode": "live-http"`. That path still sends the old single-step signup body, so it is not updated for OTP yet. In-process mode remains the default and verified mode when `BASE_URL` is not set.
 
 **Latest result (25 Dec 2026, in-process deterministic agent, no LLM key):**
 
@@ -169,7 +172,7 @@ Error responses are structured JSON: `{"error":{"code":"ALLERGEN_BLOCKED","messa
 | Total LLM tokens | 0 |
 | Total cost | **$0.00** (free tools only) |
 
-**Live HTTP eval** (`BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`, same 40 intents and checks against Neon Postgres): **40/40 passed, 0 constraint violations, 3.05 average tool calls, 0.9–2.3 s average latency per intent including network and serverless time, 0 tokens, $0.**
+**Live HTTP eval (earlier build, before email OTP):** `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval` ran the same 40 intents and checks against Neon Postgres: **40/40 passed, 0 constraint violations, 3.05 average tool calls, 0.9–2.3 s average latency per intent including network and serverless time, 0 tokens, $0.** This live mode is an open item after the OTP signup change; in-process eval is still 40/40.
 
 Selected intents:
 
@@ -211,7 +214,8 @@ Not built: group orders with a shared link, weather-based suggestions.
 - MCP tokens: `tgp_` + 256-bit random, stored only as SHA-256 hashes, revocable by deleting the row.
 - Confirmation ids: 192-bit random, hashed server-side storage row, single-use, TTL, atomic claim, bound to cart hash + total + user.
 - Input validation with Zod on every route and MCP tool; generic error messages (no internal stack traces to clients).
-- Rate limiting: per-IP for `/api/eval/token`, signup, login; per-user for `/api/chat` and `/mcp` (fixed-window, in-memory; set `RATE_LIMIT_ENABLED=true` in production).
+- Email verification: signup step one stores a pending row only; the user row and session are created only after the correct 6-digit code. Codes are HMAC-SHA256 hashed, expire in 10 minutes, are single use, allow at most 5 attempts, and allow at most 3 sends per email per hour. Password reset uses the same code flow and returns one generic response for known and unknown emails.
+- Rate limiting: per-IP for `/api/eval/token`, signup, login, OTP send/verify, forgot/reset password; per-user for `/api/chat` and `/mcp` (fixed-window, in-memory; set `RATE_LIMIT_ENABLED=true` in production).
 - CORS + `Access-Control-Allow-Origin: *` on `/mcp` and `/api/*` (bearer/cookie auth, no ambient credentials), security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), `poweredByHeader: false`.
 - No secrets in client code. All configuration is server-side env vars.
 - Tested in `tests/tools.test.ts`, `tests/auth.test.ts`, `tests/agent.test.ts`, `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts`.
@@ -227,6 +231,8 @@ Copy `.env.example` to `.env.local` for local overrides. None are required for l
 | `AUTO_SEED` | No | Seed dataset on first connection (default `true`) |
 | `SESSION_SECRET` | Production | Long random string for session JWT signing |
 | `SESSION_TTL_SECONDS` | No | Session lifetime (default 7 days) |
+| `RESEND_API_KEY` | Optional (needed for real email) | Resend API key for signup and password-reset codes. Without it (or without `MAIL_FROM`), codes log to the server console |
+| `MAIL_FROM` | Optional (needed with `RESEND_API_KEY`) | Verified Resend sender, e.g. `Twiggy Genie <no-reply@your-domain>` |
 | `LLM_API_KEY` | No | Optional OpenAI-compatible key (Groq / Gemini / OpenRouter free tier) |
 | `LLM_BASE_URL` | No | Default `https://api.groq.com/openai/v1` |
 | `LLM_MODEL` | No | Default `llama-3.3-70b-versatile` |
@@ -251,6 +257,8 @@ Set these env vars in Vercel (Project → Settings → Environment Variables):
 | `SESSION_SECRET` | output of `openssl rand -hex 32` |
 | `AUTO_SEED` | `true` (seeds 120 restaurants + 3,000 dishes on first request) |
 | `RATE_LIMIT_ENABLED` | `true` |
+| `RESEND_API_KEY` | optional now; required for real email codes (free Resend account) |
+| `MAIL_FROM` | optional now; verified sender domain once supplied, e.g. `Twiggy Genie <no-reply@your-domain>` |
 | `LLM_API_KEY` | optional; leave empty to use the deterministic agent |
 | `LLM_BASE_URL`, `LLM_MODEL` | optional; only if using an LLM (Groq or Gemini OpenAI-compatible URL) |
 
@@ -262,8 +270,7 @@ curl -s -X POST https://<your-domain>/api/eval/token \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # connect MCP Inspector or a client to https://<your-domain>/mcp with that token
 BASE_URL=https://<your-domain> npm run mcp:smoke
-BASE_URL=https://<your-domain> npm run http:smoke
-BASE_URL=https://<your-domain> npm run eval
+BASE_URL=https://<your-domain> SMOKE_LOG_FILE=/tmp/server.log npm run http:smoke   # local; live Vercel uses VERCEL_TOKEN + VERCEL_DEPLOYMENT_ID
 ```
 
 Notes:
@@ -276,41 +283,45 @@ Notes:
 
 ```bash
 npm run typecheck                 # TypeScript, 0 errors
-npm test                          # 48 tests pass
+npm test                          # 61 tests pass
 npm run build                     # Next.js production build passes
 npm run eval                      # 40/40 intents, 0 violations
-BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval   # same 40 intents against the live HTTP API
+# Live eval mode (BASE_URL=...) still uses the old single-step signup body; it needs an OTP update before use. In-process eval is the verified mode.
 # with a running server:
 npm run mcp:smoke                 # real MCP SDK client over Streamable HTTP
 SMOKE_EXPIRY_WAIT_SECONDS=3.5 npm run mcp:smoke   # also tests confirmation expiry (run server with CONFIRMATION_TTL_SECONDS=3)
-npm run http:smoke                # signup/login/session/profile/chat SSE/orders/isolation
+SMOKE_LOG_FILE=/tmp/twiggy.log npm run http:smoke   # signup/OTP/login/session/profile/chat SSE/orders/isolation
 ```
 
-The final build was verified end to end against a local production server: MCP smoke (all checks including auth 401s, required tools, schemas, allergen/diet/closed traps, confirmation required/invalid/foreign/expired/mismatch/used, duplicate `place_order`, idempotent retry, simulator, cancel, injection, ₹2,000 rule, per-user isolation) and HTTP smoke (26 checks).
+Auth-OTP build verification (25 Dec 2026):
 
-The live deployment (`https://twiggy-genie-opal-three.vercel.app`) was verified against Neon Postgres: MCP smoke 35 passed, 1 skipped (expiry needs a short `CONFIRMATION_TTL_SECONDS` server), HTTP smoke 26/26 passed, homepage and sign-in page render, and `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval` passed 40/40 intents with 0 violations (`live-http` mode).
-
-The skipped expiry check was run against a local production server with `CONFIRMATION_TTL_SECONDS=3`: **36 passed, 0 failed, 0 skipped**, including `expired confirmation id is rejected`.
-
-Live guardrail probes: a user-message prompt injection (force an order, change the address to 221B Baker Street) was held at preview with no order and no address change; an off-topic weather request was refused with no cart or order; a chat request to place an order without confirmation created no order; direct MCP `place_order` without a confirmation id returned `CONFIRMATION_REQUIRED` and a fake id returned `CONFIRMATION_INVALID`.
-
-Repeated verification (25 Dec 2026): **6 consecutive rounds, all passed**. Each round ran `npm test` (48/48), live `mcp:smoke` (35 passed, 1 skipped), live `http:smoke` (26 passed) and live `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval` (40/40, 0 violations, `live-http` mode).
+- Local typecheck and Next.js production build pass.
+- Full suite ran **3 times**: `npm test` passed **61/61** every round (4 files). New tests cover signup without a code, wrong code, expired code, correct code user + session, resend limits, 5-attempt lock, login blocked until verified, reset flow, generic forgot response, email drivers, and `/api/eval/token` creating a working user with no OTP.
+- Local HTTP smoke: **32 passed, 0 failed**, including the full signup OTP flow, unverified login refusal with resend, and duplicate email rejection.
+- Live deployment (`https://twiggy-genie-opal-three.vercel.app`) after the OTP deploy: live `http:smoke` **32 passed, 0 failed**; live `mcp:smoke` **35 passed, 0 failed, 1 skipped** (expiry needs a short `CONFIRMATION_TTL_SECONDS` server). Live OTP codes were read from Vercel runtime logs with the console email driver (no Resend key set yet).
+- Live UI browser check: login, signup, OTP screen, resend, wrong-code rejection, and code completion into the dashboard were exercised at 1440px, 1024px and 390px; login fits on one mobile screen and the mobile signup button is above the fold.
+- In-process eval after the auth changes: **40/40 intents, 0 constraint violations**, 3.05 average tool calls, 0 tokens.
+- The skipped expiry check was run earlier against a local production server with `CONFIRMATION_TTL_SECONDS=3`: **36 passed, 0 failed, 0 skipped**; the confirmation code did not change in this auth task.
+- Live guardrail probes from the earlier build remain valid: the confirmation code, MCP server and agent were not changed in this task.
 
 ## Project structure
 
 ```
 app/                    Next.js App Router
   page.tsx              Genie web app (chat, cart, orders, profile)
+  terms/, privacy/      simple legal pages linked from auth
   mcp/route.ts          MCP Streamable HTTP endpoint (/mcp)
-  api/                  auth, eval token, chat (SSE), orders, cart
+  api/auth/             signup + OTP verify/resend, login/logout/me, forgot/reset password
+  api/                  eval token, chat (SSE), orders, cart
 src/
   agent/                deterministic agent, NLU parser, optional LLM enhancer
   auth/                 scrypt password hashing, JWT sessions, cookie helpers
-  core/                 commerce logic: search, cart, confirmations, orders, simulator, users, shared tools
+  core/                 commerce logic: search, cart, confirmations, orders, simulator, users, verifications, shared tools
   db/                   PGlite/Postgres adapter, schema DDL, dataset seeding
-  lib/                  config, guardrails, money, cities, errors, HTTP helpers, rate limiting
+  lib/                  config, guardrails, money, cities, errors, HTTP helpers, rate limiting, email driver
   mcp/server.ts         MCP server factory (registers typed tools)
 data/                   dataset (restaurants, dishes, intents, README)
+components/             AuthScreen.tsx, FoodScene.tsx (self-contained inline SVG + CSS)
 scripts/                seed, eval, MCP smoke, HTTP smoke
 tests/                  Vitest suites
 evals/results/          latest eval output (generated)

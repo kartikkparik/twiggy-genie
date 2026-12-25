@@ -95,7 +95,19 @@ async function createDb(): Promise<Db> {
 }
 
 async function migrateAndSeed(db: Db): Promise<void> {
+  // Existing databases from before email verification need the new column.
+  // Check before SCHEMA_SQL runs so fresh databases take the simple path.
+  const hadVerifiedColumn = await db.one(
+    `SELECT 1 FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'users' AND column_name = 'email_verified_at'`,
+  );
   await db.exec(SCHEMA_SQL);
+  if (!hadVerifiedColumn) {
+    await db.exec(`
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at timestamptz;
+      UPDATE users SET email_verified_at = created_at WHERE email_verified_at IS NULL;
+    `);
+  }
   if (!config.autoSeed) return;
   const row = await db.one<{ count: string | number }>('SELECT count(*)::int AS count FROM restaurants');
   if (Number(row?.count ?? 0) === 0) {

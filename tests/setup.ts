@@ -6,3 +6,5 @@ process.env.AUTO_SEED = 'true';
 process.env.SESSION_SECRET = 'test-secret-for-vitest-only-0123456789';
 process.env.LLM_API_KEY = '';
 process.env.CONFIRMATION_TTL_SECONDS = '600';
+process.env.RESEND_API_KEY = '';
+process.env.MAIL_FROM = '';

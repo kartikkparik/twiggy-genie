@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AuthScreen from '../components/AuthScreen';
 
 /* ------------------------------- Types ---------------------------------- */
 
@@ -351,13 +352,13 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <div className="auth-wrap" style={{ display: 'grid', placeItems: 'center' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div className="brand-mark" style={{ margin: '0 auto 12px' }}>
-            🪄
-          </div>
-          <div style={{ fontWeight: 700 }}>Warming up the Genie…</div>
+      <div className="auth-loading">
+        <div className="auth-loading-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+            <path d="M12 2.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5L4.5 10 10 8l2-5.5Z" fill="currentColor" />
+          </svg>
         </div>
+        <div className="auth-loading-text">Warming up the Genie…</div>
       </div>
     );
   }
@@ -714,126 +715,6 @@ export default function HomePage() {
           }}
         />
       )}
-    </div>
-  );
-}
-
-/* --------------------------- Auth screen -------------------------------- */
-
-function AuthScreen({ onAuth }: { onAuth: (user: User) => void }) {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    setSubmitting(true);
-    try {
-      const res = await fetch(`/api/auth/${mode}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(mode === 'signup' ? { name, email, password } : { email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data?.error?.message || 'Something went wrong. Please try again.');
-        return;
-      }
-      onAuth(data.user);
-    } catch {
-      setError('Network error. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <div className="auth-wrap">
-      <div className="auth-hero">
-        <div className="brand-row">
-          <div className="brand-mark">🪄</div>
-          <div className="brand-name">
-            Twiggy <span>Genie</span>
-          </div>
-        </div>
-        <h1>Order food from any AI assistant, over MCP.</h1>
-        <p>
-          Say “order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I am vegetarian” — in
-          Twiggy&apos;s chat or in Claude, ChatGPT or Gemini through our MCP server. Genie gets it right, safely,
-          every time.
-        </p>
-        <div className="hero-bullets">
-          <div className="hero-bullet">
-            <i>🛡️</i> Allergen and diet guardrails enforced in code, not only in the prompt
-          </div>
-          <div className="hero-bullet">
-            <i>🧾</i> Server-side confirmation id before any order is placed
-          </div>
-          <div className="hero-bullet">
-            <i>🛵</i> Live order tracking from PLACED to DELIVERED
-          </div>
-          <div className="hero-bullet">
-            <i>🔌</i> Remote MCP server at <code>/mcp</code> with per-user bearer tokens
-          </div>
-        </div>
-      </div>
-
-      <div className="auth-card-wrap">
-        <form className="auth-card" onSubmit={submit}>
-          <div className="auth-tabs">
-            <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>
-              Log in
-            </button>
-            <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => setMode('signup')}>
-              Sign up
-            </button>
-          </div>
-
-          {error && <div className="form-error">{error}</div>}
-
-          {mode === 'signup' && (
-            <div className="field">
-              <label htmlFor="name">Name</label>
-              <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Kartik" maxLength={100} />
-            </div>
-          )}
-          <div className="field">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={mode === 'signup' ? 8 : 1}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-            />
-          </div>
-          <button className="btn-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Log in'}
-          </button>
-          <p className="auth-hint">
-            You can set your diet, allergens, budget and address after sign up.
-          </p>
-        </form>
-      </div>
     </div>
   );
 }
