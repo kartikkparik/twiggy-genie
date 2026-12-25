@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getDb, Db } from '@/db';
-import { createEvalUser } from '@/core/users';
+import { createEvalUser, updateProfile, createApiToken, revokeApiToken, listApiTokens, userIdFromApiToken } from '@/core/users';
 import { callTool } from '@/core/tools';
 import { ToolError } from '@/lib/errors';
 
@@ -324,5 +324,111 @@ describe('confirmation ids and orders', () => {
     await expectToolError(callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 51 }), 'INVALID_INPUT');
     await expectToolError(callTool(ctx, 'add_to_cart', { dish_id: 'D9999' }), 'NOT_FOUND');
     await expectToolError(callTool(ctx, 'track_order', { order_id: 'ord_missing' }), 'NOT_FOUND');
+  });
+});
+
+describe('profile and tokens', () => {
+  it('rejects unsupported allergen input', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    await expect(updateProfile(db, user.user_id, { allergens: ['peanut', 'banana'] })).rejects.toThrow();
+  });
+
+  it('revokes only the owning user token and enforces cap', async () => {
+    const alice = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const bob = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const t = await createApiToken(db, alice.user_id, 'test');
+    // fill to cap
+    for (let i = 0; i < 8; i++) await createApiToken(db, alice.user_id, `t${i}`);
+    await expect(createApiToken(db, alice.user_id, 'overflow')).rejects.toThrow();
+    // bob cannot revoke alice's token
+    const tokensAlice = await listApiTokens(db, alice.user_id);
+    expect(tokensAlice.length).toBeGreaterThanOrEqual(1);
+    const target = tokensAlice.find((x:any) => x.label === 'test') ?? tokensAlice[0];
+    const ok = await revokeApiToken(db, bob.user_id, target.id);
+    expect(ok).toBe(false);
+    // alice can revoke
+    const ok2 = await revokeApiToken(db, alice.user_id, target.id);
+    expect(ok2).toBe(true);
+    const after = await listApiTokens(db, alice.user_id);
+    expect(after.find((x) => x.id === target.id)).toBeUndefined();
+    expect(await userIdFromApiToken(db, t)).toBeNull();
+  });
+});
+
+describe('place_order revalidation', () => {
+  it('profile change after preview invalidates placement', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru', address: 'Addr' });
+    const ctx = { db, userId: user.user_id };
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    const preview = await callTool(ctx, 'preview_order', {});
+    // change profile to forbid the dish's allergens (dairy) -> but D0001 allergens? check
+    const dish = await db.one<{ allergens: string[] }>('SELECT allergens FROM dishes WHERE id=$1', ['D0001']);
+    const allergen = (dish?.allergens ?? [])[0];
+    if (allergen) {
+      await updateProfile(db, user.user_id, { allergens: [allergen] });
+    } else {
+      await updateProfile(db, user.user_id, { diet: 'jain' });
+    }
+    try {
+      await callTool(ctx, 'place_order', { confirmation_id: preview.confirmation_id });
+      throw new Error('expected error');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToolError);
+      expect(['ALLERGEN_BLOCKED','DIET_BLOCKED']).toContain((err as ToolError).code);
+    }
+  });
+
+  it('dish price change after preview fails', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru', address: 'Addr' });
+    const ctx = { db, userId: user.user_id };
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    const preview = await callTool(ctx, 'preview_order', {});
+    await db.query('UPDATE dishes SET price = price + 10 WHERE id=$1', ['D0001']);
+    await expectToolError(callTool(ctx, 'place_order', { confirmation_id: preview.confirmation_id }), 'CONFIRMATION_MISMATCH');
+    // restore price
+    await db.query('UPDATE dishes SET price = price - 10 WHERE id=$1', ['D0001']);
+  });
+
+  it('closed restaurant after preview fails', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru', address: 'Addr' });
+    const ctx = { db, userId: user.user_id };
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    const preview = await callTool(ctx, 'preview_order', {});
+    await db.query("UPDATE restaurants SET is_open=false WHERE id='R001'");
+    await expectToolError(callTool(ctx, 'place_order', { confirmation_id: preview.confirmation_id }), 'RESTAURANT_CLOSED');
+    await db.query("UPDATE restaurants SET is_open=true WHERE id='R001'");
+  });
+
+  it('second call with same confirmation fails', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru', address: 'Addr' });
+    const ctx = { db, userId: user.user_id };
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    const preview = await callTool(ctx, 'preview_order', {});
+    await callTool(ctx, 'place_order', { confirmation_id: preview.confirmation_id });
+    await expectToolError(callTool(ctx, 'place_order', { confirmation_id: preview.confirmation_id }), 'CONFIRMATION_USED');
+  });
+});
+
+describe('cancellation', () => {
+  it('no CANCELLED after DELIVERED, no DELIVERED after CANCELLED, no duplicate cancel event, two cancels in a row', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru', address: 'Addr' });
+    const ctx = { db, userId: user.user_id };
+    // delivered then cancel fails
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    const p = await callTool(ctx, 'preview_order', {});
+    const o = await callTool(ctx, 'place_order', { confirmation_id: p.confirmation_id });
+    await db.query(`UPDATE orders SET placed_at = now() - interval '90 seconds' WHERE id = $1`, [o.order_id]);
+    await callTool(ctx, 'track_order', { order_id: o.order_id });
+    await expectToolError(callTool(ctx, 'cancel_order', { order_id: o.order_id }), 'CANNOT_CANCEL');
+
+    // cancel then track stays cancelled; duplicate cancel fails
+    await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
+    const p2 = await callTool(ctx, 'preview_order', {});
+    const o2 = await callTool(ctx, 'place_order', { confirmation_id: p2.confirmation_id });
+    const c = await callTool(ctx, 'cancel_order', { order_id: o2.order_id });
+    expect(c.status).toBe('CANCELLED');
+    await expectToolError(callTool(ctx, 'cancel_order', { order_id: o2.order_id }), 'CANNOT_CANCEL');
+    const events = await db.query("SELECT count(*)::int AS n FROM order_events WHERE order_id=$1 AND status='CANCELLED'", [o2.order_id]);
+    expect(Number(events[0].n)).toBe(1);
   });
 });

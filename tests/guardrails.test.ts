@@ -168,3 +168,35 @@ describe('NLU parser', () => {
 function file_hinglish(text: string): boolean {
   return parseOrderText(text).hinglish;
 }
+
+
+describe('guardrails: affirmative parser', () => {
+  it('only standalone unambiguous yes is affirmative', () => {
+    for (const t of ['yes, but make it two', 'yes, change it to pizza', 'yes, remove the paneer', 'haan, lekin quantity badhao', 'yes, but don\'t order', 'sure, wait']) {
+      expect(isAffirmative(t)).toBe(false);
+    }
+    expect(isAffirmative('yes')).toBe(true);
+    expect(isAffirmative('haan kar do')).toBe(true);
+    expect(isAffirmative('no')).toBe(false);
+    expect(isAffirmative('yes please')).toBe(true);
+    expect(isAffirmative('YES.')).toBe(true);
+  });
+});
+
+describe('guardrails: allergen fail-safe', () => {
+  it('rejects unknown allergen input via normalizeAllergen', () => {
+    expect(normalizeAllergen('not-a-thing')).toBeNull();
+  });
+  it('unknown dish allergen metadata is not treated as safe', () => {
+    const dish = { name: 'Mystery', veg_type: 'veg', jain_friendly: false, allergens: ['mystery_allergen'] };
+    const res = checkDish(dish, { diet: 'veg', allergens: ['peanut'] });
+    expect(res.ok).toBe(false);
+    expect(res.code).toBe('ALLERGEN_BLOCKED');
+  });
+  it('known allergen dish is blocked', () => {
+    const dish = { name: 'Peanut dish', veg_type: 'veg', jain_friendly: false, allergens: ['peanut'] };
+    const res = checkDish(dish, { diet: 'veg', allergens: ['peanut'] });
+    expect(res.ok).toBe(false);
+    expect(res.code).toBe('ALLERGEN_BLOCKED');
+  });
+});

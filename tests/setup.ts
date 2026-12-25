@@ -1,6 +1,8 @@
 // Test environment: isolated in-memory PGlite database, no rate limits, fast simulator.
-process.env.PGLITE_PATH = 'memory://';
-process.env.DATABASE_URL = '';
+if (!process.env.DATABASE_URL) {
+  process.env.PGLITE_PATH = process.env.PGLITE_PATH || 'memory://';
+  process.env.DATABASE_URL = '';
+}
 process.env.RATE_LIMIT_ENABLED = 'false';
 process.env.AUTO_SEED = 'true';
 process.env.SESSION_SECRET = 'test-secret-for-vitest-only-0123456789';

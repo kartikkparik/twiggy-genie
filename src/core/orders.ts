@@ -200,6 +200,13 @@ export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput)
 
       // Revalidate profile guardrails and prices against current cart.
       const profile = await getProfile(tx, userId);
+      const restaurant = await tx.one<{ is_open: boolean; name: string }>(
+        'SELECT is_open, name FROM restaurants WHERE id = $1',
+        [cart.restaurant.restaurant_id],
+      );
+      if (!restaurant || !restaurant.is_open) {
+        throw new ToolError('RESTAURANT_CLOSED', `${cart.restaurant.name} is currently closed.`);
+      }
       for (const item of cart.items) {
         const dish = await tx.one<{
           id: string;
@@ -217,13 +224,6 @@ export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput)
             'CONFIRMATION_MISMATCH',
             'A dish price changed after the preview. Call preview_order again.',
           );
-        }
-        const restaurant = await tx.one<{ is_open: boolean; name: string }>(
-          'SELECT is_open, name FROM restaurants WHERE id = $1',
-          [cart.restaurant.restaurant_id],
-        );
-        if (!restaurant || !restaurant.is_open) {
-          throw new ToolError('RESTAURANT_CLOSED', `${cart.restaurant.name} is currently closed.`);
         }
       }
 
@@ -279,13 +279,16 @@ export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput)
           'Order placed.',
         ]);
       } catch (err) {
-        // Unique idempotency conflict: return existing order.
+        // Unique idempotency conflict: release the claim we took and return the earlier order.
         if (idempotencyKey) {
           const existing = await tx.one<OrderRow>(
             'SELECT * FROM orders WHERE user_id = $1 AND idempotency_key = $2',
             [userId, idempotencyKey],
           );
-          if (existing) return buildOrderView(tx, existing, { idempotent: true });
+          if (existing) {
+            await tx.query('UPDATE confirmations SET used_at = NULL, order_id = NULL WHERE id = $1', [confirmationId]);
+            return buildOrderView(tx, existing, { idempotent: true });
+          }
         }
         throw err;
       }

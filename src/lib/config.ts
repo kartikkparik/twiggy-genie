@@ -1,7 +1,8 @@
 // Central place for environment-driven settings. Nothing secret is hard-coded.
 
-const IS_PRODUCTION =
-  process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+function isProductionEnv(): boolean {
+  return process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+}
 
 const DEV_DEFAULT_SECRET = 'dev-only-change-me-please-use-a-long-random-string';
 
@@ -30,7 +31,7 @@ function num(name: string, fallback: number, opts: { min?: number; max?: number 
 
 export const config = {
   get isProduction() {
-    return IS_PRODUCTION;
+    return isProductionEnv();
   },
   get databaseUrl() {
     return process.env.DATABASE_URL || '';
@@ -43,8 +44,8 @@ export const config = {
     return process.env.AUTO_SEED !== 'false';
   },
   get sessionSecret() {
-    const value = process.env.SESSION_SECRET || (IS_PRODUCTION ? '' : DEV_DEFAULT_SECRET);
-    if (IS_PRODUCTION && isWeakSecret(value)) {
+    const value = process.env.SESSION_SECRET || (isProductionEnv() ? '' : DEV_DEFAULT_SECRET);
+    if (isProductionEnv() && isWeakSecret(value)) {
       throw new Error(
         'SESSION_SECRET is missing or too weak for production. Set a long random value (>=32 chars).',
       );

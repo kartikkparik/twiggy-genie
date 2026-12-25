@@ -21,11 +21,11 @@ See AUDIT_FINDINGS.md. 8 fixed, 2 accepted risk, 1 documented limitation.
 
 ## Real test results
 - npm run typecheck: exit 0
-- npm test: 71/71 passing (3 runs)
+- npm test: 88 passed, 2 skipped (concurrency skipped without DATABASE_URL)
 - npm audit: 1 moderate (next→postcss, build-time, accepted)
 
 ## Ten-round table
-See AUDIT_ROUNDS.md. Rounds 1-9 PASSED WITH DOCUMENTED LIMITATIONS; Round 10 NOT STARTED.
+See AUDIT_ROUNDS.md. Rounds: see AUDIT_ROUNDS.md. Round 8 NOT RUN (blocked). Round 10 NOT STARTED (separate reviewer).
 
 ## Remaining risks
 - In-memory rate limiter not shared across instances.
