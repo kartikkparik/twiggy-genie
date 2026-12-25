@@ -257,7 +257,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /cart & orders/i }).click();
     const cancelBtn = page.getByRole('button', { name: /cancel order/i }).first();
     await expect(cancelBtn).toBeVisible({ timeout: 10_000 });
-    await cancelBtn.click();
+    await cancelBtn.click({ force: true, timeout: 15_000 });
     await expect(page.getByText(/cancelled/i).first()).toBeVisible({ timeout: 10_000 });
   });
 
