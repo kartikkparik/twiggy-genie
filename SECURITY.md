@@ -38,3 +38,4 @@ EOF
 - `POST /api/eval/token` is intentionally public for judges; it is rate-limited.
 - `/mcp` CORS allows any origin by design for the public MCP endpoint; auth is via bearer token.
 - Rate limiting is in-memory per instance and not shared across instances.
+- The OTP send-cap serialization uses `pg_advisory_xact_lock`, so the database connection must be a transaction-mode pooler (Neon's pooled endpoint is fine) or a direct connection, not a statement-level pooler.

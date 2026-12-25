@@ -480,4 +480,27 @@ describe('round 10: F-series', () => {
     await expect(startSignup(db, { name: 'Asha', email, password: 'password123', profile: { allergens: ['peanut', 'banana'] } })).rejects.toThrow();
   });
 
+  it('enumeration: existing email with bad allergen rejects with INVALID_INPUT and creates no user', async () => {
+    const db = await getDb();
+    const email = uniqueEmail('enumdup');
+    clearDevMailOutbox();
+    await startSignup(db, { name: 'Asha', email, password: 'password123' });
+    const code = latestCodeFor(email);
+    await verifySignupCode(db, { email, code });
+
+    clearDevMailOutbox();
+    await expect(
+      startSignup(db, { name: 'Other', email, password: 'different123', profile: { allergens: ['banana'] } }),
+    ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    const users = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+    expect(users.length).toBe(1);
+
+    const newEmail = uniqueEmail('enumbad');
+    clearDevMailOutbox();
+    await expect(
+      startSignup(db, { name: 'Asha', email: newEmail, password: 'password123', profile: { allergens: ['banana'] } }),
+    ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(await db.one('SELECT id FROM users WHERE email = $1', [newEmail])).toBeNull();
+  });
+
 });
