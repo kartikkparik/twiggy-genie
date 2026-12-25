@@ -126,7 +126,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await expect(page.locator('#profile-address')).toBeVisible();
     await page.locator('#profile-address').fill('12 MG Road, Bengaluru');
     await page.getByRole('button', { name: /save preferences/i }).click();
-    await expect(page.locator('.d-modal')).toBeHidden({ timeout: 10_000 }).catch(() => {});
+    await expect(page.locator('.d-modal')).toBeHidden({ timeout: 10_000 });
   });
 
   test('10. dietary preference changes', async ({ page }) => {
@@ -163,7 +163,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     // trigger via chat a restaurant-specific request
     await page.locator('#genie-input').fill('show me menu of Chaat Hub');
     await page.getByRole('button', { name: /send/i }).click();
-    await expect(page.locator('.d-messages')).toBeVisible();
+    await expect(page.locator('.d-dish-card').first()).toBeVisible({ timeout: 20_000 });
   });
 
   test('14. dish selection / card renders', async ({ page }) => {
@@ -190,7 +190,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await expect(page.getByText(/in cart/i)).toBeVisible({ timeout: 20_000 });
     await page.locator('#genie-input').fill('make it 2');
     await page.getByRole('button', { name: /send/i }).click();
-    await expect(page.locator('.d-messages')).toBeVisible();
+    await expect(page.getByText(/×2/)).toBeVisible({ timeout: 20_000 });
   });
 
   test('17. cart removal', async ({ page }) => {
@@ -270,6 +270,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await expect(page1.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page1.getByRole('button', { name: /confirm & place order/i }).click();
     await expect(page1.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page1.locator('.d-order-card').first()).toBeVisible({ timeout: 10_000 });
 
     const ctx2 = await browser.newContext();
     const page2 = await ctx2.newPage();
@@ -286,6 +287,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
+    await expect(page.locator('#login-email')).toBeVisible();
     await context.close();
   });
 
@@ -309,7 +311,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     );
     await page.locator('#genie-input').fill('1 dosa');
     await page.getByRole('button', { name: /send/i }).click();
-    await expect(page.locator('.d-messages')).toBeVisible();
+    await expect(page.getByText(/boom|could not reply/i)).toBeVisible({ timeout: 15_000 });
     await page.unroute('**/api/chat');
   });
 

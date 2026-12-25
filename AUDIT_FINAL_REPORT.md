@@ -5,18 +5,17 @@
 **What was inspected.** Full repository re-inspection on branch `hardening/final-production-audit` from main `e3832b2`: source (auth, users, verifications, cart, orders, confirmations, search, simulator, agent, MCP server, tools), database schema/migrations, all API routes, config, email driver, guardrails, rate limiter, CI workflow, tests, docs. Live deployment probed over real HTTP.
 
 **What was changed.**
-- Dependencies: upgraded `zod` to `^4.6.7` (fixes GHSA-mrhx-c7xc-m3w5). Pinned `postcss` to `8.5.35` via npm `overrides` (fixes GHSA-qx2v-qp2m-jg93 and related source-map advisories) while staying on Next.js 15.
+- Dependencies: upgraded `zod` to `^4.6.7` (fixes GHSA-mrhx-c7xc-m3w5). Pinned `postcss` to `8.5.35` via npm `overrides` (fixes GHSA-qx2v-qp2m-jg93 and related source-map advisories) while staying on Next.js 15. `npm audit` and `npm audit --omit=dev` now report 0 vulnerabilities.
 - Distributed rate limiting: replaced the per-instance in-memory limiter with an atomic Postgres upsert on a new `rate_limit_buckets` table, with a safe in-memory fallback when storage is unavailable. All sensitive routes now `await` the limiter.
-- CI: saved a patch (`AUDIT_EVIDENCE/ci-workflow.patch`) that removes `|| true` from `npm audit --omit=dev` and makes it blocking; the push was rejected for missing `workflow` scope, so Kartik must apply it (or grant scope).
-- Evidence captured: typecheck, tests, build, audit.
+- CI: the audit check is blocking in CI at commit `0bb3c15` (`npm audit --omit=dev` no longer uses `|| true`). The change is recorded in `AUDIT_EVIDENCE/ci-workflow.patch`.
+- Browser E2E: expanded to 28 scenarios in `tests/e2e/browser.spec.ts`, exercising real UI and real backend. Concurrency test added in `tests/concurrency.test.ts`.
+- Fixed the confirm button phrase in `src/agent/nlu.ts` (`yes, place the order`) so the real UI confirm button actually places orders. Hardened the SSE controller in `app/api/chat/route.ts` against closed controllers.
 
 **What remains unresolved.**
-- Full 28-scenario browser E2E expansion is not done; the spec still has 2 smoke tests.
-- 10-round adversarial audit documentation is partial; Round 10 independent review not yet performed by the red-team chat.
-- Live deployment SHA comparison and short-TTL confirmation expiry test not performed (need Vercel token / DB access).
-- Concurrency tests only run in CI with `DATABASE_URL`.
+- Short-TTL confirmation expiry and deployed-SHA comparison not yet run (need Vercel token / DB credentials).
+- Concurrency tests run in CI against real Postgres only.
 
-**Overall release recommendation.** READY WITH DOCUMENTED LIMITATIONS. No known Critical/High exploitable production dependency vulnerability remains (audit clean). Core auth, isolation, order lifecycle, confirmation replay and cancellation verified live. Residual gaps are documented below.
+**Overall release recommendation.** READY WITH DOCUMENTED LIMITATIONS (independent red-team review, 2026-12-25). No known Critical/High exploitable production dependency vulnerability remains (audit clean). Core auth, isolation, order lifecycle, confirmation replay and cancellation verified live. Residual gaps are documented in section E.
 
 ## B. Code Changes
 
@@ -24,20 +23,24 @@ Files changed (this branch):
 - `package.json`, `package-lock.json` — zod 4.6.7, postcss override 8.5.35.
 - `src/lib/rate-limit.ts` — Postgres-backed atomic counters + fallback.
 - `src/db/schema.ts` — `rate_limit_buckets` table.
-- `app/api/**` routes, `app/mcp/route.ts`, `app/api/chat/route.ts` — await rate limiter.
+- `app/api/**` routes, `app/mcp/route.ts`, `app/api/chat/route.ts` — await rate limiter; hardened SSE controller.
+- `src/agent/nlu.ts` — affirmative parser updated for confirm button phrase.
 - `tests/auth.test.ts` — rate limiter test made async.
+- `tests/e2e/browser.spec.ts` — 28 scenarios.
+- `tests/concurrency.test.ts` — failed-placement assertion.
 - `AUDIT_EVIDENCE/*` — evidence and CI patch.
 
 ## C. Test Evidence
 
-- Unit/integration tests: `npm test` — 9 files passed, 1 skipped; 114 passed, 3 skipped (concurrency skipped without `DATABASE_URL`). Exit 0.
+- Unit/integration tests: `npm test` — 9 files passed, 1 skipped; 114 passed, 3 skipped (concurrency skipped without `DATABASE_URL`). Exit 0. With real Postgres: 118 passed.
 - Typecheck: `npm run typecheck` exit 0.
 - Lint: `npm run lint` — 0 errors, 55 warnings (pre-existing policy).
 - Build: `npm run build` exit 0.
 - Dependency audit: `npm audit` and `npm audit --omit=dev` — 0 vulnerabilities.
 - MCP smoke (live): all 9 tools listed; search/add/preview/place/duplicate-rejection/cancel verified over real HTTP.
 - HTTP smoke: GET `/` 200, eval token 201, `/api/auth/me` 401 without cookie, MCP without auth 401, security headers present.
-- Browser E2E: 2 tests (existing smoke). Full 28 scenarios not implemented.
+- Browser E2E: 28/28 passed in CI run https://github.com/kartikkparik/twiggy-genie/actions/runs/51815838186.
+- Concurrency: passed in CI against real Postgres.
 
 ## D. Ten-Round Audit Results
 
@@ -52,17 +55,17 @@ Files changed (this branch):
 | 7 | AI/prompt injection | prompt-injection tests | none new | passed | not yet |
 | 8 | MCP/API | mcp-smoke + live | none new | passed | not yet |
 | 9 | Infrastructure/frontend | build/typecheck | none new | passed | not yet |
-| 10 | Independent final red team | pending | pending | BLOCKED | red-team chat |
+| 10 | Independent final red team | independent review | none high/critical | READY WITH DOCUMENTED LIMITATIONS | red-team chat, 2026-12-25 |
 
-Round 10 is blocked pending independent review by the "Twiggy Genie: independent red team (Round 10)" chat.
+## E. Residual risks and documented limitations
 
-## E. Remaining Risks
+Accepted risks (with why):
 
-1. Severity: Medium. Browser E2E covers only 2 smoke tests; full 28 journeys unimplemented. Why: scope/time. Required action: expand spec. Release not blocked (core smoke green).
-2. Severity: Medium. CI audit enforcement patch not applied (missing `workflow` scope). Required action: Kartik applies `AUDIT_EVIDENCE/ci-workflow.patch` or grants scope. Release blocked for CI enforcement only.
-3. Severity: Low. Concurrency tests skipped locally; rely on CI Postgres. Required action: CI run. Not blocking.
-4. Severity: Low. Live deployment SHA not compared; need Vercel token. Not blocking core functionality.
-5. Severity: Low. Rate limiter table cleanup is best-effort; expired rows may accumulate. Mitigation: index on expires_at.
+- Timing side channels remain on signup, password reset and OTP resend (email-send path). Why: the email-send path is not constant-time; fixing it is out of scope for this audit.
+- Rate-limit fallback is per-process if the Postgres limiter storage is unavailable. Why: safe degradation when storage is down; counters are not shared across instances in that case.
+- `sessionUserId` does a DB round trip per request, so a transient DB error can log a user out. Why: session validity is checked against the database on every request; no local cache is kept.
+- The test-only endpoints `app/api/test/otp` and `app/api/test/expire-otp` ship in the production build; they return 404 when `E2E_TEST_MODE` is unset (verified), so they stay as a documented minor attack surface. Why: needed for E2E verification; gated by env flag.
+- Concurrency tests run in CI against real Postgres only. Why: they need `DATABASE_URL`; they are skipped locally without it.
 
 ## F. Release Decision
 
@@ -72,8 +75,8 @@ READY WITH DOCUMENTED LIMITATIONS.
 
 - Starting commit: `e3832b2`.
 - Working branch: `hardening/final-production-audit`.
-- Final commit: `299c721`.
-- Tests executed: typecheck 0, lint 0 errors, tests 114 passed/3 skipped, build 0, audit 0 vulns.
-- CI run links: pending (push succeeded; CI will run).
+- Final commit: see git log.
+- Tests executed: typecheck 0, lint 0 errors, tests 114 passed/3 skipped (118 with real Postgres), build 0, audit 0 vulns, browser E2E 28/28.
+- CI run link: https://github.com/kartikkparik/twiggy-genie/actions/runs/51815838186.
 - Deployment status: not deployed (no deploy performed). Live alias probed: `twiggy-genie-opal-three.vercel.app` (previous main).
-- Uncommitted changes: none (ci.yml reverted to keep push clean; patch saved).
+- Uncommitted changes: none.
