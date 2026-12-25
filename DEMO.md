@@ -1,12 +1,15 @@
 # Twiggy Genie — walkthrough pack
 
-Everything a judge or presenter needs for the live demo and the walkthrough video.
+A manual test script for the live app, plus a short guide to using the MCP endpoint from another assistant.
+
+> The walkthrough after submission is a 15–20 minute AI interview about the code (one attempt, camera and mic on), not a video. Use this file to test the app manually and [INTERVIEW.md](INTERVIEW.md) for interview practice.
 
 - **Live app:** https://twiggy-genie-opal-three.vercel.app
 - **MCP endpoint:** https://twiggy-genie-opal-three.vercel.app/mcp
 - **Repo:** https://github.com/kartikkparik/twiggy-genie
 - **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Submission checklist:** [SUBMISSION.md](SUBMISSION.md)
+- **Interview preparation:** [INTERVIEW.md](INTERVIEW.md)
 
 The demo uses the deployed app (Vercel Hobby + Neon free Postgres). It needs no LLM key, no paid service and no local setup. The deterministic agent picks the same dishes every time for the same prompt and profile. Values below were reproduced against the live URL on 25 Dec 2026 with this dataset (120 restaurants, 3,000 dishes, 6 cities).
 
@@ -20,7 +23,7 @@ The demo uses the deployed app (Vercel Hobby + Neon free Postgres). It needs no 
 4. Prepare a fresh email for sign-up (for example `demo-<date>@example.com`) and a password of 8+ characters (the script uses `supersecret1`).
 5. If sign-up returns "Too many requests", wait 60 seconds or log in with an account created earlier. Sign-up is rate-limited to 20 per minute per IP.
 
-> The live app has its own URL and token examples below. Never paste a real token into the repo, slides or a recorded screen.
+> The live app has its own URL and token examples below. Never paste a real token into the repo or any shared notes.
 
 ---
 
@@ -278,24 +281,3 @@ All tools return JSON text content and structured `outputSchema`; errors set `is
 | Safety (expected error) | `place_order` | `place_order {}` | `isError: true`, `CONFIRMATION_REQUIRED`; repeating a used `cf_…` id gives `CONFIRMATION_USED` |
 
 Guardrails on MCP are the same code as the web app: allergen/diet blocking in `add_to_cart` and `get_menu`; closed restaurants rejected with `RESTAURANT_CLOSED`; carts above ₹2,000 need `confirm_over_limit: true`; confirmation ids are server-side, single-use, expiring and bound to user + cart snapshot; all queries filter by the token's user, so other users get `NOT_FOUND`.
-
----
-
-## Walkthrough video: 12-slide outline
-
-Target video length: 8–10 minutes. The live demo steps above map to slides 4–6.
-
-| # | Slide title | On-screen content | Spoken cue |
-|---|---|---|---|
-| 1 | **Twiggy Genie** — Order food from any AI assistant, over MCP | Name, live URL, repo URL, one-line pitch | "Hi, I'm Kartik. This is Twiggy Genie: a food-ordering agent that works inside Twiggy's chat and inside any MCP-capable assistant." |
-| 2 | **The problem** | Chat assistants can recommend food but cannot safely complete an order. Constraints: diet, allergens, budget, ETA, closed restaurants. Trust: restaurant text can contain injections. Orders need explicit confirmation. | "A food assistant is only useful if it gets real constraints right and never places an unwanted order. That safety cannot live only in a prompt." |
-| 3 | **The solution** | One commerce core + Genie web chat + remote MCP server at `/mcp`; deterministic agent (no LLM key needed); guardrails in code; free hosting on Vercel Hobby + Neon | "One shared tool layer powers both the chat app and external assistants. Every rule lives in code, and it runs on free infrastructure." |
-| 4 | **Demo: order end to end** | Screen recording or live window: prompt "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian" → tool trace → preview → "yes" → order placed | "Watch the tool chips: search, cart, preview, place. Genie asks before placing anything." |
-| 5 | **Cart, confirmation id, tracking** | Cart panel totals; preview quote; `cf_…` confirmation id (single-use, 10 min, bound to user and cart); Orders panel timeline `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` | "The cart panel shows the exact quote. The order only moves after a server-side confirmation id, and tracking updates live." |
-| 6 | **Guardrails in action** | Four short clips: soy allergen block on Chinese food; ₹4,324.5 order asks extra confirmation; prompt injection held with no order and unchanged address; `place_order {}` returns `CONFIRMATION_REQUIRED` | "Diet, allergens, closed restaurants, the ₹2,000 extra check, injection stripping and confirmation ids are enforced in code, not only in the prompt." |
-| 7 | **Architecture** | Simple diagram: browser/Genie UI → SSE `/api/chat`; REST auth/orders/eval-token; `/mcp` Streamable HTTP; shared commerce core + guardrails; Postgres (Neon) in production, PGlite locally/tests; dataset 120 restaurants / 3,000 dishes | "Next.js App Router hosts the UI, API and MCP endpoint. The commerce core is shared, and the database switches between embedded PGlite and Neon Postgres." |
-| 8 | **MCP server** | 9 typed tools; bearer token `tgp_…` stored hashed; per-user isolation; MCP Inspector / client config; stateless Streamable HTTP; `GET /mcp` 405 is normal | "Any MCP client can connect with its own bearer token. The same guardrails and per-user isolation apply as in the web app." |
-| 9 | **Evals and agent quality** | 40 intents from `data/intents.json`; checks; 33/40 first run → fixes (30 km/h ETA, honest fallback, refusal with alternatives) → **40/40, 0 violations**; live `BASE_URL` eval mode | "We tested 40 sample intents end to end. The first run scored 33 out of 40; we fixed the real causes and reached 40 out of 40 with zero constraint violations." |
-| 10 | **Engineering and security** | 48 unit/integration tests; 26 HTTP smoke checks; MCP smoke 35 live + 36 with short-TTL local server (expiry); 6 repeated rounds all green; scrypt passwords, HttpOnly JWT cookie, hashed tokens, rate limits, security headers | "The suite is repeatable: six consecutive rounds of tests and live smoke and eval all passed. No paid keys or paid services are used." |
-| 11 | **Results and impact** | Numbers: 6 cities, 120 restaurants, 3,000 dishes, 9 MCP tools, 40/40 intents, 0 violations, 6/6 rounds, $0 cost. Why it matters for Twiggy: any assistant becomes a safe storefront. | "Twiggy Genie shows that any AI assistant can become an ordering surface without losing control of safety, budget or consent." |
-| 12 | **Links and next steps** | Live URL, MCP URL, repo, README, DEMO.md, ARCHITECTURE.md; next: shared rate-limit store, more cities, group carts, optional LLM parsing | "Try it at the live URL or connect `/mcp` with a test token. The repo has the README, demo script and architecture notes." |

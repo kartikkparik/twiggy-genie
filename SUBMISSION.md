@@ -26,7 +26,7 @@ This file has ready-to-paste answers for every field the portal is likely to ask
 
 - [ ] Paste the 3-line pitch (below).
 - [ ] Paste the short description, tech summary, verified test numbers and local run steps (below).
-- [ ] If the portal asks for a demo video or walkthrough: record using [DEMO.md](DEMO.md) (6–8 minute live script and 12-slide outline) and paste the video link. The video itself is not recorded yet.
+- [ ] No demo video is required. The walkthrough is a 15–20 minute AI interview about the code after submission: one attempt, camera and mic on. Prepare with [INTERVIEW.md](INTERVIEW.md) and use [DEMO.md](DEMO.md) as a manual test script.
 - [ ] Keep the Vercel project (`kartikkparik/twiggy-genie`) and Neon free database active until 31 Jan 2027 (no card is needed on either free tier).
 - [ ] Submit before the deadline and save or screenshot the confirmation page.
 
@@ -67,7 +67,8 @@ Twiggy Genie is a food-ordering agent that works in Twiggy's own web chat and in
 | Repository URL | `https://github.com/kartikkparik/twiggy-genie` |
 | Live app URL | `https://twiggy-genie-opal-three.vercel.app` |
 | MCP server URL | `https://twiggy-genie-opal-three.vercel.app/mcp` |
-| Walkthrough pack | `https://github.com/kartikkparik/twiggy-genie/blob/main/DEMO.md` |
+| Manual test script | `https://github.com/kartikkparik/twiggy-genie/blob/main/DEMO.md` |
+| Interview preparation | `https://github.com/kartikkparik/twiggy-genie/blob/main/INTERVIEW.md` |
 | Architecture | `https://github.com/kartikkparik/twiggy-genie/blob/main/ARCHITECTURE.md` |
 | README | `https://github.com/kartikkparik/twiggy-genie/blob/main/README.md` |
 
@@ -186,8 +187,8 @@ Free tools only: Vercel Hobby (app, REST API and /mcp) + Neon free Postgres (poo
 ## Gaps and things I could not fill
 
 - **Portal submission itself is not done.** I cannot log in to <https://indiaaiopen.acciojob.com/aiopen/>; the actual field names, any OTP/Google verification and the final Submit button need Kartik's account.
-- **Portal may ask for fields not listed here**: team members, college/company, phone, resume/ID upload, video URL, or a declaration. Those need Kartik's personal details.
-- **Demo video is not recorded.** [DEMO.md](DEMO.md) gives the 6–8 minute live script and 12-slide outline; recording and uploading are still open.
-- **Walkthrough docs branch is not merged.** This pack lives on branch `docs/walkthrough`; links above use `main` paths and start working after that branch is merged (or use the branch URLs: `https://github.com/kartikkparik/twiggy-genie/blob/docs/walkthrough/DEMO.md` and `.../SUBMISSION.md`).
+- **Portal may ask for fields not listed here**: team members, college/company, phone, resume/ID upload, or a declaration. Those need Kartik's personal details.
+- **No demo video is expected.** The walkthrough is a 15–20 minute AI interview about the code after submission (one attempt, camera and mic on). Practice with [INTERVIEW.md](INTERVIEW.md); [DEMO.md](DEMO.md) is a manual test script. The interview itself is not done yet.
+- **Interview docs branch is not merged.** [INTERVIEW.md](INTERVIEW.md) lives on branch `docs/interview`; links in this file use `main` paths and start working after that branch is merged (branch URL: `https://github.com/kartikkparik/twiggy-genie/blob/docs/interview/INTERVIEW.md`).
 - **Live link depends on the free accounts staying active** until 31 Jan 2027 (Vercel Hobby + Neon free). No paid plan or card is used.
 - **No LLM key is deployed.** The deployed agent is deterministic; optional LLM parsing is supported in code but not enabled on the live URL.
