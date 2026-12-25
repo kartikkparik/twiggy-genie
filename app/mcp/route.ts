@@ -27,7 +27,7 @@ async function handle(req: Request): Promise<Response> {
     return rpcError(401, -32001, 'Invalid bearer token.');
   }
 
-  const limited = rateLimit(`mcp:${userId}`, 300);
+  const limited = await rateLimit(`mcp:${userId}`, 300);
   if (!limited.allowed) {
     return rpcError(429, -32000, `Rate limit exceeded. Retry in ${limited.retryAfterSeconds}s.`);
   }

@@ -115,17 +115,17 @@ describe('MCP API tokens', () => {
 });
 
 describe('rate limiter', () => {
-  it('blocks requests over the limit in a window', () => {
+  it('blocks requests over the limit in a window', async () => {
     process.env.RATE_LIMIT_ENABLED = 'true';
-    resetRateLimits();
-    expect(rateLimit('test-key', 2, 60000).allowed).toBe(true);
-    expect(rateLimit('test-key', 2, 60000).allowed).toBe(true);
-    const third = rateLimit('test-key', 2, 60000);
+    await resetRateLimits();
+    expect((await rateLimit('test-key', 2, 60000)).allowed).toBe(true);
+    expect((await rateLimit('test-key', 2, 60000)).allowed).toBe(true);
+    const third = await rateLimit('test-key', 2, 60000);
     expect(third.allowed).toBe(false);
     expect(third.retryAfterSeconds).toBeGreaterThan(0);
-    expect(rateLimit('other-key', 2, 60000).allowed).toBe(true);
+    expect((await rateLimit('other-key', 2, 60000)).allowed).toBe(true);
     process.env.RATE_LIMIT_ENABLED = 'false';
-    resetRateLimits();
+    await resetRateLimits();
   });
 });
 

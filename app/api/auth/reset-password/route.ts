@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    const limited = rateLimit(`reset:${ip}`, 20);
+    const limited = await rateLimit(`reset:${ip}`, 20);
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const input = ResetPasswordSchema.parse(await readJson(req));
