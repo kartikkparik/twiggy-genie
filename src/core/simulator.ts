@@ -45,20 +45,33 @@ export async function syncOrderStatus(db: Db, order: OrderRow, now = Date.now())
 
   const fromIdx = ORDER_FLOW.indexOf(order.status);
   const toIdx = ORDER_FLOW.indexOf(target);
-  // Record every intermediate step so the timeline is complete.
+  if (toIdx <= fromIdx) return order;
   const steps = ORDER_FLOW.slice(fromIdx + 1, toIdx + 1);
+  // Record each intermediate step only if it is not already present (idempotent).
   for (const step of steps) {
-    await db.query('INSERT INTO order_events (order_id, status, note) VALUES ($1,$2,$3)', [
-      order.id,
-      step,
-      stepNote(step),
-    ]);
+    const existing = await db.one<{ id: number }>(
+      'SELECT id FROM order_events WHERE order_id = $1 AND status = $2 LIMIT 1',
+      [order.id, step],
+    );
+    if (!existing) {
+      await db.query('INSERT INTO order_events (order_id, status, note) VALUES ($1,$2,$3)', [
+        order.id,
+        step,
+        stepNote(step),
+      ]);
+    }
   }
+  // Conditional update: only advance from the current status.
   const updated = await db.one<OrderRow>(
-    'UPDATE orders SET status = $2 WHERE id = $1 RETURNING *',
-    [order.id, target],
+    'UPDATE orders SET status = $2 WHERE id = $1 AND status = $3 RETURNING *',
+    [order.id, target, order.status],
   );
-  return updated ?? { ...order, status: target };
+  if (!updated) {
+    // Concurrent update happened; reload.
+    const reloaded = await db.one<OrderRow>('SELECT * FROM orders WHERE id = $1', [order.id]);
+    return reloaded ?? order;
+  }
+  return updated;
 }
 
 function stepNote(status: OrderStatus): string {

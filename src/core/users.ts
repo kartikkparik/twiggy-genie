@@ -3,7 +3,7 @@ import type { Db } from '@/db';
 import { hashPassword, verifyPassword } from '@/auth/password';
 import { canonicalCity } from '@/lib/cities';
 import { ToolError } from '@/lib/errors';
-import { Diet, DietSchema, normalizeAllergens, Allergen } from '@/lib/guardrails';
+import { Diet, DietSchema, normalizeAllergens, normalizeAllergen, ALLERGENS, Allergen } from '@/lib/guardrails';
 import { z } from 'zod';
 
 export interface Profile {
@@ -64,6 +64,13 @@ export const ProfileInputSchema = z.object({
 
 export async function updateProfile(db: Db, userId: string, input: ProfileInput): Promise<Profile> {
   const current = await getProfile(db, userId);
+  if (input.allergens !== undefined) {
+    for (const a of input.allergens) {
+      if (normalizeAllergen(a) === null) {
+        throw new ToolError('INVALID_INPUT', `Unsupported allergen: ${a}. Supported set: ${ALLERGENS.join(', ')}.`);
+      }
+    }
+  }
   const next = {
     address: input.address ?? current.address,
     city: input.city !== undefined ? canonicalCity(input.city) : current.city,
@@ -246,15 +253,40 @@ export async function getUser(db: Db, userId: string): Promise<PublicUser | null
 // API tokens (used as MCP bearer tokens)
 // ---------------------------------------------------------------------------
 
+const MAX_API_TOKENS_PER_USER = 10;
+
 export async function createApiToken(db: Db, userId: string, label = 'mcp'): Promise<string> {
+  const countRow = await db.one<{ n: number }>('SELECT count(*)::int AS n FROM api_tokens WHERE user_id = $1', [userId]);
+  if (Number(countRow?.n ?? 0) >= MAX_API_TOKENS_PER_USER) {
+    throw new ToolError('INVALID_INPUT', `You already have ${MAX_API_TOKENS_PER_USER} API tokens. Revoke one before creating another.`);
+  }
   const token = `tgp_${randomBytes(32).toString('base64url')}`;
   await db.query('INSERT INTO api_tokens (id, user_id, token_hash, label) VALUES ($1,$2,$3,$4)', [
     `tok_${randomUUID()}`,
     userId,
     hashToken(token),
-    label,
+    label.slice(0, 60),
   ]);
   return token;
+}
+
+export interface ApiTokenView {
+  id: string;
+  label: string;
+  created_at: string;
+}
+
+export async function listApiTokens(db: Db, userId: string): Promise<ApiTokenView[]> {
+  const rows = await db.query<{ id: string; label: string; created_at: Date }>(
+    'SELECT id, label, created_at FROM api_tokens WHERE user_id = $1 ORDER BY created_at DESC',
+    [userId],
+  );
+  return rows.map((r) => ({ id: r.id, label: r.label, created_at: new Date(r.created_at).toISOString() }));
+}
+
+export async function revokeApiToken(db: Db, userId: string, tokenId: string): Promise<boolean> {
+  const res = await db.query('DELETE FROM api_tokens WHERE id = $1 AND user_id = $2 RETURNING id', [tokenId, userId]);
+  return res.length > 0;
 }
 
 /** Resolve a bearer token to its user id. Returns null for unknown tokens. */

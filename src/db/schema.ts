@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS confirmations (
   user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   cart_hash text NOT NULL,
   total double precision NOT NULL,
+  address text,
   expires_at timestamptz NOT NULL,
   used_at timestamptz,
   order_id text,
