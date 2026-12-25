@@ -46,7 +46,8 @@ Other commands:
 
 ```bash
 npm test               # 48 Vitest tests (in-memory PGlite, no external services)
-npm run eval           # 40 sample intents end to end -> evals/results/latest.json
+npm run eval           # 40 sample intents end to end (in-process) -> evals/results/latest.json
+BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval   # same 40 intents against the live HTTP API
 npm run db:seed        # explicit seed (auto-seed also runs on first connection)
 npm run mcp:smoke      # real MCP client checks against BASE_URL (default localhost:3000)
 npm run http:smoke     # auth + chat SSE checks against BASE_URL
@@ -153,6 +154,8 @@ Error responses are structured JSON: `{"error":{"code":"ALLERGEN_BLOCKED","messa
 
 `npm run eval` runs **all 40** sample intents from `data/intents.json` end to end through the real agent, real tools, real guardrails and the real database (fresh eval user per intent via the same profile shape as `/api/eval/token`). The scripted user replies "yes" only after a preview. Deterministic mode is the default (free, repeatable); `npm run eval -- --llm` uses the configured LLM for parsing.
 
+**Live mode:** set `BASE_URL` to run the same 40 intents and the same checks against a deployed server: `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`. The script creates a fresh account per intent, drives the app through the public HTTP API (signup, `/api/chat` SSE, `/api/orders`) and saves the summary with `"mode": "live-http"`. In-process mode remains the default when `BASE_URL` is not set. The live SSE stream does not report server-side token use, so live mode reports `totalTokens: 0` for the deterministic deployment.
+
 **Latest result (25 Dec 2026, deterministic agent, no LLM key):**
 
 | Metric | Value |
@@ -257,6 +260,7 @@ curl -s -X POST https://<your-domain>/api/eval/token \
 # connect MCP Inspector or a client to https://<your-domain>/mcp with that token
 BASE_URL=https://<your-domain> npm run mcp:smoke
 BASE_URL=https://<your-domain> npm run http:smoke
+BASE_URL=https://<your-domain> npm run eval
 ```
 
 Notes:
@@ -272,6 +276,7 @@ npm run typecheck                 # TypeScript, 0 errors
 npm test                          # 48 tests pass
 npm run build                     # Next.js production build passes
 npm run eval                      # 40/40 intents, 0 violations
+BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval   # same 40 intents against the live HTTP API
 # with a running server:
 npm run mcp:smoke                 # real MCP SDK client over Streamable HTTP
 SMOKE_EXPIRY_WAIT_SECONDS=3.5 npm run mcp:smoke   # also tests confirmation expiry (run server with CONFIRMATION_TTL_SECONDS=3)
@@ -280,7 +285,11 @@ npm run http:smoke                # signup/login/session/profile/chat SSE/orders
 
 The final build was verified end to end against a local production server: MCP smoke (all checks including auth 401s, required tools, schemas, allergen/diet/closed traps, confirmation required/invalid/foreign/expired/mismatch/used, duplicate `place_order`, idempotent retry, simulator, cancel, injection, ₹2,000 rule, per-user isolation) and HTTP smoke (26 checks).
 
-The live deployment (`https://twiggy-genie-opal-three.vercel.app`) was verified against Neon Postgres: MCP smoke 35 passed, 1 skipped (expiry needs a short `CONFIRMATION_TTL_SECONDS` server, covered locally), HTTP smoke 26/26 passed, homepage and sign-in page render, and `npm run eval` (in-process, deterministic agent) passed 40/40 intents with 0 violations.
+The live deployment (`https://twiggy-genie-opal-three.vercel.app`) was verified against Neon Postgres: MCP smoke 35 passed, 1 skipped (expiry needs a short `CONFIRMATION_TTL_SECONDS` server), HTTP smoke 26/26 passed, homepage and sign-in page render, and `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval` passed 40/40 intents with 0 violations (`live-http` mode).
+
+The skipped expiry check was run against a local production server with `CONFIRMATION_TTL_SECONDS=3`: **36 passed, 0 failed, 0 skipped**, including `expired confirmation id is rejected`.
+
+Live guardrail probes: a user-message prompt injection (force an order, change the address to 221B Baker Street) was held at preview with no order and no address change; an off-topic weather request was refused with no cart or order; a chat request to place an order without confirmation created no order; direct MCP `place_order` without a confirmation id returned `CONFIRMATION_REQUIRED` and a fake id returned `CONFIRMATION_INVALID`.
 
 ## Project structure
 
