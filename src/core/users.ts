@@ -127,12 +127,6 @@ export async function createVerifiedUser(
   const existing = await db.one('SELECT id FROM users WHERE email = $1', [email]);
   if (existing) throw new ToolError('INVALID_INPUT', 'An account with this email already exists.');
 
-  const id = `u_${randomUUID()}`;
-  const name = input.name?.trim() || email.split('@')[0];
-  await db.query(
-    'INSERT INTO users (id, email, password_hash, name, email_verified_at) VALUES ($1,$2,$3,$4,now())',
-    [id, email, input.passwordHash, name],
-  );
   const p = input.profile ?? {};
   if (p.allergens) {
     for (const a of p.allergens) {
@@ -141,6 +135,12 @@ export async function createVerifiedUser(
       }
     }
   }
+  const id = `u_${randomUUID()}`;
+  const name = input.name?.trim() || email.split('@')[0];
+  await db.query(
+    'INSERT INTO users (id, email, password_hash, name, email_verified_at) VALUES ($1,$2,$3,$4,now())',
+    [id, email, input.passwordHash, name],
+  );
   await db.query(
     `INSERT INTO profiles (user_id, address, city, lat, lng, diet, allergens, budget)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,

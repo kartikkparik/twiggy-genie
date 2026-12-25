@@ -221,17 +221,17 @@ export async function startSignup(
   input: { name: string; email: string; password: string; profile?: ProfileInput },
 ): Promise<{ verificationRequired: true; email: string; expiresInSeconds: number }> {
   const email = normalizeEmail(input.email);
-  const existing = await db.one('SELECT id FROM users WHERE email = $1', [email]);
-  if (existing) {
-    // Do not reveal whether the email is registered; return the same shape as a real signup.
-    return { verificationRequired: true, email, expiresInSeconds: OTP_TTL_SECONDS };
-  }
   if (input.profile?.allergens) {
     for (const a of input.profile.allergens) {
       if (normalizeAllergen(a) === null) {
         throw new ToolError('INVALID_INPUT', `Unsupported allergen: ${a}. Supported set: ${ALLERGENS.join(', ')}.`);
       }
     }
+  }
+  const existing = await db.one('SELECT id FROM users WHERE email = $1', [email]);
+  if (existing) {
+    // Do not reveal whether the email is registered; return the same shape as a real signup.
+    return { verificationRequired: true, email, expiresInSeconds: OTP_TTL_SECONDS };
   }
   const passwordHash = await hashPassword(input.password);
   const sent = await sendVerificationCode(db, {
