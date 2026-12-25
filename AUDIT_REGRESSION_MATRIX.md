@@ -22,3 +22,6 @@
 | Prompt injection | tests/prompt-injection.test.ts | Passing |
 | Schema fuzz | tests/fuzz.test.ts | Passing |
 | Index coverage | tests/indexes.test.ts | Passing |
+| Browser E2E (28 scenarios) | tests/e2e/browser.spec.ts | Passing (CI e2e job, run 51815838186) |
+| Concurrency: duplicate placement rejection | tests/concurrency.test.ts | Passing (CI real Postgres) |
+| Concurrency: failed placement leaves no partial order | tests/concurrency.test.ts | Passing (CI real Postgres) |
