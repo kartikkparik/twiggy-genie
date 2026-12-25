@@ -4,7 +4,11 @@ test.describe('browser smoke', () => {
   test('desktop: auth screen renders and signup shows OTP screen without console errors', async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text());
+      if (msg.type() !== 'error') return;
+      // The app probes /api/auth/me on load for logged-out visitors; that
+      // expected 401 is reported by the browser as a failed resource.
+      if (/401 \(Unauthorized\)/.test(msg.text())) return;
+      consoleErrors.push(msg.text());
     });
 
     await page.goto('/');
