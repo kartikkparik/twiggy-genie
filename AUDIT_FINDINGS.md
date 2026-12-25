@@ -64,7 +64,7 @@
 - Status: Accepted. CORS * is intended for public MCP endpoint. Auth is via bearer token.
 
 ### TG-DB-001
-- Dependency: next → postcss (moderate/high). Fix requires major next upgrade; accepted risk (build-time, no attacker-controlled CSS input).
+- Dependency: next → postcss (high) plus zod <4.6.6 (high). Fixes require major upgrades; accepted risk (build-time for postcss, oversized collection validation for zod).
 
 ### TG-RATE-001
 - File: src/lib/rate-limit.ts
@@ -85,6 +85,7 @@ EOF
 | F-09 | Low | MCP CORS | Documented (intentional) |
 | F-10 | Low | Reset does not revoke sessions/tokens | Fixed |
 | F-11 | Low | Idempotency authority undocumented | Documented |
+| F-12 | Low | Allergen validation ordering allowed email enumeration and orphan user rows | Fixed |
 
 ## Tests
 - F-01: tests/auth.test.ts (signup existing account same shape)
