@@ -253,8 +253,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
     await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
-    // cancel via orders panel
-    await page.locator('button.dash-side-toggle').first().click({ force: true });
+    // cancel via orders panel (side panel is always visible at desktop width)
     const cancelBtn = page.getByRole('button', { name: /cancel order/i }).first();
     await expect(cancelBtn).toBeVisible({ timeout: 10_000 });
     await cancelBtn.click({ force: true, timeout: 15_000 });
