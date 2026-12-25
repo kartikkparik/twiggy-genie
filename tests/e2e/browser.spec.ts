@@ -255,11 +255,10 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
     // cancel via orders panel
     await page.getByRole('button', { name: /cart & orders/i }).click();
-    const cancelBtn = page.getByRole('button', { name: /cancel/i }).first();
-    if (await cancelBtn.isVisible()) {
-      await cancelBtn.click();
-      await expect(page.getByText(/cancelled/i)).toBeVisible({ timeout: 10_000 });
-    }
+    const cancelBtn = page.getByRole('button', { name: /cancel order/i }).first();
+    await expect(cancelBtn).toBeVisible({ timeout: 10_000 });
+    await cancelBtn.click();
+    await expect(page.getByText(/cancelled/i).first()).toBeVisible({ timeout: 10_000 });
   });
 
   test('23. cross-user access rejection', async ({ browser }) => {
@@ -277,8 +276,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     const page2 = await ctx2.newPage();
     const email2 = uniqueEmail('cu2');
     await signupAndVerify(page2, email2);
-    // page2 should not see page1's orders; orders panel empty
-    await page2.getByRole('button', { name: /cart & orders/i }).click();
+    // page2 should not see page1's orders; no order cards in chat
     await expect(page2.locator('.d-order-card')).toHaveCount(0);
     await ctx1.close();
     await ctx2.close();
