@@ -70,3 +70,27 @@
 - File: src/lib/rate-limit.ts
 - Status: Documented limitation. In-memory per instance; multi-instance not shared. Acceptable for current scale.
 EOF
+## Round 10 findings (F-series)
+
+| ID | Severity | Title | Status |
+|---|---|---|---|
+| F-01 | Medium | User enumeration on signup | Fixed |
+| F-02 | Low | Timing side-channel on login for unknown user | Fixed |
+| F-03 | Medium | OTP attempt lockout bypass via stale read | Fixed |
+| F-04 | Low | Send cap race | Fixed |
+| F-05 | Low | Public eval token endpoint | Documented (intentional) |
+| F-06 | Low | Allergen consistency (unknown dish allergen) | Fixed |
+| F-07 | Low | Allergen consistency (signup drops unknown) | Fixed |
+| F-08 | Low | No list-own-tokens endpoint | Fixed |
+| F-09 | Low | MCP CORS | Documented (intentional) |
+| F-10 | Low | Reset does not revoke sessions/tokens | Fixed |
+| F-11 | Low | Idempotency authority undocumented | Documented |
+
+## Tests
+- F-01: tests/auth.test.ts (signup existing account same shape)
+- F-02: tests/auth.test.ts (timing not asserted; real dummy hash)
+- F-03: tests/auth.test.ts (concurrent wrong codes)
+- F-04: tests/auth.test.ts (concurrent resend)
+- F-06/F-07: tests/guardrails.test.ts + tests/auth.test.ts
+- F-08: tests/auth.test.ts (token list isolation)
+- F-10: tests/auth.test.ts (old cookie/token stop working)

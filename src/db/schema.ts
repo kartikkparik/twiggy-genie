@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash text NOT NULL,
   name text NOT NULL DEFAULT '',
   email_verified_at timestamptz,
+  session_version integer NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
