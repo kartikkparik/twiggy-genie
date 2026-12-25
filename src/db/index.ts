@@ -25,6 +25,12 @@ async function createDb(): Promise<Db> {
       connectionString: url,
       ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
       max: 5,
+      // Serverless functions must be able to exit once the response is sent.
+      // Without this, idle Neon connections keep the invocation open until
+      // Vercel's 300s timeout and show up as runtime timeout errors in logs.
+      allowExitOnIdle: true,
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 15_000,
     });
     const db: Db = {
       driver: 'pg',

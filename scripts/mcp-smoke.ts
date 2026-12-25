@@ -309,7 +309,9 @@ async function main() {
   await db.close();
 
   console.log(`\n${failures === 0 ? 'ALL MCP SMOKE CHECKS PASSED' : `${failures} CHECK(S) FAILED`}`);
-  if (failures > 0) process.exit(1);
+  // The MCP client and HTTP keep-alive sockets can keep the event loop alive
+  // after all checks are done. Exit explicitly so CI and scripts do not hang.
+  process.exit(failures > 0 ? 1 : 0);
 }
 
 main().catch((err) => {

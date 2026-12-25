@@ -12,3 +12,5 @@ next-env.d.ts
 tsconfig.tsbuildinfo
 evals/results/*.json
 !evals/results/.gitkeep
+.vercel
+.env*

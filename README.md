@@ -7,7 +7,7 @@
 3. It runs 100% on free tools and free hosting, ships a deterministic fallback agent that needs no LLM key, and passes **40/40 sample intents with 0 constraint violations** in its eval.
 
 - **Repo:** https://github.com/kartikkparik/twiggy-genie
-- **Live app:** deploy with the steps in [Deployment](#deployment-free-tier) (Vercel + Neon free tier). MCP endpoint: `https://<your-domain>/mcp`
+- **Live app:** https://twiggy-genie-opal-three.vercel.app (Vercel Hobby + Neon free tier). MCP endpoint: `https://twiggy-genie-opal-three.vercel.app/mcp`
 - **Stack:** Next.js 15 (App Router) · TypeScript · Postgres (Neon) or embedded PGlite · official MCP TypeScript SDK (Streamable HTTP) · Zod · optional OpenAI-compatible LLM
 
 ---
@@ -279,6 +279,8 @@ npm run http:smoke                # signup/login/session/profile/chat SSE/orders
 ```
 
 The final build was verified end to end against a local production server: MCP smoke (all checks including auth 401s, required tools, schemas, allergen/diet/closed traps, confirmation required/invalid/foreign/expired/mismatch/used, duplicate `place_order`, idempotent retry, simulator, cancel, injection, ₹2,000 rule, per-user isolation) and HTTP smoke (26 checks).
+
+The live deployment (`https://twiggy-genie-opal-three.vercel.app`) was verified against Neon Postgres: MCP smoke 35 passed, 1 skipped (expiry needs a short `CONFIRMATION_TTL_SECONDS` server, covered locally), HTTP smoke 26/26 passed, homepage and sign-in page render, and `npm run eval` (in-process, deterministic agent) passed 40/40 intents with 0 violations.
 
 ## Project structure
 
