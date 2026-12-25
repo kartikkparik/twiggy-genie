@@ -8,7 +8,7 @@
 
 - **Repo:** https://github.com/kartikkparik/twiggy-genie
 - **Live app:** https://twiggy-genie-opal-three.vercel.app (Vercel Hobby + Neon free tier). MCP endpoint: `https://twiggy-genie-opal-three.vercel.app/mcp`
-- **Walkthrough pack:** [DEMO.md](DEMO.md) (6–8 minute live demo script, third-party MCP client guide, 12-slide video outline) · [SUBMISSION.md](SUBMISSION.md) (AccioJob submission checklist and ready-to-paste answers)
+- **Walkthrough pack:** [DEMO.md](DEMO.md) (6–8 minute manual test script, third-party MCP client guide) · [SUBMISSION.md](SUBMISSION.md) (AccioJob submission checklist and ready-to-paste answers) · [INTERVIEW.md](INTERVIEW.md) (15–20 minute AI interview preparation: code map, order walkthrough, fixes, 20 Q&A, Hindi practice)
 - **Stack:** Next.js 15 (App Router) · TypeScript · Postgres (Neon) or embedded PGlite · official MCP TypeScript SDK (Streamable HTTP) · Zod · optional OpenAI-compatible LLM
 
 ---
@@ -192,7 +192,7 @@ Selected intents:
 | 29 | chicken biryani for two (Pune, no biryani) | PASS — disclosed closest safe match, confirmed | ₹630.60 | 5 |
 | 34 | a dessert under 150 (Hyderabad, nothing fits) | PASS — stopped and asked instead of breaking budget | — | 1 |
 
-**Eval failure found and fixed (walkthrough answer):** the first run scored **33/40 (82.5%)**. Failures were: (a) the strict 30-minute ETA filter left no Bengaluru dish under ₹300, (b) three cities have no biryani / Chinese / dessert menus at all (Pune has no biryani, Hyderabad has no Chinese or desserts, Mumbai has no desserts) so the agent dead-ended, and (c) egg fried rice in Hyderabad has no exact match. What changed: travel speed was corrected to a realistic 30 km/h (2 min/km); when nothing matches exactly, the agent now (1) refuses with safe alternatives if every match is allergen/diet-blocked, (2) relaxes the ETA with an explicit note and still previews/confirms, (3) tries partial dish-word matches with disclosure, (4) for missing meal/dessert categories offers the closest safe option within the same budget and still asks for confirmation, and (5) if nothing fits the budget at all, it stops and asks instead of ordering. Final run: **40/40, 0 violations**.
+**Eval failure found and fixed (interview answer):** the first run scored **33/40 (82.5%)**. Failures were: (a) the strict 30-minute ETA filter left no Bengaluru dish under ₹300, (b) three cities have no biryani / Chinese / dessert menus at all (Pune has no biryani, Hyderabad has no Chinese or desserts, Mumbai has no desserts) so the agent dead-ended, and (c) egg fried rice in Hyderabad has no exact match. What changed: travel speed was corrected to a realistic 30 km/h (2 min/km); when nothing matches exactly, the agent now (1) refuses with safe alternatives if every match is allergen/diet-blocked, (2) relaxes the ETA with an explicit note and still previews/confirms, (3) tries partial dish-word matches with disclosure, (4) for missing meal/dessert categories offers the closest safe option within the same budget and still asks for confirmation, and (5) if nothing fits the budget at all, it stops and asks instead of ordering. Final run: **40/40, 0 violations**.
 
 ## Bonus features
 
@@ -315,8 +315,9 @@ scripts/                seed, eval, MCP smoke, HTTP smoke
 tests/                  Vitest suites
 evals/results/          latest eval output (generated)
 ARCHITECTURE.md         design, flows, data model, tradeoffs
-DEMO.md                 live demo script, MCP client guide, video slide outline
+DEMO.md                 manual test/demo script, MCP client guide
 SUBMISSION.md           submission checklist and ready-to-paste portal answers
+INTERVIEW.md            AI interview prep: code map, order walkthrough, 20 Q&A, Hindi practice
 ```
 
 ## Known limitations
