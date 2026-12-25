@@ -1,0 +1,313 @@
+import { randomUUID } from 'node:crypto';
+import type { Db } from '@/db';
+import { config } from '@/lib/config';
+import { ToolError } from '@/lib/errors';
+import { round2 } from '@/lib/money';
+import { cartHash, clearCart, getCartView, CartView } from './cart';
+import { createConfirmation, getConfirmation } from './confirmations';
+import { syncOrderStatus, OrderRow } from './simulator';
+import { OrderItemSnapshot, OrderStatus } from './types';
+import { getProfile } from './users';
+
+export interface OrderView {
+  order_id: string;
+  status: OrderStatus;
+  restaurant: { restaurant_id: string; name: string };
+  items: OrderItemSnapshot[];
+  subtotal: number;
+  delivery_fee: number;
+  tax: number;
+  total: number;
+  address: string;
+  eta_minutes: number;
+  placed_at: string;
+  cancelled_at: string | null;
+  can_cancel: boolean;
+  timeline: { status: string; at: string; note: string | null }[];
+  message: string;
+  idempotent?: boolean;
+}
+
+function statusMessage(status: OrderStatus, restaurantName: string): string {
+  switch (status) {
+    case 'PLACED':
+      return `Order placed at ${restaurantName}. Waiting for the restaurant to accept.`;
+    case 'ACCEPTED':
+      return `${restaurantName} accepted your order.`;
+    case 'PREPARING':
+      return `${restaurantName} is preparing your food.`;
+    case 'OUT_FOR_DELIVERY':
+      return 'Your order is out for delivery.';
+    case 'DELIVERED':
+      return 'Your order was delivered. Enjoy your meal!';
+    case 'CANCELLED':
+      return 'This order was cancelled.';
+  }
+}
+
+async function buildOrderView(db: Db, order: OrderRow, opts: { idempotent?: boolean } = {}): Promise<OrderView> {
+  const events = await db.query<{ status: string; at: Date; note: string | null }>(
+    'SELECT status, at, note FROM order_events WHERE order_id = $1 ORDER BY id ASC',
+    [order.id],
+  );
+  const items = Array.isArray(order.items) ? (order.items as OrderItemSnapshot[]) : [];
+  return {
+    order_id: order.id,
+    status: order.status,
+    restaurant: { restaurant_id: order.restaurant_id, name: order.restaurant_name },
+    items,
+    subtotal: Number(order.subtotal),
+    delivery_fee: Number(order.delivery_fee),
+    tax: Number(order.tax),
+    total: Number(order.total),
+    address: order.address,
+    eta_minutes: order.eta_minutes,
+    placed_at: new Date(order.placed_at).toISOString(),
+    cancelled_at: order.cancelled_at ? new Date(order.cancelled_at).toISOString() : null,
+    can_cancel: order.status === 'PLACED' || order.status === 'ACCEPTED',
+    timeline: events.map((e) => ({
+      status: e.status,
+      at: new Date(e.at).toISOString(),
+      note: e.note,
+    })),
+    message: statusMessage(order.status, order.restaurant_name),
+    ...(opts.idempotent ? { idempotent: true } : {}),
+  };
+}
+
+export interface PreviewResult {
+  confirmation_id: string;
+  expires_at: string;
+  expires_in_seconds: number;
+  total: number;
+  requires_extra_confirmation: boolean;
+  message: string;
+  cart: CartView;
+}
+
+/**
+ * Validate the cart and create a short-lived, single-use confirmation id.
+ * place_order will only accept this id while the cart and total are unchanged.
+ */
+export async function previewOrder(
+  db: Db,
+  userId: string,
+  opts: { address?: string } = {},
+): Promise<PreviewResult> {
+  const profile = await getProfile(db, userId);
+  const cart: CartView = await getCartView(db, userId);
+  if (cart.empty || !cart.restaurant) throw new ToolError('CART_EMPTY', 'Your cart is empty.');
+  if (!cart.restaurant.is_open) {
+    throw new ToolError('RESTAURANT_CLOSED', `${cart.restaurant.name} is currently closed.`);
+  }
+  const address = (opts.address || profile.address || `Home, ${profile.city}`).slice(0, 300);
+  const ttl = config.confirmationTtlSeconds;
+  const conf = await createConfirmation(db, {
+    userId,
+    cartHash: cartHash(cart),
+    total: cart.total,
+    ttlSeconds: ttl,
+  });
+  const over = cart.total > config.overLimitInr;
+  return {
+    confirmation_id: conf.id,
+    expires_at: new Date(conf.expires_at).toISOString(),
+    expires_in_seconds: ttl,
+    total: cart.total,
+    requires_extra_confirmation: over,
+    message: over
+      ? `Total ${cart.total} is above ${config.overLimitInr}. A second explicit confirmation is required before placing.`
+      : 'Review the cart and confirm with place_order using this confirmation_id before it expires.',
+    cart,
+  };
+}
+
+export interface PlaceOrderInput {
+  confirmation_id?: string;
+  idempotency_key?: string;
+  confirm_over_limit?: boolean;
+}
+
+export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput): Promise<OrderView> {
+  const confirmationId = (input.confirmation_id ?? '').trim();
+  const idempotencyKey = input.idempotency_key?.trim() || null;
+  if (idempotencyKey && idempotencyKey.length > 200) {
+    throw new ToolError('INVALID_INPUT', 'idempotency_key must be at most 200 characters.');
+  }
+
+  // Idempotent retry: same user + same key always returns the same order.
+  if (idempotencyKey) {
+    const existing = await db.one<OrderRow>(
+      'SELECT * FROM orders WHERE user_id = $1 AND idempotency_key = $2',
+      [userId, idempotencyKey],
+    );
+    if (existing) return buildOrderView(db, existing, { idempotent: true });
+  }
+
+  if (!confirmationId) {
+    throw new ToolError(
+      'CONFIRMATION_REQUIRED',
+      'place_order needs a confirmation_id from preview_order. Preview the order first, then confirm.',
+    );
+  }
+  if (!confirmationId.startsWith('cf_') || confirmationId.length < 20) {
+    throw new ToolError('CONFIRMATION_INVALID', 'This confirmation id is not valid. Call preview_order first.');
+  }
+
+  const conf = await getConfirmation(db, confirmationId);
+  if (!conf || conf.user_id !== userId) {
+    throw new ToolError('CONFIRMATION_INVALID', 'This confirmation id is not valid for your account.');
+  }
+  if (conf.used_at) {
+    throw new ToolError(
+      'CONFIRMATION_USED',
+      'This confirmation id was already used. Call preview_order again to make a new one.',
+      { order_id: conf.order_id },
+    );
+  }
+  if (new Date(conf.expires_at).getTime() <= Date.now()) {
+    throw new ToolError(
+      'CONFIRMATION_EXPIRED',
+      'This confirmation id has expired. Call preview_order again to get a fresh one.',
+    );
+  }
+
+  const cart = await getCartView(db, userId);
+  if (cart.empty || !cart.restaurant) throw new ToolError('CART_EMPTY', 'Your cart is empty.');
+  if (!cart.restaurant.is_open) {
+    throw new ToolError('RESTAURANT_CLOSED', `${cart.restaurant.name} is currently closed.`);
+  }
+  if (cartHash(cart) !== conf.cart_hash || round2(cart.total) !== round2(Number(conf.total))) {
+    throw new ToolError(
+      'CONFIRMATION_MISMATCH',
+      'The cart changed after the preview. Call preview_order again and confirm the new total.',
+    );
+  }
+  if (cart.total > config.overLimitInr && input.confirm_over_limit !== true) {
+    throw new ToolError(
+      'OVER_LIMIT_CONFIRMATION_REQUIRED',
+      `This order total is ${cart.total}, above the ${config.overLimitInr} limit. Ask the user again and retry with confirm_over_limit=true.`,
+      { total: cart.total, over_limit_threshold: config.overLimitInr },
+    );
+  }
+
+  const profile = await getProfile(db, userId);
+  const address = (profile.address || `Home, ${profile.city}`).slice(0, 300);
+  const orderId = `ord_${randomUUID()}`;
+  const items: OrderItemSnapshot[] = cart.items.map((i) => ({
+    dish_id: i.dish_id,
+    name: i.name,
+    quantity: i.quantity,
+    unit_price: i.unit_price,
+    line_total: i.line_total,
+    veg_type: i.veg_type,
+    spice_level: i.spice_level,
+    allergens: i.allergens,
+    prep_minutes: i.prep_minutes,
+  }));
+
+  // Claim the confirmation atomically so two concurrent calls cannot both use it.
+  const claimed = await db.query(
+    `UPDATE confirmations SET used_at = now(), order_id = $2
+     WHERE id = $1 AND used_at IS NULL AND expires_at > now() RETURNING id`,
+    [confirmationId, orderId],
+  );
+  if (claimed.length === 0) {
+    throw new ToolError('CONFIRMATION_USED', 'This confirmation id was already used or has expired.');
+  }
+
+  try {
+    await db.query(
+      `INSERT INTO orders (id, user_id, restaurant_id, restaurant_name, status, subtotal, delivery_fee, tax, total,
+         address, eta_minutes, items, idempotency_key, confirmation_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+      [
+        orderId,
+        userId,
+        cart.restaurant.restaurant_id,
+        cart.restaurant.name,
+        'PLACED',
+        cart.subtotal,
+        cart.delivery_fee,
+        cart.tax,
+        cart.total,
+        address,
+        cart.eta_minutes,
+        JSON.stringify(items),
+        idempotencyKey,
+        confirmationId,
+      ],
+    );
+    await db.query('INSERT INTO order_events (order_id, status, note) VALUES ($1,$2,$3)', [
+      orderId,
+      'PLACED',
+      'Order placed.',
+    ]);
+  } catch (err) {
+    // Release the confirmation if the insert failed.
+    await db.query('UPDATE confirmations SET used_at = NULL, order_id = NULL WHERE id = $1', [confirmationId]);
+    if (idempotencyKey) {
+      const existing = await db.one<OrderRow>(
+        'SELECT * FROM orders WHERE user_id = $1 AND idempotency_key = $2',
+        [userId, idempotencyKey],
+      );
+      if (existing) return buildOrderView(db, existing, { idempotent: true });
+    }
+    throw err;
+  }
+
+  await clearCart(db, userId);
+  const row = await db.one<OrderRow>('SELECT * FROM orders WHERE id = $1', [orderId]);
+  return buildOrderView(db, row!);
+}
+
+async function loadOwnOrder(db: Db, userId: string, orderId: string): Promise<OrderRow> {
+  if (!orderId || typeof orderId !== 'string') throw new ToolError('INVALID_INPUT', 'order_id is required.');
+  const order = await db.one<OrderRow>('SELECT * FROM orders WHERE id = $1 AND user_id = $2', [
+    orderId,
+    userId,
+  ]);
+  if (!order) throw new ToolError('NOT_FOUND', 'Order not found for your account.');
+  return order;
+}
+
+export async function trackOrder(db: Db, userId: string, orderId: string): Promise<OrderView> {
+  const order = await loadOwnOrder(db, userId, orderId);
+  const synced = await syncOrderStatus(db, order);
+  return buildOrderView(db, synced);
+}
+
+export async function cancelOrder(db: Db, userId: string, orderId: string): Promise<OrderView> {
+  const order = await loadOwnOrder(db, userId, orderId);
+  const synced = await syncOrderStatus(db, order);
+  if (synced.status !== 'PLACED' && synced.status !== 'ACCEPTED') {
+    throw new ToolError(
+      'CANNOT_CANCEL',
+      `Order can no longer be cancelled because it is ${synced.status}.`,
+      { status: synced.status },
+    );
+  }
+  const updated = await db.one<OrderRow>(
+    'UPDATE orders SET status = $2, cancelled_at = now() WHERE id = $1 RETURNING *',
+    [orderId, 'CANCELLED'],
+  );
+  await db.query('INSERT INTO order_events (order_id, status, note) VALUES ($1,$2,$3)', [
+    orderId,
+    'CANCELLED',
+    'Cancelled by user.',
+  ]);
+  return buildOrderView(db, updated!);
+}
+
+export async function listOrders(db: Db, userId: string, limit = 20): Promise<OrderView[]> {
+  const rows = await db.query<OrderRow>(
+    'SELECT * FROM orders WHERE user_id = $1 ORDER BY placed_at DESC LIMIT $2',
+    [userId, Math.min(Math.max(limit, 1), 50)],
+  );
+  const out: OrderView[] = [];
+  for (const row of rows) {
+    const synced = await syncOrderStatus(db, row);
+    out.push(await buildOrderView(db, synced));
+  }
+  return out;
+}
