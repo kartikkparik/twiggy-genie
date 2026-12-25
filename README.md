@@ -19,7 +19,7 @@
 |---|---|---|
 | **Commerce API** | `src/core/*`, `app/api/*` | Restaurants, menus, carts, orders, profile, auth, order-status simulator, confirmation ids |
 | **Twiggy MCP server** | `app/mcp/route.ts`, `src/mcp/server.ts`, `src/core/tools.ts` | Remote Streamable HTTP MCP at `/mcp`, bearer token per user, 9 tools with typed input/output schemas |
-| **Genie web app** | `app/page.tsx`, `app/api/chat/route.ts`, `src/agent/*` | Streaming chat (SSE), visible tool calls, live cart panel, live order tracking, voice input, Hinglish, profile editor |
+| **Genie web app** | `app/page.tsx`, `components/Dashboard.tsx`, `app/dashboard.css`, `app/api/chat/route.ts`, `src/agent/*` | Redesigned dashboard workspace: streaming chat with a real tool activity timeline, dish cards, order preview/confirm card, live cart, order progress tracking, profile editor, mobile bottom tabs |
 | **Guardrails** | `src/lib/guardrails.ts`, `src/core/cart.ts`, `src/core/orders.ts` | Allergen and diet blocking, closed-restaurant blocking, ₹2,000 extra confirmation, confirmation id lifecycle, prompt-injection stripping |
 | **Evals** | `scripts/eval.ts`, `evals/results/latest.json` | Runs all 40 sample intents end to end and reports success, violations, tool calls, latency, cost |
 | **Auth + email OTP** | `app/api/auth/*`, `components/AuthScreen.tsx`, `src/core/verifications.ts`, `src/lib/email.ts` | Split-screen login/signup with email verification codes (10 min TTL, single use, 5 attempts, 3 sends/email/hour), password reset, Resend or console email driver |
@@ -304,11 +304,22 @@ Auth-OTP build verification (25 Dec 2026):
 - The skipped expiry check was run earlier against a local production server with `CONFIRMATION_TTL_SECONDS=3`: **36 passed, 0 failed, 0 skipped**; the confirmation code did not change in this auth task.
 - Live guardrail probes from the earlier build remain valid: the confirmation code, MCP server and agent were not changed in this task.
 
+Dashboard redesign verification (25 Dec 2026):
+
+- No API route, auth flow, agent, guardrail, MCP server or eval logic changed. Only `app/page.tsx`, `app/layout.tsx`, `app/globals.css` (old dashboard styles removed), `app/dashboard.css` and new `components/*` files changed.
+- Local typecheck and Next.js production build pass.
+- Full suite ran **3 times**: `npm test` passed **61/61** every round (4 files). In-process `npm run eval`: **40/40 intents, 0 constraint violations**, 3.05 average tool calls, 0 tokens.
+- Local `http:smoke`: **32 passed, 0 failed**.
+- Browser end-to-end on a local production server (Chromium at 1440, 1024 and 390): login, suggested prompt, real SSE tool timeline, dish card from cart data, preview card with real confirmation id, "Confirm & place order" button (only explicit click places the order), order placed card, live orders panel, simulator status moving PLACED -> ACCEPTED, cancel order, "make it two" cart edit, "Not yet" (no order placed), Clear cart, >₹2,000 preview warning with "Yes, place it anyway", city change via PATCH, profile modal + Escape close, logout and login again. No horizontal overflow at any of the three widths. Mobile shows bottom tabs (Genie / Cart / Orders), a sticky composer above the tabs, 16px input font and safe-area padding on the tab bar.
+- Real backend data only: the dataset has no dish image or food-photo field, so dish cards use a labelled inline SVG fallback (`DishArt`, variant picked from the dish name). Recommendation cards are built from the real `cart` event after a successful `add_to_cart`; there is no HTTP add-to-cart endpoint, so the card shows the live cart quantity instead of a second add button. The activity timeline shows only tool names, inputs and summaries that the backend already streams; "Applying dietary preferences" is not a backend event, so it is shown as persistent guardrail chips instead of a fake step.
+- Live deploy and live `http:smoke` / `mcp:smoke` for this UI change are pending a Vercel token in project secrets. The previous production deploy was not changed by this branch.
+
 ## Project structure
 
 ```
 app/                    Next.js App Router
-  page.tsx              Genie web app (chat, cart, orders, profile)
+  page.tsx              Auth gate + top-level shell
+  dashboard.css         dashboard workspace styles (chat, cart, orders, responsive)
   terms/, privacy/      simple legal pages linked from auth
   mcp/route.ts          MCP Streamable HTTP endpoint (/mcp)
   api/auth/             signup + OTP verify/resend, login/logout/me, forgot/reset password
@@ -321,7 +332,8 @@ src/
   lib/                  config, guardrails, money, cities, errors, HTTP helpers, rate limiting, email driver
   mcp/server.ts         MCP server factory (registers typed tools)
 data/                   dataset (restaurants, dishes, intents, README)
-components/             AuthScreen.tsx, FoodScene.tsx (self-contained inline SVG + CSS)
+components/             AuthScreen, FoodScene, Dashboard, DashboardHeader, ChatWorkspace, CartPanel,
+                        OrdersPanel, ProfileModal, DishArt, EmptyArt, GenieAvatar, Icons (inline SVG + CSS)
 scripts/                seed, eval, MCP smoke, HTTP smoke
 tests/                  Vitest suites
 evals/results/          latest eval output (generated)
