@@ -15,7 +15,14 @@ export type ToolErrorCode =
   | 'CONFIRMATION_USED'
   | 'CONFIRMATION_MISMATCH'
   | 'OVER_LIMIT_CONFIRMATION_REQUIRED'
-  | 'CANNOT_CANCEL';
+  | 'CANNOT_CANCEL'
+  | 'CODE_INVALID'
+  | 'CODE_EXPIRED'
+  | 'CODE_USED'
+  | 'TOO_MANY_ATTEMPTS'
+  | 'TOO_MANY_CODES'
+  | 'EMAIL_NOT_VERIFIED'
+  | 'EMAIL_SEND_FAILED';
 
 export class ToolError extends Error {
   code: ToolErrorCode;

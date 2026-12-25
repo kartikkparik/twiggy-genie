@@ -5,8 +5,23 @@ CREATE TABLE IF NOT EXISTS users (
   email text UNIQUE NOT NULL,
   password_hash text NOT NULL,
   name text NOT NULL DEFAULT '',
+  email_verified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS email_verifications (
+  id text PRIMARY KEY,
+  email text NOT NULL,
+  code_hash text NOT NULL,
+  purpose text NOT NULL CHECK (purpose IN ('signup', 'reset')),
+  attempts integer NOT NULL DEFAULT 0,
+  sent_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  data jsonb NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS email_verifications_lookup_idx
+  ON email_verifications(email, purpose, sent_at DESC);
 
 CREATE TABLE IF NOT EXISTS profiles (
   user_id text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

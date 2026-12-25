@@ -28,6 +28,10 @@ export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 export async function getProfile(db: Db, userId: string): Promise<Profile> {
   const row = await db.one<Profile>('SELECT * FROM profiles WHERE user_id = $1', [userId]);
   if (!row) throw new ToolError('NOT_FOUND', 'Profile not found for this user.');
@@ -78,40 +82,50 @@ export async function updateProfile(db: Db, userId: string, input: ProfileInput)
 }
 
 export interface SignupInput {
+  name: string;
   email: string;
   password: string;
-  name?: string;
+  confirm_password: string;
   profile?: ProfileInput;
 }
 
-export const SignupSchema = z.object({
-  email: z.string().email().max(200),
-  password: z.string().min(8).max(200),
-  name: z.string().max(100).optional(),
-  profile: ProfileInputSchema.optional(),
-});
+export const SignupSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Name must be 2 to 60 characters.')
+      .max(60, 'Name must be 2 to 60 characters.'),
+    email: z.string().trim().email('Enter a valid email address.').max(200),
+    password: z.string().min(8, 'Password must be at least 8 characters.').max(200),
+    confirm_password: z.string(),
+    profile: ProfileInputSchema.optional(),
+  })
+  .refine((value) => value.password === value.confirm_password, {
+    message: 'Passwords do not match.',
+    path: ['confirm_password'],
+  });
 
 export const LoginSchema = z.object({
   email: z.string().email().max(200),
   password: z.string().min(1).max(200),
 });
 
-export async function createUser(
+/** Create a fully verified user from an already-hashed password. */
+export async function createVerifiedUser(
   db: Db,
-  input: { email: string; password: string; name?: string; profile?: ProfileInput },
+  input: { email: string; passwordHash: string; name?: string; profile?: ProfileInput },
 ): Promise<PublicUser> {
-  const email = input.email.trim().toLowerCase();
+  const email = normalizeEmail(input.email);
   const existing = await db.one('SELECT id FROM users WHERE email = $1', [email]);
   if (existing) throw new ToolError('INVALID_INPUT', 'An account with this email already exists.');
 
   const id = `u_${randomUUID()}`;
-  const passwordHash = await hashPassword(input.password);
-  await db.query('INSERT INTO users (id, email, password_hash, name) VALUES ($1,$2,$3,$4)', [
-    id,
-    email,
-    passwordHash,
-    input.name?.trim() || email.split('@')[0],
-  ]);
+  const name = input.name?.trim() || email.split('@')[0];
+  await db.query(
+    'INSERT INTO users (id, email, password_hash, name, email_verified_at) VALUES ($1,$2,$3,$4,now())',
+    [id, email, input.passwordHash, name],
+  );
   const p = input.profile ?? {};
   await db.query(
     `INSERT INTO profiles (user_id, address, city, lat, lng, diet, allergens, budget)
@@ -130,7 +144,7 @@ export async function createUser(
   return {
     id,
     email,
-    name: input.name?.trim() || email.split('@')[0],
+    name,
     profile: {
       address: p.address ?? '',
       city: canonicalCity(p.city),
@@ -143,18 +157,78 @@ export async function createUser(
   };
 }
 
-export async function verifyLogin(db: Db, email: string, password: string): Promise<string | null> {
-  const row = await db.one<{ id: string; password_hash: string }>(
-    'SELECT id, password_hash FROM users WHERE email = $1',
-    [email.trim().toLowerCase()],
+/** Lower-level helper: hash the password and create a verified account. */
+export async function createUser(
+  db: Db,
+  input: { email: string; password: string; name?: string; profile?: ProfileInput },
+): Promise<PublicUser> {
+  const passwordHash = await hashPassword(input.password);
+  return createVerifiedUser(db, {
+    email: input.email,
+    passwordHash,
+    name: input.name,
+    profile: input.profile,
+  });
+}
+
+export type LoginCheck =
+  | { status: 'ok'; userId: string }
+  | { status: 'invalid' }
+  | { status: 'unverified'; email: string };
+
+/**
+ * Check email + password and verification state. A pending signup has no user
+ * row yet, so its stored password hash is used only to decide whether to show
+ * the specific "verify your email" message instead of invalid credentials.
+ */
+export async function checkLogin(db: Db, email: string, password: string): Promise<LoginCheck> {
+  const normalized = normalizeEmail(email);
+  const row = await db.one<{ id: string; password_hash: string; email_verified_at: string | Date | null }>(
+    'SELECT id, password_hash, email_verified_at FROM users WHERE email = $1',
+    [normalized],
   );
-  if (!row) {
-    // Small constant-ish delay to avoid obvious user enumeration timing.
-    await verifyPassword(password, 'scrypt:00:00');
-    return null;
+  if (row) {
+    const ok = await verifyPassword(password, row.password_hash);
+    if (!ok) return { status: 'invalid' };
+    if (!row.email_verified_at) return { status: 'unverified', email: normalized };
+    return { status: 'ok', userId: row.id };
   }
-  const ok = await verifyPassword(password, row.password_hash);
-  return ok ? row.id : null;
+
+  const pending = await db.one<{ data: unknown }>(
+    `SELECT data FROM email_verifications
+      WHERE email = $1 AND purpose = 'signup'
+      ORDER BY sent_at DESC
+      LIMIT 1`,
+    [normalized],
+  );
+  let pendingHash: string | null = null;
+  if (pending?.data) {
+    let data: unknown = pending.data;
+    if (typeof data === 'string') {
+      try {
+        data = JSON.parse(data);
+      } catch {
+        data = null;
+      }
+    }
+    if (data && typeof data === 'object' && typeof (data as { password_hash?: unknown }).password_hash === 'string') {
+      pendingHash = (data as { password_hash: string }).password_hash;
+    }
+  }
+  if (pendingHash) {
+    const ok = await verifyPassword(password, pendingHash);
+    if (ok) return { status: 'unverified', email: normalized };
+    return { status: 'invalid' };
+  }
+
+  // Small constant-ish delay to avoid obvious user enumeration timing.
+  await verifyPassword(password, 'scrypt:00:00');
+  return { status: 'invalid' };
+}
+
+export async function verifyLogin(db: Db, email: string, password: string): Promise<string | null> {
+  const result = await checkLogin(db, email, password);
+  return result.status === 'ok' ? result.userId : null;
 }
 
 export async function getUser(db: Db, userId: string): Promise<PublicUser | null> {
@@ -209,12 +283,10 @@ export async function createEvalUser(db: Db, input: EvalTokenInput) {
   const id = `eval_${randomUUID()}`;
   const email = `${id}@eval.twiggy.local`;
   const passwordHash = await hashPassword(randomBytes(24).toString('hex'));
-  await db.query('INSERT INTO users (id, email, password_hash, name) VALUES ($1,$2,$3,$4)', [
-    id,
-    email,
-    passwordHash,
-    'Eval User',
-  ]);
+  await db.query(
+    'INSERT INTO users (id, email, password_hash, name, email_verified_at) VALUES ($1,$2,$3,$4,now())',
+    [id, email, passwordHash, 'Eval User'],
+  );
   const allergens = normalizeAllergens(parsed.allergens);
   const city = canonicalCity(parsed.city);
   await db.query(
