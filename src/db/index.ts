@@ -21,8 +21,20 @@ async function createDb(): Promise<Db> {
   if (url) {
     // Production / external Postgres (Neon, Supabase, local Postgres).
     const needsSsl = /sslmode=require|neon\.tech|supabase\.co/i.test(url);
+    // SSL is set explicitly below. Removing sslmode from the URL stops
+    // pg-connection-string from logging a warning on every cold start.
+    let connectionString = url;
+    if (needsSsl) {
+      try {
+        const parsed = new URL(url);
+        parsed.searchParams.delete('sslmode');
+        connectionString = parsed.toString();
+      } catch {
+        // Keep the original URL if it cannot be parsed.
+      }
+    }
     const pool = new Pool({
-      connectionString: url,
+      connectionString,
       ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
       max: 5,
       // Serverless functions must be able to exit once the response is sent.
