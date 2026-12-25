@@ -1,0 +1,35 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { signSessionToken } from '@/auth/jwt';
+import { setSessionCookie } from '@/auth/http';
+import { getUser, LoginSchema, verifyLogin } from '@/core/users';
+import { getDb } from '@/db';
+import { errorResponse, readJson, tooManyRequests } from '@/lib/http';
+import { rateLimit } from '@/lib/rate-limit';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function POST(req: NextRequest) {
+  try {
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+    const limited = rateLimit(`login:${ip}`, 30);
+    if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
+
+    const input = LoginSchema.parse(await readJson(req));
+    const db = await getDb();
+    const userId = await verifyLogin(db, input.email, input.password);
+    if (!userId) {
+      return NextResponse.json(
+        { error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' } },
+        { status: 401 },
+      );
+    }
+    const user = await getUser(db, userId);
+    const token = await signSessionToken(userId);
+    const res = NextResponse.json({ user });
+    setSessionCookie(res, token);
+    return res;
+  } catch (err) {
+    return errorResponse(err);
+  }
+}
