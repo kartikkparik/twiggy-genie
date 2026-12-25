@@ -8,6 +8,7 @@
 
 - **Repo:** https://github.com/kartikkparik/twiggy-genie
 - **Live app:** https://twiggy-genie-opal-three.vercel.app (Vercel Hobby + Neon free tier). MCP endpoint: `https://twiggy-genie-opal-three.vercel.app/mcp`
+- **Walkthrough pack:** [DEMO.md](DEMO.md) (6–8 minute live demo script, third-party MCP client guide, 12-slide video outline) · [SUBMISSION.md](SUBMISSION.md) (AccioJob submission checklist and ready-to-paste answers)
 - **Stack:** Next.js 15 (App Router) · TypeScript · Postgres (Neon) or embedded PGlite · official MCP TypeScript SDK (Streamable HTTP) · Zod · optional OpenAI-compatible LLM
 
 ---
@@ -314,6 +315,8 @@ scripts/                seed, eval, MCP smoke, HTTP smoke
 tests/                  Vitest suites
 evals/results/          latest eval output (generated)
 ARCHITECTURE.md         design, flows, data model, tradeoffs
+DEMO.md                 live demo script, MCP client guide, video slide outline
+SUBMISSION.md           submission checklist and ready-to-paste portal answers
 ```
 
 ## Known limitations
