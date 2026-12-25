@@ -134,6 +134,13 @@ export async function createVerifiedUser(
     [id, email, input.passwordHash, name],
   );
   const p = input.profile ?? {};
+  if (p.allergens) {
+    for (const a of p.allergens) {
+      if (normalizeAllergen(a) === null) {
+        throw new ToolError('INVALID_INPUT', `Unsupported allergen: ${a}. Supported set: ${ALLERGENS.join(', ')}.`);
+      }
+    }
+  }
   await db.query(
     `INSERT INTO profiles (user_id, address, city, lat, lng, diet, allergens, budget)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
@@ -229,7 +236,7 @@ export async function checkLogin(db: Db, email: string, password: string): Promi
   }
 
   // Small constant-ish delay to avoid obvious user enumeration timing.
-  await verifyPassword(password, 'scrypt:00:00');
+  await verifyPassword(password, 'scrypt:00000000000000000000000000000000:1d04d09e7a39c85c01a05772ae7b74bce4d2d9c0a9dac253ab17eabc00891ecbd8061b9d071adaec92fc3b4c6de58698be14f1eea563234da2453db2660fc324');
   return { status: 'invalid' };
 }
 

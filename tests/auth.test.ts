@@ -25,6 +25,9 @@ import {
   verifySignupCode,
 } from '@/core/verifications';
 import { getDb } from '@/db';
+import { sessionUserId } from '@/auth/http';
+import { NextRequest } from 'next/server';
+import { listApiTokens } from '@/core/users';
 
 function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
@@ -380,4 +383,101 @@ describe('email driver', () => {
     expect(getDevMailOutbox()[0].to).toBe('dev@example.com');
     expect(getDevMailOutbox()[0].text).toContain('654321');
   });
+});
+
+
+describe('round 10: F-series', () => {
+  it('F-01: signup on existing account returns the same shape and creates no second user', async () => {
+    const db = await getDb();
+    const email = uniqueEmail('dup');
+    clearDevMailOutbox();
+    await startSignup(db, { name: 'Asha', email, password: 'password123' });
+    const code = latestCodeFor(email);
+    await verifySignupCode(db, { email, code });
+
+    clearDevMailOutbox();
+    const second = await startSignup(db, { name: 'Other', email, password: 'different123' });
+    expect(second).toMatchObject({ verificationRequired: true, email, expiresInSeconds: 600 });
+    const users = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+    expect(users.length).toBe(1);
+  });
+
+  it('F-03: concurrent wrong codes cannot exceed the 5-attempt lockout', async () => {
+    const db = await getDb();
+    const email = uniqueEmail('concurrent-attempts');
+    clearDevMailOutbox();
+    await startSignup(db, { name: 'Asha', email, password: 'password123' });
+    const code = latestCodeFor(email);
+    const bad = wrongCode(code);
+    const attempts = Array.from({ length: 8 }, () =>
+      verifySignupCode(db, { email, code: bad }).catch((e) => e),
+    );
+    await Promise.all(attempts);
+    const row = await db.one<{ attempts: number }>(
+      'SELECT attempts FROM email_verifications WHERE email = $1 ORDER BY sent_at DESC LIMIT 1',
+      [email],
+    );
+    expect(Number(row?.attempts)).toBeLessThanOrEqual(5);
+  });
+
+  it.skipIf(!process.env.DATABASE_URL)('F-04: concurrent resend requests respect the 3-per-hour cap', async () => {
+    const db = await getDb();
+    const email = uniqueEmail('concurrent-resend');
+    clearDevMailOutbox();
+    await startSignup(db, { name: 'Asha', email, password: 'password123' });
+    const results = await Promise.allSettled([
+      resendSignupCode(db, email),
+      resendSignupCode(db, email),
+      resendSignupCode(db, email),
+      resendSignupCode(db, email),
+    ]);
+    const fulfilled = results.filter((r) => r.status === 'fulfilled').length;
+    const rejected = results.filter((r) => r.status === 'rejected').length;
+    expect(fulfilled + rejected).toBe(4);
+    const rows = await db.query('SELECT id FROM email_verifications WHERE email = $1', [email]);
+    expect(rows.length).toBeLessThanOrEqual(3);
+  });
+
+  it('F-08: GET tokens is owner-scoped (listApiTokens)', async () => {
+    const db = await getDb();
+    const alice = await createEvalUser(db, { diet: 'veg', allergens: [], city: 'Bengaluru' });
+    const bob = await createEvalUser(db, { diet: 'veg', allergens: [], city: 'Bengaluru' });
+    await createApiToken(db, alice.user_id, 'alice-token');
+    const aliceTokens = await listApiTokens(db, alice.user_id);
+    const bobTokens = await listApiTokens(db, bob.user_id);
+    expect(aliceTokens.some((t) => t.label === 'alice-token')).toBe(true);
+    expect(bobTokens.some((t) => t.label === 'alice-token')).toBe(false);
+  });
+
+  it('F-10: after password reset old cookie and old token stop working, fresh login works', async () => {
+    const db = await getDb();
+    const email = uniqueEmail('reset-revoke');
+    const user = await createUser(db, { name: 'Asha', email, password: 'oldpassword123' });
+    const token = await createApiToken(db, user.id, 'old-token');
+    // old session cookie
+    const oldSession = await signSessionToken(user.id, 0);
+    const cookieReq = new NextRequest('http://localhost', { headers: { cookie: `twiggy_session=${oldSession}` } });
+    expect(await sessionUserId(cookieReq)).toBe(user.id);
+
+    clearDevMailOutbox();
+    await startPasswordReset(db, email);
+    const code = latestCodeFor(email);
+    await resetPassword(db, { email, code, password: 'newpassword123' });
+
+    // old session cookie invalid
+    expect(await sessionUserId(cookieReq)).toBeNull();
+    // old api token invalid
+    expect(await userIdFromApiToken(db, token)).toBeNull();
+    // fresh login works
+    const login = await checkLogin(db, email, 'newpassword123');
+    expect(login).toEqual({ status: 'ok', userId: user.id });
+  });
+
+  it('F-07: signup rejects unsupported allergens like updateProfile', async () => {
+    const db = await getDb();
+    const email = uniqueEmail('badallergen');
+    clearDevMailOutbox();
+    await expect(startSignup(db, { name: 'Asha', email, password: 'password123', profile: { allergens: ['peanut', 'banana'] } })).rejects.toThrow();
+  });
+
 });

@@ -171,6 +171,7 @@ async function migrateAndSeed(db: Db): Promise<void> {
   }
   // Ensure confirmations.address exists on databases created before address binding.
   await db.exec('ALTER TABLE confirmations ADD COLUMN IF NOT EXISTS address text;');
+  await db.exec('ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version integer NOT NULL DEFAULT 0;');
   if (!config.autoSeed) return;
   const row = await db.one<{ count: string | number }>('SELECT count(*)::int AS count FROM restaurants');
   if (Number(row?.count ?? 0) === 0) {
