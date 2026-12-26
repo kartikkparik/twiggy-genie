@@ -85,6 +85,12 @@ export const config = {
   get rateLimitEnabled() {
     return process.env.RATE_LIMIT_ENABLED !== 'false';
   },
+  get e2eTestMode() {
+    // Test-only endpoints and behaviours must never be active on a real
+    // Vercel deployment, even if the flag is set by mistake.
+    if (process.env.VERCEL === '1') return false;
+    return process.env.E2E_TEST_MODE === 'true';
+  },
   get allowConsoleMail() {
     return process.env.ALLOW_CONSOLE_MAIL === 'true';
   },

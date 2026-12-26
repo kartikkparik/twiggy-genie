@@ -231,6 +231,8 @@ export async function startSignup(
   const existing = await db.one('SELECT id FROM users WHERE email = $1', [email]);
   if (existing) {
     // Do not reveal whether the email is registered; return the same shape as a real signup.
+    // Pad the response so timing does not leak registration state.
+    await new Promise((resolve) => setTimeout(resolve, 150));
     return { verificationRequired: true, email, expiresInSeconds: OTP_TTL_SECONDS };
   }
   const passwordHash = await hashPassword(input.password);
@@ -272,6 +274,7 @@ export async function resendSignupCode(db: Db, rawEmail: string): Promise<{ expi
   const existing = await db.one('SELECT id FROM users WHERE email = $1', [email]);
   if (existing) {
     // Account already exists; do not reveal or send anything extra.
+    await new Promise((resolve) => setTimeout(resolve, 150));
     return { expiresInSeconds: OTP_TTL_SECONDS };
   }
   const latest = await db.one<{ data: unknown }>(
@@ -304,7 +307,10 @@ export async function startPasswordReset(db: Db, rawEmail: string): Promise<{ ok
   const email = normalizeEmail(rawEmail);
   const generic = { ok: true as const, message: RESET_GENERIC_MESSAGE };
   const user = await db.one('SELECT id FROM users WHERE email = $1', [email]);
-  if (!user) return generic;
+  if (!user) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return generic;
+  }
   try {
     await sendVerificationCode(db, { email, purpose: 'reset' });
   } catch (err) {

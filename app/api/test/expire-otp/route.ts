@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/db';
+import { config } from '@/lib/config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  if (process.env.E2E_TEST_MODE !== 'true') {
+  if (!config.e2eTestMode) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
   const email = (req.nextUrl.searchParams.get('email') || '').trim().toLowerCase();

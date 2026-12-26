@@ -3,6 +3,10 @@ import { ZodError } from 'zod';
 import { ToolError } from './errors';
 
 export async function readJson(req: Request): Promise<unknown> {
+  const contentLength = Number(req.headers.get('content-length') || '0');
+  if (Number.isFinite(contentLength) && contentLength > 1_048_576) {
+    throw new ToolError('INVALID_INPUT', 'Request body is too large.');
+  }
   try {
     return await req.json();
   } catch {

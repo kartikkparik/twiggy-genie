@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDevMailOutbox } from '@/lib/email';
+import { config } from '@/lib/config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic';
  * so it can never expose codes in a real production deployment.
  */
 export async function GET(req: NextRequest) {
-  if (process.env.E2E_TEST_MODE !== 'true') {
+  if (!config.e2eTestMode) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
   const email = (req.nextUrl.searchParams.get('email') || '').trim().toLowerCase();

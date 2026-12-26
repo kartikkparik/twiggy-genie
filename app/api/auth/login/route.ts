@@ -12,10 +12,12 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    const limited = await rateLimit(`login:${ip}`, 30);
+    const limited = await rateLimit(`login:${ip}`, 30, 60_000, { failClosed: true });
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const input = LoginSchema.parse(await readJson(req));
+    const acctLimited = await rateLimit(`login:acct:${input.email.trim().toLowerCase()}`, 10, 60_000, { failClosed: true });
+    if (!acctLimited.allowed) return tooManyRequests(acctLimited.retryAfterSeconds);
     const db = await getDb();
     const result = await checkLogin(db, input.email, input.password);
     if (result.status === 'unverified') {
