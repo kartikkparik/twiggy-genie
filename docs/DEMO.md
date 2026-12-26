@@ -20,7 +20,7 @@ The demo uses the deployed app (Vercel Hobby + Neon free Postgres). It needs no 
 1. Open the live URL in a browser: <https://twiggy-genie-opal-three.vercel.app>
 2. Have a second terminal ready for the MCP steps and the optional test/eval commands.
 3. For the MCP step, open MCP Inspector in a third terminal: `npx @modelcontextprotocol/inspector`
-4. Prepare a fresh email for sign-up (for example `demo-<date>@example.com`) and a password of 8+ characters (the script uses `supersecret1`).
+4. Prepare a fresh email for sign-up (for example `demo-<date>@example.com`) and a password of 8+ characters (the script uses `<any 8+ char password>`).
 5. If sign-up returns "Too many requests", wait 60 seconds or log in with an account created earlier. Sign-up is rate-limited to 20 per minute per IP.
 
 > The live app has its own URL and token examples below. Never paste a real token into the repo or any shared notes.
@@ -37,8 +37,8 @@ Total time: about 7 minutes 20 seconds (step 9 is optional if time is short).
 2. Click **Sign up** at the bottom of the form.
    - Full name: `Demo User`
    - Email: `demo-<date>@example.com` (fresh email)
-   - Password: `supersecret1`
-   - Confirm password: `supersecret1`
+   - Password: `<any 8+ char password>`
+   - Confirm password: `<any 8+ char password>`
    - Click **Create account**.
    - **Expected on screen:** "Check your inbox" asks for the 6-digit code sent to that email. With real email configured (`BREVO_API_KEY` or `RESEND_API_KEY` plus `MAIL_FROM`) the code arrives by email. Before that, the local/console driver logs the code in the server console (Vercel runtime logs for the live app). Enter the code and click **Verify email**. Wrong or expired codes are rejected; **Resend code** sends a new one (at most 3 sends per email per hour); **Change email** goes back.
    - **Expected on screen after the right code:** the dashboard loads with top bar "Twiggy Genie · MCP-native food ordering", a city pill "📍 Bengaluru", and the Genie chat greeting. The left card shows **Diet Vegetarian**, **Allergens None**, **Default budget ₹500**, **Address Not set**.
