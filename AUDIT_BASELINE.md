@@ -1,13 +1,14 @@
 # Audit Baseline
 
 - Repo: https://github.com/kartikkparik/twiggy-genie
-- Baseline commit (actual latest main): `3dad7002affe8dc061944d8dbac837e6c81d2756` (hardening: final production audit (#12))
-- Branch for this audit work: `final/round2-complete-security-hardening` (created from `main` at `3dad700`)
+- Baseline commit (actual latest main): `556620a14cdbec53d31bf4243ecb7c703c54cc95` (fix: complete Round 2 security hardening and audit fixes (#13), squash merge)
+- Closure branch for this evidence work: `chore/audit-closure-evidence` (created from `main` at `556620a`)
+- Audit work branch (prior): `final/round2-complete-security-hardening` (squash-merged into `556620a`)
 - Audit start date: 2026-12-26
 - Node: >=20 (tested 24). Next.js 15.5.31, React 19.3.1, TypeScript 6.0.3.
 - Database: Postgres (node-pg) or PGlite (embedded). Vercel + Neon in production.
-- Tests at baseline: 114 passed + 4 skipped (PGlite); 118 passed (real Postgres); typecheck exit 0; lint 0 errors; build exit 0; npm audit 0 vulns.
-- Live app: https://twiggy-genie-opal-three.vercel.app (deployed from `3dad700`, deployment dpl_DoKtwUDTLYF7HCj7ig45emeCYH6q, 2026-12-25).
+- Tests at closure: 128 passed + 4 skipped (PGlite); 128 passed (real Postgres); typecheck exit 0; lint 0 errors; build exit 0; npm audit 0 vulns (production deps).
+- Live app: https://twiggy-genie-opal-three.vercel.app (deployed from `556620a`, deployment dpl_AAUb5AzRD8zegaQX2gDkKieMrekL, state READY, alias assigned, 2026-12-26).
 - Secrets are held by the lead; this workspace has no Vercel token, Neon URI, Brevo key or session secret. Production deploy and live smoke requiring credentials are run by the lead.
 
 ## Scope

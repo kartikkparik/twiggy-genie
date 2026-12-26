@@ -17,7 +17,15 @@
 **Unresolved / blocked.**
 - Short-TTL confirmation expiry and deployed-SHA comparison require Vercel token / DB credentials (lead-owned). Listed as BLOCKED with reproducible procedure.
 - Concurrency tests run in CI against real Postgres only.
-- Independent Round 10 verification completed on head `e61421e` (2026-12-26): verdict READY WITH DOCUMENTED LIMITATIONS. Core flows, auth, isolation, order lifecycle, MCP tools and CI passed. Findings N1-N6 recorded below; N1, N3, N4, N5 addressed in this round, N2 accepted as residual risk, N6 left as-is with reason.
+- Independent Round 10 verification completed on head `e61421ebe71426b7d395cc60fac9eb4a5e68201a` (2026-12-26): verdict READY WITH DOCUMENTED LIMITATIONS. Core flows, auth, isolation, order lifecycle, MCP tools and CI passed. Findings N1-N6 recorded below.
+- N7 doc fix landed on `81cb77cd91fb84b94c05f522e88c3d397ebcf08d` (CI-verified only).
+- PR #13 squash-merged into main as `556620a14cdbec53d31bf4243ecb7c703c54cc95` (production deployed, deployment dpl_AAUb5AzRD8zegaQX2gDkKieMrekL, state READY).
+- Verified chain: independent review on `dd3b105` -> doc-only `81cb77c` -> squash `556620a`.
+- Deployment SHA proof: live response exposes no git SHA (no NEXT_PUBLIC build sha / version route / header). Vercel API proof (lead-owned) confirms alias -> deployment with git commit `556620a`. Build id in HTML (`6hnvLSojAy_BiM2GiZGNs`) is deployment-specific but not a git SHA. Smallest safe addition proposed for later: expose `NEXT_PUBLIC_BUILD_SHA` from `VERCEL_GIT_COMMIT_SHA` at build time. Not added now.
+- Live HTTP smoke against production passed (see AUDIT_EVIDENCE/live-http-smoke.md and mcp-smoke-production.txt): security headers incl. HSTS present, /api/test/otp 404, fresh signup + demo login, cart/preview, place order above ₹2,000 with confirmation, track, cancel, per-user isolation. Two test users max.
+- MCP smoke against production /mcp passed for all 9 tools (see AUDIT_EVIDENCE/mcp-smoke-production.txt).
+- Rate-limit abuse tests added (tests/rate-limit-abuse.test.ts) and CI job `rate-limit-abuse` (real Postgres, RATE_LIMIT_ENABLED=true) added; fail-closed covered by tests/rate-limit-failclosed.test.ts.
+- Confirmation expiry (TTL 600s) live verify: COMPLETED. place_order rejected (CONFIRMATION_EXPIRED), no order created. Evidence: AUDIT_EVIDENCE/expiry-wait-production.txt.
 
 **Release recommendation.** READY WITH DOCUMENTED LIMITATIONS. No known Critical/High exploitable production dependency vulnerability (audit clean). Core auth, isolation, order lifecycle, confirmation replay and cancellation verified. Residual gaps documented in section E.
 
@@ -58,6 +66,7 @@ Independent red-team review of head `e61421ebe71426b7d395cc60fac9eb4a5e68201a`. 
 | N4 | Low | Vercel detection brittle (VERCEL === '1') | VERIFIED_FIXED (deployed-env detection + local-only opt-in) |
 | N5 | Low | Stale docs (rate-limit in-memory claim; timing dummy-hash claim) | VERIFIED_FIXED (SECURITY.md corrected) |
 | N6 | Low | HSTS preload optional | NOT_APPLIED (reason: production domain not registered in the HSTS preload list; adding the directive alone would advertise an unregistered commitment) |
+| N7 | Low | Stale in-memory rate-limit wording in docs | VERIFIED_FIXED (docs corrected; rate limits are shared Postgres, sensitive paths fail-closed on storage outage) |
 
 Measured timing (local, 20 iterations each, PGlite dev mail driver, no network): signup existing-email path median 152 ms (150 ms setTimeout pad + DB lookup); signup new-email path median 44 ms (scrypt + verification insert + dev mail). Observed gap ~108 ms remains because the early-return path cannot safely replicate the email send or avoid the pad without leaking registration state the other way. Password reset shows a similar shape (existing account ~150 ms pad vs unknown account ~150 ms pad, plus send on the known path). This is accepted as a residual risk.
 
@@ -68,7 +77,8 @@ Measured timing (local, 20 iterations each, PGlite dev mail driver, no network):
 - `sessionUserId` DB round trip per request; transient DB error can log a user out.
 - Test-only endpoints ship in production build but are unreachable on Vercel (fail-closed guard).
 - Concurrency tests run in CI against real Postgres only.
-- Short-TTL confirmation expiry and deployed-SHA comparison not run (BLOCKED: needs Vercel token / DB credentials).
+- Short-TTL confirmation expiry: VERIFIED on production. TTL 600s (expires_in_seconds 600, expires_at 2026-12-26T02:06:15.294Z). Confirmation id cf_ksrnIMvfVr9NcHcRo7Iigm7GsPyydMx4. Waited 610s; place_order returned CONFIRMATION_EXPIRED; orders list empty before and after. Evidence: AUDIT_EVIDENCE/expiry-wait-production.txt.
+- Deployed-SHA comparison: Vercel API proof lead-owned; live app exposes no build SHA (see AUDIT_EVIDENCE/deployment-sha-proof.md).
 
 ## F. Release Decision
 
