@@ -12,7 +12,7 @@
 - Request body size limit (1 MB) in `readJson`.
 - Security headers: added `Strict-Transport-Security`.
 - Config: `e2eTestMode` getter.
-- Docs: baseline, attack surface, Round 2 matrix, findings, rounds, testing, deployment, evaluation, security updated; evidence captured.
+- Docs and evidence files.
 
 **Unresolved / blocked.**
 - Concurrency tests run in CI against real Postgres only.
