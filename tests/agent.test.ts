@@ -300,6 +300,21 @@ describe('Genie deterministic agent', () => {
     expect(turn.text.toLowerCase()).toContain('closest safe match');
   });
 
+  it('refuses chicken biryani for a veg user with a diet reason, not kung pao', async () => {
+    const user = await newUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'chicken biryani' });
+    expect(turn.flags.refused).toBe(true);
+    expect(turn.text.toLowerCase()).not.toContain('kung pao');
+    expect(turn.text.toLowerCase()).toMatch(/chicken|biryani/);
+  });
+
+  it('does not pick a dessert for a veg dosa request even when budget forces clarification', async () => {
+    const user = await newUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 300 });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'order a veg dosa under 250, no peanut' });
+    expect(turn.text.toLowerCase()).toContain('dosa');
+    expect(turn.text.toLowerCase()).not.toContain('gulab');
+  });
+
   it('does not re-search when yes is repeated after an order is placed', async () => {
     const user = await newUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 300 });
     const preview = await runAgentTurn({

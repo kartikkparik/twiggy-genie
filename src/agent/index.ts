@@ -72,11 +72,6 @@ interface SearchDish {
   rating: number;
   restaurant_rating?: number;
   termMatch?: 'name' | 'broad';
-  term_match?: 'name' | 'broad';
-  broadTermMatch?: boolean;
-  broad_term_match?: boolean;
-  fallbackTermMatch?: boolean;
-  fallback_term_match?: boolean;
 }
 
 const DIET_RANK: Record<Diet, number> = { nonveg: 0, eggetarian: 1, veg: 2, jain: 3 };
@@ -619,13 +614,14 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
     const p = publicDish(c);
     return { ...(p as unknown as SearchDish), restaurant_rating: c.restaurant.rating };
   };
-  const filterTerms = (terms?: string[]) =>
+  const filterTerms = (terms?: string[], nameOnly?: boolean) =>
     findDishes(db, guardProfile, {
       city: effectiveProfile.city,
       cuisine: parsed.cuisine,
       category: parsed.category,
       restaurantId,
       terms: terms && terms.length > 0 ? terms : undefined,
+      nameOnly,
       minSpice: parsed.minSpice,
       maxSpice: parsed.maxSpice,
     });
@@ -704,7 +700,12 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
     if (!pick && parsed.terms.length > 0) {
       // Partial word match, in the user's word order.
       for (const term of parsed.terms) {
-        const part = await filterTerms([term]);
+        // Prefer a dish whose NAME contains the term; only fall back to the
+        // broader restaurant/cuisine match when no dish name contains it.
+        let part = await filterTerms([term], true);
+        if (part.length === 0) {
+          part = await filterTerms([term]);
+        }
         const partBlocked = part.filter((c) => !c.allowed);
         const partSafe = part.filter(
           (c) =>
@@ -725,7 +726,10 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
           break;
         }
         if (partBlocked.length > 0 && partSafe.length === 0) {
-          const example = partBlocked.find((b) => b.guard?.code === 'ALLERGEN_BLOCKED') ?? partBlocked[0];
+          const example =
+            partBlocked.find((b) => b.guard?.code === 'DIET_BLOCKED') ??
+            partBlocked.find((b) => b.guard?.code === 'ALLERGEN_BLOCKED') ??
+            partBlocked[0];
           flags.refused = true;
           state.clarification = { type: 'refused' };
           say(
@@ -776,13 +780,7 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
 
   // If the pick came from the restaurant/cuisine-only (broad) fallback, say so,
   // so a dessert is never silently presented for a "dosa" request.
-  const isBroadPick =
-    pick.termMatch === 'broad' ||
-    pick.term_match === 'broad' ||
-    pick.broadTermMatch === true ||
-    pick.broad_term_match === true ||
-    pick.fallbackTermMatch === true ||
-    pick.fallback_term_match === true;
+  const isBroadPick = pick.termMatch === 'broad';
   if (isBroadPick && !/closest safe match/i.test(pickNote)) {
     pickNote = [pickNote, `I couldn't find an exact dish-name match, so I picked the closest safe match.`]
       .filter(Boolean)
