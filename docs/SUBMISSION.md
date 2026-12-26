@@ -75,7 +75,7 @@ Twiggy Genie is a food-ordering agent that works in Twiggy's own web chat and in
 ### Tech stack summary
 
 ```text
-Next.js 15 App Router + React 19 + TypeScript 6 on Node.js. PostgreSQL via pg on Neon free tier in production; embedded PGlite (Postgres-compatible) locally and in unit tests, with auto-seed from the provided dataset (120 restaurants, 3,000 dishes). Official @modelcontextprotocol/sdk Streamable HTTP transport for the stateless remote MCP server (9 typed tools, Zod schemas). Auth: scrypt password hashing, jose HS256 HttpOnly SameSite=Lax session cookie with server-side session revocation on logout, per-user MCP tokens stored as SHA-256 hashes. Order-status simulator, SSE streaming chat with visible tool calls. Tests: Vitest on PGlite and real PostgreSQL, Playwright browser E2E, HTTP/MCP smoke scripts and a 163-scenario campaign. Hosted free on Vercel Hobby + Neon; no paid services required.
+Next.js 15 App Router + React 19 + TypeScript 6 on Node.js. PostgreSQL via pg on Neon free tier in production; embedded PGlite (Postgres-compatible) locally and in unit tests, with auto-seed from the provided dataset (120 restaurants, 3,000 dishes). Official @modelcontextprotocol/sdk Streamable HTTP transport for the stateless remote MCP server (9 typed tools, Zod schemas). Auth: scrypt password hashing, jose HS256 HttpOnly SameSite=Lax session cookie with server-side session revocation on logout, per-user MCP tokens stored as SHA-256 hashes. Order-status simulator, SSE streaming chat with visible tool calls. Tests: Vitest on PGlite and real PostgreSQL, Playwright browser E2E, HTTP smoke, MCP smoke with the official MCP SDK client. Hosted free on Vercel Hobby + Neon; no paid services required.
 ```
 
 ### What is built
@@ -85,7 +85,7 @@ Next.js 15 App Router + React 19 + TypeScript 6 on Node.js. PostgreSQL via pg on
 - Remote MCP server at /mcp: Streamable HTTP, bearer token per user, 9 typed tools (search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order, list_orders) with input and output schemas and structured errors.
 - Genie web app: streaming chat with visible tool activity, dish cards, order preview/confirm card, live cart panel, live order tracking with cancel and reorder, profile editor, Hinglish support, optional voice input, responsive mobile layout with bottom tabs.
 - Guardrails in code: allergen and diet blocking (unknown allergen data treated as unsafe), closed-restaurant blocking, extra confirmation above ₹2,000, single-use expiring server-side confirmation ids bound to user and cart, prompt-injection stripping from restaurant data, shared Postgres rate limiting, security headers.
-- Evals and tests: 40 scripted intents end to end, Vitest on PGlite and real PostgreSQL (concurrency/idempotency included), 38 Playwright browser scenarios, 163-scenario HTTP + MCP campaign, HTTP smoke, MCP smoke with the official MCP SDK client.
+- Evals and tests: 40 scripted intents end to end, Vitest on PGlite and real PostgreSQL (concurrency/idempotency included), 38 Playwright browser scenarios, HTTP smoke, MCP smoke with the official MCP SDK client.
 ```
 
 ### Verified numbers
@@ -100,12 +100,11 @@ Verified on branch `audit/final-comprehensive-release` on 26 December 2026 (Node
 - Unit/integration tests (Vitest, real PostgreSQL 16): 146 passed, 0 skipped — includes concurrent idempotency, duplicate placement, rate-limit abuse and cross-user isolation.
 - Production build: npm run build passes.
 - Browser E2E (Playwright, real UI + real backend + PostgreSQL 16): 38 passed, 0 failed.
-- 163-scenario HTTP + MCP campaign (built server + dedicated PostgreSQL 16 database): 163 passed, 0 failed, 0 skipped, 0 flaky, ~19 seconds.
 - Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~104 ms average latency, 0 LLM tokens, $0 cost.
 - Production read-only probes: GET / 200 with security headers; /api/auth/me and /api/orders 401; POST /mcp without auth 401 JSON-RPC -32001; GET /mcp 405; /api/test/otp and /api/test/expire-otp 404.
 ```
 
-MCP compatibility: the MCP server was exercised with the official `@modelcontextprotocol/sdk` client (local campaign: initialize, tool discovery, schemas, all 9 tools, auth failures, invalid input, error responses, cross-user isolation, repeated calls). Claude, ChatGPT, Cursor, Gemini and MCP Inspector were not individually tested.
+MCP compatibility: the MCP server was exercised with the official `@modelcontextprotocol/sdk` client (local HTTP smoke: initialize, tool discovery, schemas, all 9 tools, auth failures, invalid input, error responses, cross-user isolation, repeated calls). Claude, ChatGPT, Cursor, Gemini and MCP Inspector were not individually tested.
 
 The eval result is a deterministic evaluation of 40 scripted intents, not a guarantee of 100% open-ended natural-language reliability.
 
@@ -142,7 +141,7 @@ Real PostgreSQL (recommended before release; required for concurrency/idempotenc
 DATABASE_URL=postgres://postgres@127.0.0.1:5432/twiggy_test npm test
 ```
 
-Browser E2E and the 163-scenario campaign need a built server and a dedicated test database; commands are in [TESTING.md](TESTING.md) and the root [README.md](../README.md#testing).
+Browser E2E needs a built server and a dedicated test database; commands are in [TESTING.md](TESTING.md) and the root [README.md](../README.md#testing).
 
 ### MCP connection details
 
