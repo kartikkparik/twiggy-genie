@@ -12,7 +12,7 @@
 | TG-SIM-001 | Medium | Simulator/cancellation non-atomic, duplicate events | Fixed |
 | TG-MCP-001 | Low | MCP CORS allows any origin (intentional for public MCP) | Accepted |
 | TG-DB-001 | Low | Transitive postcss vuln in next (build-time) | Accepted risk |
-| TG-RATE-001 | Low | In-memory rate limiter per instance | Documented limitation |
+| TG-RATE-001 | Low | Rate limiter storage and fail-closed behaviour | Mitigated (shared Postgres store; sensitive paths fail closed) |
 
 ## Details
 
@@ -68,7 +68,7 @@
 
 ### TG-RATE-001
 - File: src/lib/rate-limit.ts
-- Status: Documented limitation. In-memory per instance; multi-instance not shared. Acceptable for current scale.
+- Status: Mitigated. Limits are stored in shared Postgres and shared across instances; sensitive paths fail closed when storage is unavailable, other paths fall back to per-process memory.
 EOF
 ## Round 10 findings (F-series)
 

@@ -177,7 +177,7 @@ Free tools only: Vercel Hobby (app, REST API and /mcp) + Neon free Postgres (poo
 ```text
 - Carts hold one restaurant at a time; switching restaurants is explicit.
 - The order simulator uses seconds (about 80 s from placed to delivered) for a fast demo, while the displayed ETA is a realistic prep + travel estimate.
-- Rate limiting is in-memory per serverless instance; a shared Redis/KV store would be the next step for multi-instance scale.
+- Rate limiting is stored in shared Postgres and shared across instances; sensitive paths (auth, eval token, MCP, chat, place order) fail closed when storage is unavailable.
 - Natural-language understanding is deterministic by default; unusual free-form phrasing outside the rule vocabulary may need the optional LLM parser. Guardrails and confirmation apply either way.
 - Group orders with a shared link and weather-based suggestions are not implemented.
 ```

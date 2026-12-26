@@ -43,7 +43,7 @@ One Next.js app holds the UI, the REST API and the MCP endpoint. The commerce ru
 | `src/db/schema.ts`, `src/db/seed.ts` | Plain Postgres table definitions (`users`, `profiles`, `api_tokens`, `restaurants`, `dishes`, `carts`, `cart_items`, `confirmations`, `orders`, `order_events`, `conversations`, `messages`) and seeding of 120 restaurants + 3,000 dishes from `data/`. |
 | `src/auth/password.ts`, `jwt.ts`, `http.ts` | Passwords are hashed with scrypt + random salt; web sessions are HS256 JWT cookies signed with `jose` (HttpOnly, SameSite=Lax, Secure in production); helpers read/set/clear the cookie. |
 | `src/lib/guardrails.ts` | `checkDish` (allergen and diet rules), allergen synonym normalisation, and `sanitizeDescription` / `wasSanitized` for prompt-injection sentences in restaurant text. |
-| `src/lib/config.ts`, `money.ts`, `errors.ts`, `http.ts`, `rate-limit.ts`, `cities.ts` | Environment settings; totals (₹30 delivery + 5% GST); `ToolError` codes; shared API error responses and `tooManyRequests`; in-memory fixed-window rate limiter; city centres and haversine distance. |
+| `src/lib/config.ts`, `money.ts`, `errors.ts`, `http.ts`, `rate-limit.ts`, `cities.ts` | Environment settings; totals (₹30 delivery + 5% GST); `ToolError` codes; shared API error responses and `tooManyRequests`; shared Postgres fixed-window rate limiter; city centres and haversine distance. |
 | `scripts/eval.ts` | Runs the 40 intents from `data/intents.json` end to end. In-process by default; with `BASE_URL` it drives the live HTTP API with the same checks. Writes `evals/results/latest.json`. |
 | `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts`, `scripts/seed.ts` | Real MCP SDK client smoke test; HTTP smoke test for auth, chat, orders and isolation; explicit seed command. |
 | `tests/` | 48 Vitest tests in `guardrails.test.ts`, `tools.test.ts`, `agent.test.ts`, `auth.test.ts`, using in-memory PGlite. |
@@ -186,7 +186,7 @@ If you cannot explain a word in one plain sentence, do not use it in the intervi
 - **"Fine-tuned model", "multi-agent system"** — Not used. There is one agent loop calling 9 shared tools.
 - **"WebSocket"** — Not used. Chat uses SSE (`text/event-stream`) over `/api/chat`; `/mcp` is HTTP JSON.
 - **"Kubernetes", "microservices", "message queue"** — Not used. It is one Next.js app on Vercel plus Neon Postgres.
-- **"Redis", "global cache"** — Not used. The rate limiter is an in-memory `Map` per warm instance; say that as a known limit.
+- **"Redis", "global cache"** — Not used. The rate limiter uses the shared Postgres store (Neon in production); a per-process in-memory map is only a fallback for non-sensitive paths when storage is unavailable.
 - **"OAuth", "Google login"** — Not used. It has its own email/password login with scrypt hashing and a signed HttpOnly cookie; MCP uses random bearer tokens stored as hashes.
 - **"Live rider GPS", "real payments", "real delivery"** — Not built. Order status is a time-based simulator, and there is no payment gateway.
 - **"100% secure", "production-grade", "unbreakable"** — Too strong. Say what is tested and name the known limits (per-instance rate limiter, single-restaurant cart, simulator).
