@@ -3,7 +3,7 @@ GET /
 POST /api/eval/token
 201
 eval body:
-{"token":"tgp_<redacted>","user_id":"eval_<redacted>","profile":{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":300,"address":""}}
+{"token":"[REDACTED]","user_id":"[REDACTED]","profile":{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":300,"address":""}}
 GET /api/auth/me (no cookie)
 401
 security headers:
