@@ -23,7 +23,7 @@ PASS  chat streams cart updates
 PASS  agent previews and waits for confirmation
 PASS  preview shows total and asks to confirm
 PASS  no order exists before yes
-PASS  chat places the order after yes — ord_1432b25f-82dc-4b9e-bd8f-5d9d198b63e8
+PASS  chat places the order after yes — [REDACTED]
 PASS  placed order respects budget and diet
 PASS  placed order avoids peanut and non-veg
 PASS  second signup verifies and gets a session

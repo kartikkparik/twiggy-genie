@@ -69,7 +69,7 @@
 ### TG-RATE-001
 - File: src/lib/rate-limit.ts
 - Status: Mitigated. Limits are stored in shared Postgres and shared across instances; sensitive paths fail closed when storage is unavailable, other paths fall back to per-process memory.
-EOF
+
 ## Round 10 findings (F-series)
 
 | ID | Severity | Title | Status |

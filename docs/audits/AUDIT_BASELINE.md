@@ -17,11 +17,11 @@ Full adversarial security audit and hardening of Twiggy Genie: auth, sessions, a
 ## Out of scope
 - Rewriting the app or removing features.
 - Weakening auth, diet, allergen or confirmation rules.
-- Real email to kartikpare0@gmail.com.
+- Real email to [REDACTED].
 - Production deploy or merge (lead-owned).
 
 ## Evidence
-All round evidence goes under `AUDIT_EVIDENCE/`. Commands and outputs are recorded in `AUDIT_ROUNDS.md` and `AUDIT_FINAL_REPORT.md`.
+All round evidence goes under `docs/archive/historical/audit-evidence-2026-12-26/`. Commands and outputs are recorded in `AUDIT_ROUNDS.md` and `AUDIT_FINAL_REPORT.md`.
 
 ## Status legend
 OPEN / CONFIRMED / FIXED_PENDING_VERIFICATION / VERIFIED_FIXED / ACCEPTED_RISK / NOT_REPRODUCIBLE_WITH_EVIDENCE / BLOCKED. A blocked round is not a pass. A skipped test is not a passed test.

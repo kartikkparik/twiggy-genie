@@ -52,4 +52,3 @@ DATABASE_URL, PGLITE_PATH, AUTO_SEED, SESSION_SECRET, SESSION_TTL_SECONDS, CONFI
 6. API token lifecycle (cap/revoke).
 7. Delivery address binding.
 8. Simulator/cancellation transitions.
-EOF

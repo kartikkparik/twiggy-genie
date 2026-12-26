@@ -11,4 +11,3 @@
 | Address swap after preview | TG-COM-005 | address bound to confirmation | tests/tools.test.ts |
 | Duplicate cancel event | TG-SIM-001 | conditional update + idempotent insert | tests/tools.test.ts (cancellation) |
 | Prompt injection in description | — | sanitizeDescription | tests/guardrails.test.ts |
-EOF

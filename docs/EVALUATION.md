@@ -12,4 +12,3 @@
 
 ## Reproducibility
 Save results under `evals/results/` with git SHA and mode recorded.
-EOF

@@ -1,5 +1,7 @@
 # Security
 
+Security model, production configuration requirements and known limitations for Twiggy Genie. Audit evidence: `docs/audits/AUDIT_FINAL_REPORT.md`, `docs/audits/AUDIT_ROUNDS.md`.
+
 ## Reporting
 Report vulnerabilities privately to kartikkparik@gmail.com. Do not open public issues for security bugs.
 
@@ -31,7 +33,7 @@ Report vulnerabilities privately to kartikkparik@gmail.com. Do not open public i
 - Preview creates a single-use, time-limited confirmation bound to cart hash, total and address.
 - place_order revalidates cart, prices, restaurant availability, profile guardrails and the over-limit flag inside a transaction.
 - Only a standalone, unambiguous "yes" authorizes placement; any edit invalidates the preview.
-EOF
+
 ## Idempotency
 `idempotency_key` is the authority for a retry. A repeat request with the same key returns the earlier order even if a different confirmation id is supplied. This is intended.
 

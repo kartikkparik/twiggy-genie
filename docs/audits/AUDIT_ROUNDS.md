@@ -19,4 +19,4 @@ This round additionally:
 - Timing padding on auth early returns.
 - Request body size limit; HSTS header.
 
-Commands: `npm run typecheck` (exit 0), `npm test` (114 passed, 4 skipped locally; 118 passed with real Postgres), `npm run lint` (exit 0), `npm run build` (exit 0), `npm audit --omit=dev` (0 vulnerabilities). Browser E2E: 28 scenarios in CI. Evidence in `AUDIT_EVIDENCE/`.
+Commands: `npm run typecheck` (exit 0), `npm test` (128 passed, 13 skipped locally without DATABASE_URL; 141 passed with real Postgres), `npm run lint` (exit 0), `npm run build` (exit 0), `npm audit --omit=dev` (0 vulnerabilities). Browser E2E: 28 scenarios in CI. Evidence in `docs/archive/historical/audit-evidence-2026-12-26/`.

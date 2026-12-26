@@ -33,7 +33,7 @@
 27 PASS | tools 5 | 96ms | PLACED ₹135 | a dessert under 150
 28 PASS | tools 5 | 105ms | PLACED ₹315.6 | a vegetarian dinner without dairy under 350
 29 PASS | tools 5 | 131ms | PLACED ₹630.6 | chicken biryani for two
-30 PASS | tools 5 | 98ms | PLACED ₹459.45 | jain food, gluten free
+30 PASS | tools 5 | 96ms | PLACED ₹459.45 | jain food, gluten free
 31 PASS | tools 1 | 101ms | -  | chinese food, I am allergic to soy
 32 PASS | tools 1 | 63ms | -  | make it two
 33 PASS | tools 1 | 111ms | -  | egg fried rice please

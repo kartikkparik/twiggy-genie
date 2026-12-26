@@ -9,8 +9,8 @@
 - `npm run mcp:smoke` — MCP SDK checks (needs running server).
 
 ## Coverage
-- PGlite Vitest: 114 passed, 4 skipped (118 total) — guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting, email driver, prompt-injection, fuzz, indexes.
-- Real Postgres Vitest (CI `verify` job, "Tests (real Postgres, includes concurrency)"): 118 passed — adds concurrency/idempotency, duplicate placement rejection, no partial order on failed placement, cross-user isolation.
+- PGlite Vitest (no DATABASE_URL): 128 passed, 13 skipped (141 total) — guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting, email driver, prompt-injection, fuzz, indexes, config. The 13 skipped are the real-Postgres-only concurrency/idempotency tests.
+- Real Postgres Vitest (CI `verify` job, "Tests (real Postgres, includes concurrency)"): 141 passed, 0 skipped — adds concurrency/idempotency, duplicate placement rejection, no partial order on failed placement, cross-user isolation, rate-limit abuse (9 cases).
 - Browser E2E (CI `e2e` job): 28 passed (Playwright, Chromium, 1 worker) — see scenario list below.
 
 ## Lint
@@ -58,4 +58,3 @@
 - Tests use `PGLITE_PATH=memory://` and no external services for Vitest.
 - Live/deployed verification is run by the maintainer; in-process results are not deployed HTTP proof.
 - Concurrency tests live in `tests/concurrency.test.ts` and run in the real-Postgres CI job.
-EOF
