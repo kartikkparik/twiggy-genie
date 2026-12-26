@@ -1,71 +1,104 @@
 
 > twiggy-genie@1.0.0 test
->vitest run
+> vitest run
 
-(-) Your Vite config uses features that are unsupported by `configLoader: 'native', which is planned to become the default in a future major version of Vite:
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
-Test Files 12 passed (12)
- Test Files 12 passed (12)
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/workspace/chats/371ead84d1c4476300233fd3[39m
 
-tests/auth.test.ts > email verification on signup > signup without a code creates no user and no session
-stdout | tests/auth.test.ts > email verification on signup > signup without a code creates no user and no session
+ [32mâœ“[39m tests/prompt-injection.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 6229[2mms[22m[39m
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2msignup without a code creates no user and no session
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
 
-stdout | tests/auth.test.ts > email verification on signup > wrong code fails, then the right code creates the user and a usable session
-stdout | tests/auth.test.ts > email verification on signup > wrong code fails, then the right code creates the user and a usable session
+Your 6-digit code is [REDACTED].
 
-Tests auth.test.ts > password reset with codes > sends one generic response for known and unknown emails, then resets with the right code
-stdout | tests/auth.test.ts > password reset with codes > sends one generic response for known and unknown emails, then resets with the right code
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
 
-[mail:dev] To: [REDACTED] | Subject: Reset your Twiggy Genie password
-Use this code to set a new password for your Twiggy Genie account.
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2mwrong code fails, then the right code creates the user and a usable session
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
 
-Tests auth.test.ts > password reset with codes > expired reset code fails
-stdout | tests/auth.test.ts > password reset with codes > expired reset code fails
+Your 6-digit code is [REDACTED].
 
-Tests auth.test.ts > round 10: F-series > F-10: after password reset old cookie and old token stop working, fresh login works
-stdout | tests/auth.test.ts > round 10: F-series > F-10: after password reset old cookie and old token stop working, fresh login works
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
 
-[mail:dev] To: [REDACTED] | Subject: Reset your Twiggy Genie password
-Use this code to set a new password for your Twiggy Genie account.
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2mexpired code fails and creates no user
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
 
-Tests auth.test.ts > round 12: orders -> O-11: order status simulator avdances through states
-stdout | tests/auth.test.ts > round 12: orders -> O-11: order status simulator advances through states
+Your 6-digit code is [REDACTED].
 
-Tests auth.test.ts > round 12: orders -> O-12: order cancel to cancelled state
-stdout | tests/auth.test.ts > round 12: orders -> O-12: order cancel to cancelled state
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
 
-Tests auth.test.ts > round 12: orders -> O-13: full order lifecycle end-to-end
-stdout | tests/auth.test.ts > round 12: orders -> O-13: full order lifecycle end-to-end
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2mlimits sends to 3 per email per hour and invalidates older codes on resend
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
 
-Tests auth.test.ts > round 12: orders -> O-14: per-user isolation on cart and orders
-stdout | tests/auth.test.ts > round 12: orders -> O-14: per-user isolation on cart and orders
+Your 6-digit code is [REDACTED].
 
-Tests auth.test.ts > round 12: orders -> O-15: order cancel without session fails
-stdout | tests/auth.test.ts > round 12: orders -> O-15: order cancel without session fails
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
 
-Tests auth.test.ts > round 12: orders -> O-16: expired confirmation id is rejected
-stdout | tests/auth.test.ts > round 12: orders -> O-16: expired confirmation id is rejected
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2mlimits sends to 3 per email per hour and invalidates older codes on resend
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
 
-> tests/auth.test.ts (164)
-> tests/config.test.ts (40)
-> tests/concurrency.test.ts (16)
-> tests/rate-limit-abuse.test.ts (33)
-> tests/rate-limit-failclosed.test.ts (12)
-> tests/body-limit.test.ts (17)
-> tests/fuzz.test.ts (168)
-> tests/email.test.ts (9)
+Your 6-digit code is [REDACTED].
 
-Describe results:
-  âœ… Tests auth.test.ts (164)
-  âœ Tests config.test.ts (40)
-  âœ… Tests concurrency.test.ts (16)
-  âœ Tests rate-limit-abuse.test.ts (33)
-  âœ Tests rate-limit-failclosed.test.ts (12)
-  âœ… Tests body-limit.test.ts (17)
-  âœ… Tests fuzz.test.ts (168)
-  âœ Tests email.test.ts (9)
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
 
- Test Files 12 passed (12)
- Test Files 12 passed (12)
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2mlimits sends to 3 per email per hour and invalidates older codes on resend
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
 
-Exit code 0
+Your 6-digit code is [REDACTED].
+
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
+
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2mlocks a code after 5 wrong attempts
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
+
+Your 6-digit code is [REDACTED].
+
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
+
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2memail verification on signup[2m > [22m[2mlogin is blocked for an unverified signup, and works after verification
+[22m[39m[email:dev] To: [REDACTED] | Subject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
+
+Your 6-digit code is [REDACTED].
+
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
+
+[90mstdout[2m | tests/auth.test.ts[2m > [22m[2mpassword reset with codes[2m > [22m[2msends one generic response for known and unknown emails,ÖX§zÎ4÷w!j»ºÔázÚ(•©ky§r­©Ó¢·švØ^š·švÚ(–‹­¦ëbvÂÉÌÖ×sD ~'¥vË]¢ëh}û·®xÓubject: Your Twiggy Genie verification code
+Use this code to verify your email and finish creating your Twiggy Genie account.
+
+Your 6-digit code is [REDACTED].
+
+It expires in 10 minutes. If you did not request this, you can ignore this email.
+(Set BREVO_API_KEY or RESEND_API_KEY plus MAIL_FROM to send real email.)
+
+ [32mâœ“[39m tests/email.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32mâœ“[39m tests/guardrails.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [2m[90mâ†“[39m[22m tests/concurrency.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+
+[2m  Test Files [22m  [1][[32m9 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (10)[39m
+[2m      Tests [2m  [1][[32m114 passed[39m[2m[2m | [[22m[33m3 skipped[39m[90m (117) [39m
+[2m   Start at [2m 15:00:03
+[2m   Duration [2m 38.72s[2m (tests 93%, import 4%, transform 2%)[22m
+
+[2m   Isolate [22m  [33m10 workers spawned[39m[22m â€” ~ 61ms startup each (spawn + environment, per file)[[22m
+            [2m at least ~2.35s faster with [[22m[33misolate: false[39m[22m â€” reuses workers across files instead of one per file[22m
+
+exit=0
