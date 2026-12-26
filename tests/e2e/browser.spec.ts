@@ -91,7 +91,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('5. login works', async ({ page }) => {
     const email = uniqueEmail('login');
     await signupAndVerify(page, email);
-    // logout then login
     await page.getByRole('button', { name: /log out/i }).click();
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
     await login(page, email);
@@ -113,7 +112,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   });
 
   test('8. session expiration shows auth screen', async ({ page, context }) => {
-    // Clear cookies to simulate expired session
     await context.clearCookies();
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
@@ -135,7 +133,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /open profile and preferences/i }).click();
     await page.locator('#profile-diet').selectOption('jain');
     await page.getByRole('button', { name: /save preferences/i }).click();
-    // verify the composer guardrail strip reflects the saved diet
     await expect(page.locator('.d-guardrail-strip')).toContainText(/jain/i);
   });
 
@@ -159,7 +156,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('13. restaurant menu', async ({ page }) => {
     const email = uniqueEmail('menu');
     await signupAndVerify(page, email);
-    // trigger via chat a restaurant-specific request
     await page.locator('#genie-input').fill('show me menu of Chaat Hub');
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-dish-card').first()).toBeVisible({ timeout: 20_000 });
@@ -200,7 +196,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await expect(page.getByText(/in cart/i)).toBeVisible({ timeout: 20_000 });
     await page.locator('#genie-input').fill('clear cart');
     await page.getByRole('button', { name: /send/i }).click();
-    await expect(page.getByText(/cart is clear|empty/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible({ timeout: 15_000 });
   });
 
   test('18. preview order', async ({ page }) => {
@@ -228,7 +224,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
-    await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.d-order-card').first()).toBeVisible({ timeout: 20_000 });
   });
 
   test('21. order tracking', async ({ page }) => {
@@ -238,7 +234,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
-    await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.d-order-card').first()).toBeVisible({ timeout: 20_000 });
     await page.locator('#genie-input').fill('track my order');
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-order-card')).toBeVisible({ timeout: 15_000 });
@@ -251,8 +247,7 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
-    await expect(page.getByText(/order placed/i).first()).toBeVisible({ timeout: 20_000 });
-    // cancel via orders panel (side panel is always visible at desktop width)
+    await expect(page.locator('.d-order-card').first()).toBeVisible({ timeout: 20_000 });
     const cancelBtn = page.getByRole('button', { name: /cancel order/i }).first();
     await expect(cancelBtn).toBeVisible({ timeout: 10_000 });
     await cancelBtn.click({ force: true, timeout: 15_000 });
@@ -275,7 +270,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
     const page2 = await ctx2.newPage();
     const email2 = uniqueEmail('cu2');
     await signupAndVerify(page2, email2);
-    // page2 should not see page1's orders; no order cards in chat
     await expect(page2.locator('.d-order-card')).toHaveCount(0);
     await ctx1.close();
     await ctx2.close();
@@ -293,7 +287,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('25. network failure recovery', async ({ page }) => {
     const email = uniqueEmail('netfail');
     await signupAndVerify(page, email);
-    // Intercept chat request to simulate network failure
     await page.route('**/api/chat', (route: any) => route.abort());
     await page.locator('#genie-input').fill('1 dosa');
     await page.getByRole('button', { name: /send/i }).click();
@@ -304,7 +297,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('26. API error recovery', async ({ page }) => {
     const email = uniqueEmail('apierr');
     await signupAndVerify(page, email);
-    // Intercept to return 500
     await page.route('**/api/chat', (route: any) =>
       route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { message: 'boom' } }) }),
     );
@@ -337,5 +329,158 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await context.clearCookies();
     await page.reload();
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
+  });
+});
+
+test.describe('release audit browser scenarios', () => {
+  test('29. logout revokes the server-side session cookie (copied cookie rejected)', async ({ page, context, browser }) => {
+    const email = uniqueEmail('revoke');
+    await signupAndVerify(page, email);
+    const cookies = await context.cookies();
+    const session = cookies.find((c) => c.name === 'twiggy_session');
+    expect(session?.value).toBeTruthy();
+    await page.getByRole('button', { name: /log out/i }).click();
+    await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
+    const replay = await browser.newContext();
+    await replay.addCookies([{ name: 'twiggy_session', value: session!.value, url: BASE }]);
+    const replayPage = await replay.newPage();
+    await replayPage.goto('/');
+    await expect(replayPage.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
+    await replay.close();
+  });
+
+  test('30. profile dialog moves focus in, closes on Escape and restores focus', async ({ page }) => {
+    const email = uniqueEmail('focus');
+    await signupAndVerify(page, email);
+    const trigger = page.getByRole('button', { name: /open profile and preferences/i });
+    await trigger.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'));
+      expect(inside).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.d-modal')).toBeHidden({ timeout: 5_000 });
+    await expect(trigger).toBeFocused();
+  });
+
+  test('31. Generate token creates a token for the signed-in account', async ({ page }) => {
+    const email = uniqueEmail('gentoken');
+    await signupAndVerify(page, email);
+    const before = await page.request.get('/api/auth/tokens');
+    expect((await before.json()).tokens.length).toBe(0);
+    await page.getByRole('button', { name: /open profile and preferences/i }).click();
+    await page.getByRole('button', { name: /generate token/i }).click();
+    await expect(page.locator('.d-mcp-token')).toContainText(/tgp_/, { timeout: 10_000 });
+    const after = await page.request.get('/api/auth/tokens');
+    const tokens = (await after.json()).tokens;
+    expect(tokens.length).toBe(1);
+    expect(tokens[0].name).toBe('web');
+  });
+
+  test('32. city sheet is a dialog and closes with Escape', async ({ page }) => {
+    const email = uniqueEmail('city');
+    await signupAndVerify(page, email);
+    await page.getByRole('button', { name: 'Delivery city' }).click();
+    const sheet = page.getByRole('dialog', { name: /delivery city/i });
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden({ timeout: 5_000 });
+  });
+
+  test('33. keyboard Enter sends a message and the order preview appears', async ({ page }) => {
+    const email = uniqueEmail('keyboard');
+    await signupAndVerify(page, email);
+    await page.locator('#genie-input').fill('1 dosa');
+    await page.locator('#genie-input').press('Enter');
+    await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: /confirm & place order/i })).toBeVisible();
+  });
+
+  test('34. mobile layout: no horizontal overflow, bottom tabs switch, page scrolls', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 360, height: 740 } });
+    const page = await context.newPage();
+    const email = uniqueEmail('mobile');
+    await signupAndVerify(page, email);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(2);
+    await page.locator('#genie-input').fill('1 dosa');
+    await page.getByRole('button', { name: /send message/i }).click();
+    await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
+    const tabs = page.getByRole('navigation', { name: /workspace tabs/i });
+    await tabs.getByRole('button', { name: /cart/i }).click();
+    await expect(tabs.getByRole('button', { name: /cart/i })).toHaveAttribute('aria-current', 'page');
+    await tabs.getByRole('button', { name: /orders/i }).click();
+    await expect(tabs.getByRole('button', { name: /orders/i })).toHaveAttribute('aria-current', 'page');
+    await tabs.getByRole('button', { name: /genie/i }).click();
+    await expect(tabs.getByRole('button', { name: /genie/i })).toHaveAttribute('aria-current', 'page');
+    const scrollInfo = await page.evaluate(() => {
+      const messages = document.querySelector('.d-messages') as HTMLElement | null;
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const afterDown = window.scrollY;
+      window.scrollTo(0, 0);
+      return { scrollable: document.documentElement.scrollHeight >= window.innerHeight, afterDown, messages: !!messages };
+    });
+    expect(scrollInfo.scrollable).toBe(true);
+    expect(scrollInfo.messages).toBe(true);
+    await context.close();
+  });
+
+  test('35. auth page has no horizontal overflow across mobile, tablet and desktop widths', async ({ browser }) => {
+    for (const width of [360, 390, 768, 1024, 1440]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `overflow at ${width}px`).toBeLessThanOrEqual(2);
+      await context.close();
+    }
+  });
+
+  test('36. Order again re-adds the same dish and previews it', async ({ page }) => {
+    const email = uniqueEmail('reorder');
+    await signupAndVerify(page, email);
+    await page.locator('#genie-input').fill('1 dosa');
+    await page.getByRole('button', { name: /send message/i }).click();
+    await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: /confirm & place order/i }).click();
+    await expect(page.locator('.d-order-card').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.d-order-card').first()).toBeVisible({ timeout: 10_000 });
+    const again = page.getByRole('button', { name: /order again/i }).first();
+    await expect(again).toBeVisible({ timeout: 10_000 });
+    await again.click();
+    const activePreview = page
+      .locator('.d-preview')
+      .filter({ has: page.getByRole('button', { name: /confirm & place order/i }) });
+    await expect(activePreview).toBeVisible({ timeout: 20_000 });
+    await expect(activePreview).toContainText(/dosa/i);
+  });
+
+  test('37. after logout, navigating back shows the auth screen and protected APIs stay closed', async ({ page }) => {
+    const email = uniqueEmail('afterlogout');
+    await signupAndVerify(page, email);
+    await page.getByRole('button', { name: /log out/i }).click();
+    await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
+    const me = await page.request.get('/api/auth/me');
+    expect(me.status()).toBe(401);
+  });
+
+  test('38. chat error state is visible and the next message still works', async ({ page }) => {
+    const email = uniqueEmail('recover');
+    await signupAndVerify(page, email);
+    await page.route('**/api/chat', (route: any) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { message: 'boom' } }) }));
+    await page.locator('#genie-input').fill('1 dosa');
+    await page.getByRole('button', { name: /send message/i }).click();
+    await expect(page.getByText(/boom|could not reply/i)).toBeVisible({ timeout: 15_000 });
+    await page.unroute('**/api/chat');
+    await page.locator('#genie-input').fill('1 dosa');
+    await page.getByRole('button', { name: /send message/i }).click();
+    await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
   });
 });

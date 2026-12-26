@@ -23,7 +23,8 @@ export type ToolErrorCode =
   | 'TOO_MANY_CODES'
   | 'EMAIL_NOT_VERIFIED'
   | 'EMAIL_SEND_FAILED'
-  | 'PAYLOAD_TOO_LARGE';
+  | 'PAYLOAD_TOO_LARGE'
+  | 'INTERNAL_ERROR';
 
 export class ToolError extends Error {
   code: ToolErrorCode;

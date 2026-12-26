@@ -1,3 +1,252 @@
-IyBUd2lnZ3kgR2VuaWUg4oCUIG9yZGVyIGZvb2QgZnJvbSBhbnkgQUkgYXNzaXN0YW50LCBvdmVyIE1DUAoKVHdpZ2d5IEdlbmllIGlzIGEgZm9vZC1vcmRlcmluZyBhZ2VudCBmb3IgNiBJbmRpYW4gY2l0aWVzICgxMjAgcmVzdGF1cmFudHMsIDMsMDAwIGRpc2hlcykuIEl0IHdvcmtzIGluIFR3aWdneSdzIG93biB3ZWIgY2hhdCBhbmQgdGhyb3VnaCBhIHJlbW90ZSwgcGVyLXVzZXIgYXV0aGVudGljYXRlZCBNQ1Agc2VydmVyIGF0IGAvbWNwYC4gQ29tcGF0aWJpbGl0eSB3aXRoIENsYXVkZSwgQ2hhdEdQVCwgQ3Vyc29yIGFuZCBHZW1pbmkgaXMgZXhwZWN0ZWQgZm9yIGFueSBjbGllbnQgdGhhdCBzcGVha3MgU3RyZWFtYWJsZSBIVFRQLCBidXQgd2FzIG5vdCBpbmRpdmlkdWFsbHkgdGVzdGVkOyBvbmx5IHRoZSBvZmZpY2lhbCBNQ1AgU0RLIGNsaWVudCB3YXMgc21va2UtdGVzdGVkLiBTYWZldHkgcnVsZXMgKGRpZXQsIGFsbGVyZ2VucywgYnVkZ2V0LCBjbG9zZWQgcmVzdGF1cmFudHMsIGNvbmZpcm1hdGlvbikgbGl2ZSBpbiBzZXJ2ZXIgY29kZSwgbm90IG9ubHkgaW4gYSBwcm9tcHQsIGFuZCBubyBvcmRlciBpcyBwbGFjZWQgd2l0aG91dCBhIHNlcnZlci1zaWRlLCBzaW5nbGUtdXNlLCBleHBpcmluZyBjb25maXJtYXRpb24gaWQgY3JlYXRlZCBieSBgcHJldmlld19vcmRlcmAuIEl0IHJ1bnMgb24gZnJlZSB0b29scyBhbmQgZnJlZSBob3N0aW5nLCBzaGlwcyBhIGRldGVybWluaXN0aWMgZmFsbGJhY2sgYWdlbnQgdGhhdCBuZWVkcyBubyBMTE0ga2V5LCBhbmQgcGFzc2VzIDQwLzQwIHNhbXBsZSBpbnRlbnRzIHdpdGggMCBjb25zdHJhaW50IHZpb2xhdGlvbnMgaW4gaXRzIGV2YWwuCgpbIVtDSV0oaHR0cHM6Ly9naXRodWIuY29tL2thcnRpa2twYXJpay90d2lnZ3ktZ2VuaWUvYWN0aW9ucy93b3JrZmxvd3MvY2kueW1sL2JhZGdlLnN2ZyldKGh0dHBzOi8vZ2l0aHViLmNvbS9rYXJ0aWtrcGFyaWsvdHdpZ2d5LWdlbmllL2FjdGlvbnMvd29ya2Zsb3dzL2NpLnltbCkKCiMjIFN0YXR1cwoKLSBMYXRlc3QgYG1haW5gOiBgODcyYTkxNzIzZDBiYmY3OTgxZjFjZjc1MWU0ZGU1NmU5OTQxZWZlOGAgKFBSICMxNCBzcXVhc2ggbWVyZ2UpLgotIENJIHJ1biBgNTE4ODMzMTkyMDdgIG9uIGBtYWluYDogdHlwZWNoZWNrIHBhc3MsIGxpbnQgcGFzcyB3aXRoIHdhcm5pbmdzICgwIGVycm9ycywgNjcgd2FybmluZ3MpLCBwcm9kdWN0aW9uIGRlcGVuZGVuY3kgYXVkaXQgMCB2dWxuZXJhYmlsaXRpZXMsIFBHbGl0ZSAxMjggcGFzc2VkIC8gMTMgc2tpcHBlZCwgcmVhbCBQb3N0Z3JlU1FMIDE0MSBwYXNzZWQgLyAwIHNraXBwZWQsIGJ1aWxkIHBhc3MsIFBsYXl3cmlnaHQgRTJFIDI4IHNjZW5hcmlvcyBwYXNzLgotIFByb2R1Y3Rpb246IGxpdmUgYXQgaHR0cHM6Ly90d2lnZ3ktZ2VuaWUtb3BhbC10aHJlZS52ZXJjZWwuYXBwLCBkZXBsb3llZCBmcm9tIGNvbW1pdCBgNTU2NjIwYTE0Y2RiZWM1M2QzMWJmNDI0M2VjYjdjNzAzYzU0Y2M5NWAgKFBSICMxMywgZGVwbG95bWVudCBgZHBsX0FBVWI1QXpSRDh6ZWdhUVgyZ0RrS2llTXJla0xgLCBzdGF0ZSBSRUFEWSkuIExhdGVzdCBgbWFpbmAgKGA4NzJhOTE3YCkgaXMgYWhlYWQgb2YgdGhlIGRlcGxveWVkIFNIQTsgdGhlIGRpZmZlcmVuY2UgaXMgZG9jcy90ZXN0cyBvbmx5LCBzbyBiZWhhdmlvdXIgaXMgdW5jaGFuZ2VkLiBUaGUgbGl2ZSBhcHAgZXhwb3NlcyBubyBidWlsZCBTSEE7IHRoZSBkZXBsb3llZCBTSEEgaXMgY29uZmlybWVkIHZpYSB0aGUgVmVyY2VsIEFQSSAoc2VlIGBkb2NzL2FyY2hpdmUvaGlzdG9yaWNhbC9hdWRpdC1ldmlkZW5jZS0yMDI2LTEyLTI2L2RlcGxveW1lbnQtc2hhLXByb29mLm1kYCkuCi0gVGhlICI0MC80MCIgZXZhbCByZXN1bHQgaXMgYSBkZXRlcm1pbmlzdGljIGV2YWx1YXRpb24gb2YgNDAgc2NyaXB0ZWQgaW50ZW50cywgbm90IHByb29mIG9mIDEwMCUgcmVhbC13b3JsZCBvcGVuLWVuZGVkIExMTSByZWxpYWJpbGl0eS4KCiMjIExpdmUgYXBwCgotIEFwcDogaHR0cHM6Ly90d2lnZ3ktZ2VuaWUtb3BhbC10aHJlZS52ZXJjZWwuYXBwCi0gTUNQIGVuZHBvaW50OiBodHRwczovL3R3aWdneS1nZW5pZS1vcGFsLXRocmVlLnZlcmNlbC5hcHAvbWNwCi0gUmVwb3NpdG9yeTogaHR0cHM6Ly9naXRodWIuY29tL2thcnRpa2twYXJpay90d2lnZ3ktZ2VuaWUKCiMjIE1DUCBlbmRwb2ludCBhbmQgaG93IHRvIGNvbm5lY3QKCi0gVHJhbnNwb3J0OiBTdHJlYW1hYmxlIEhUVFAsIHN0YXRlbGVzcyBKU09OIHJlc3BvbnNlIG1vZGUgKG9mZmljaWFsIGBAbW9kZWxjb250ZXh0cHJvdG9jb2wvc2RrYCkuIGBHRVQgL21jcGAgcmV0dXJucyA0MDU7IGNsaWVudHMgdXNlIGBQT1NUIC9tY3BgLiBNaXNzaW5nIG9yIGludmFsaWQgYmVhcmVyIHRva2VucyBnZXQgYDQwMWAuCi0gQXV0aDogYEF1dGhvcml6YXRpb246IEJlYXJlciA8dG9rZW4+YCBvbiBldmVyeSByZXF1ZXN0LiBUb2tlbnMgYXJlIHJhbmRvbSBgdGdwX+KApmAgdmFsdWVzLCBzdG9yZWQgb25seSBhcyBTSEEtMjU2IGhhc2hlcywgYm91bmQgdG8gb25lIHVzZXIuCi0gR2V0IGEgdGVzdCB0b2tlbjoKCmBgYGJhc2gKY3VybCAtcyAtWCBQT1NUIGh0dHBzOi8vdHdpZ2d5LWdlbmllLW9wYWwtdGhyZWUudmVyY2VsLmFwcC9hcGkvZXZhbC90b2tlbiBcCiAgLUggJ0NvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvbicgXAogIC1kICd7ImRpZXQiOiJ2ZWciLCJhbGxlcmdlbnMiOlsicGVhbnV0Il0sImNpdHkiOiJCZW5nYWx1cnUiLCJidWRnZXQiOjUwMH0nCiMgLT4geyJ0b2tlbiI6InRncF8uLi4iLCJ1c2VyX2lkIjoiZXZhbF8uLi4iLCJwcm9maWxlIjp7Li4ufX0KYGBgCgotIENsaWVudCBjb25maWcgc2hhcGU6CgpgYGBqc29uCnsKICAibWNwU2VydmVycyI6IHsKICAgICJ0d2lnZ3ktZ2VuaWUiOiB7CiAgICAgICJ0eXBlIjogImh0dHAiLAogICAgICAidXJsIjogImh0dHBzOi8vdHdpZ2d5LWdlbmllLW9wYWwtdGhyZWUudmVyY2VsLmFwcC9tY3AiLAogICAgICAiaGVhZGVycyI6IHsgIkF1dGhvcml6YXRpb24iOiAiQmVhcmVyIDx5b3VyIHRva2VuPiIgfQogICAgfQogIH0KfQpgYGAKCi0gTUNQIEluc3BlY3RvcjoKCmBgYGJhc2gKbnB4IEBtb2RlbGNvbnRleHRwcm90b2NvbC9pbnNwZWN0b3IKIyBUcmFuc3BvcnQ6IFN0cmVhbWFibGUgSFRUUAojIFVSTDogaHR0cHM6Ly90d2lnZ3ktZ2VuaWUtb3BhbC10aHJlZS52ZXJjZWwuYXBwL21jcAojIEhlYWRlcjogQXV0aG9yaXphdGlvbjogQmVhcmVyIDx0b2tlbj4KYGBgCgotIEZ1bGwgZ3VpZGU6IGBkb2NzL01DUF9HVUlERS5tZGAsIGBkb2NzL0RFTU8ubWRgLgoKIyMgU2NyZWVuc2hvdHMgYW5kIEdJRnMKCk5vIHNjcmVlbnNob3Qgb3IgR0lGIGFzc2V0cyBhcmUgY29tbWl0dGVkIGluIHRoaXMgcmVwb3NpdG9yeS4gVGhlIGxpdmUgYXBwIGFuZCB0aGUgbWFudWFsIHRlc3Qgc2NyaXB0IGluIGBkb2NzL0RFTU8ubWRgIGFyZSB0aGUgdmlzdWFsIHJlZmVyZW5jZXMuCgojIyBLZXkgZmVhdHVyZXMKCi0gQ29tbWVyY2UgY29yZTogcmVzdGF1cmFudHMsIG1lbnVzLCBjYXJ0cywgb3JkZXJzLCBwcm9maWxlLCBhdXRoLCBvcmRlci1zdGF0dXMgc2ltdWxhdG9yLCBjb25maXJtYXRpb24gaWRzLgotIFJlbW90ZSBNQ1Agc2VydmVyIGF0IGAvbWNwYDogOSB0eXBlZCB0b29scyB3aXRoIFpvZCBpbnB1dC9vdXRwdXQgc2NoZW1hcywgYmVhcmVyIHRva2VuIHBlciB1c2VyLCBzdGF0ZWxlc3Mgc2VydmVybGVzcy1mcmllbmRseSB0cmFuc3BvcnQuCi0gR2VuaWUgd2ViIGFwcDogc3RyZWFtaW5nIGNoYXQgd2l0aCBhIHJlYWwgdG9vbCBhY3Rpdml0eSB0aW1lbGluZSwgZGlzaCBjYXJkcywgb3JkZXIgcHJldmlldy9jb25maXJtIGNhcmQsIGxpdmUgY2FydCwgb3JkZXIgcHJvZ3Jlc3MgdHJhY2tpbmcsIHByb2ZpbGUgZWRpdG9yLCBtb2JpbGUgYm90dG9tIHRhYnMuCi0gR3VhcmRyYWlsczogYWxsZXJnZW4gYW5kIGRpZXQgYmxvY2tpbmcsIGNsb3NlZC1yZXN0YXVyYW50IGJsb2NraW5nLCBleHRyYSBjb25maXJtYXRpb24gYWJvdmUg4oK5MiwwMDAsIHNpbmdsZS11c2UgZXhwaXJpbmcgY29uZmlybWF0aW9uIGlkcywgcHJvbXB0LWluamVjdGlvbiBzdHJpcHBpbmcuCi0gRGV0ZXJtaW5pc3RpYyBhZ2VudDogcnVsZS1iYXNlZCBOTFUsIG11bHRpLXR1cm4gZWRpdHMsIGNsYXJpZmljYXRpb24sIHJlZnVzYWwgd2l0aCBhbHRlcm5hdGl2ZXMsIHBhcnRpYWwtbWF0Y2ggZmFsbGJhY2sgd2l0aCBkaXNjbG9zdXJlLCBIaW5nbGlzaCwgdm9pY2UgaW5wdXQgdmlhIFdlYiBTcGVlY2ggQVBJLCBwcmVmZXJlbmNlIG1lbW9yeSwgdGltZS1vZi1kYXkgc3VnZ2VzdGlvbnMuCi0gT3B0aW9uYWwgTExNOiBPcGVuQUktY29tcGF0aWJsZSBlbmRwb2ludCBmaWxscyBwYXJzaW5nIGdhcHMgb25seTsgbmV2ZXIgY2hhbmdlcyBndWFyZHJhaWxzLCBjYXJ0LCBjb25maXJtYXRpb24gb3Igb3JkZXJzLgotIEV2YWxzOiA0MCBzYW1wbGUgaW50ZW50cyBlbmQgdG8gZW5kLCBpbi1wcm9jZXNzIGFuZCBsaXZlIEhUVFAgbW9kZXMuCi0gQXV0aDogc2NyeXB0IHBhc3N3b3JkcywgSHR0cE9ubHkgSldUIHNlc3Npb24gY29va2llLCBlbWFpbCBPVFAgdmVyaWZpY2F0aW9uICgxMCBtaW4gVFRMLCBzaW5nbGUgdXNlLCA1IGF0dGVtcHRzLCAzIHNlbmRzL2VtYWlsL2hvdXIpLCBwYXNzd29yZCByZXNldCwgQnJldm8vUmVzZW5kL2NvbnNvbGUgZW1haWwgZHJpdmVyLgotIFRlc3RzOiBWaXRlc3QgKFBHbGl0ZSksIFBsYXl3cmlnaHQgRTJFLCBIVFRQIHNtb2tlLCBNQ1Agc21va2Ugd2l0aCB0aGUgb2ZmaWNpYWwgU0RLIGNsaWVudC4KCiMjIEFyY2hpdGVjdHVyZSBvdmVydmlldwoKT25lIE5leHQuanMgYXBwbGljYXRpb24gaG9zdHMgdGhyZWUgcHJvZHVjdHMgb3ZlciBvbmUgc2hhcmVkIGNvbW1lcmNlL2d1YXJkcmFpbCBjb3JlLgoKYGBgCiAgICAgICA
-[1 lines (33879 chars) cut. The tool already ran. To read them: read_tool_output {"id":"sMpwUu2k6ns","field":"stdout","offset":6579}]
-AocmVzdGF1cmFudHMsIGRpc2hlcywgaW50ZW50cywgUkVBRE1FKQpjb21wb25lbnRzLyAgICAgICAgICAgICBBdXRoU2NyZWVuLCBGb29kU2NlbmUsIERhc2hib2FyZCwgRGFzaGJvYXJkSGVhZGVyLCBDaGF0V29ya3NwYWNlLCBDYXJ0UGFuZWwsCiAgICAgICAgICAgICAgICAgICAgICAgIE9yZGVyc1BhbmVsLCBQcm9maWxlTW9kYWwsIERpc2hBcnQsIEVtcHR5QXJ0LCBHZW5pZUF2YXRhciwgSWNvbnMgKGlubGluZSBTVkcgKyBDU1MpCnNjcmlwdHMvICAgICAgICAgICAgICAgIHNlZWQsIGV2YWwsIE1DUCBzbW9rZSwgSFRUUCBzbW9rZQp0ZXN0cy8gICAgICAgICAgICAgICAgICBWaXRlc3Qgc3VpdGVzCmV2YWxzL3Jlc3VsdHMvICAgICAgICAgIGxhdGVzdCBldmFsIG91dHB1dCAoZ2VuZXJhdGVkKQpkb2NzLyAgICAgICAgICAgICAgICAgICBhcmNoaXRlY3R1cmUsIGRlcGxveW1lbnQsIE1DUCBndWlkZSwgdGVzdGluZywgZXZhbHVhdGlvbiwgc3VibWlzc2lvbiwgZGVtbywgaW50ZXJ2aWV3CmRvY3MvYXVkaXRzLyAgICAgICAgICAgIGF1ZGl0IHJlcG9ydHMgYW5kIG1hdHJpY2VzCmRvY3MvYXJjaGl2ZS9oaXN0b3JpY2FsLyBhcmNoaXZlZCBldmlkZW5jZSAoZGF0ZWQpClNFQ1VSSVRZLm1kICAgICAgICAgICAgIHNlY3VyaXR5IG1vZGVsLCBwcm9kdWN0aW9uIGNvbmZpZywga25vd24gbGltaXRhdGlvbnMKYGBgCgojIyBLbm93biBsaW1pdGF0aW9ucyBhbmQgZnV0dXJlIGltcHJvdmVtZW50cwoKS25vd24gbGltaXRhdGlvbnM6CgotIENhcnRzIGhvbGQgb25lIHJlc3RhdXJhbnQgYXQgYSB0aW1lIChzd2l0Y2hpbmcgcmVzdGF1cmFudHMgcmVxdWlyZXMgYHJlcGxhY2VfY2FydDogdHJ1ZWAsIHdoaWNoIHRoZSBhZ2VudCBkb2VzIHdpdGggYSBub3RpY2UpLgotIFRoZSBvcmRlciBzaW11bGF0b3IgdXNlcyBzZWNvbmRzIGZvciBhIGZhc3QgZGVtbywgd2hpbGUgYGV0YV9taW51dGVzYCBzaG93cyB0aGUgcmVhbGlzdGljIHByZXAgKyB0cmF2ZWwgZXN0aW1hdGUuCi0gTmF0dXJhbC1sYW5ndWFnZSB1bmRlcnN0YW5kaW5nIGlzIGRldGVybWluaXN0aWMgYnkgZGVmYXVsdDsgdW51c3VhbCBmcmVlLWZvcm0gcGhyYXNpbmcgb3V0c2lkZSB0aGUgcnVsZSB2b2NhYnVsYXJ5IG1heSBuZWVkIHRoZSBvcHRpb25hbCBMTE0gcGFyc2VyLiBHdWFyZHJhaWxzIGFuZCBjb25maXJtYXRpb24gc3RpbGwgYXBwbHkgZWl0aGVyIHdheS4KLSBSYXRlIGxpbWl0aW5nIGlzIHN0b3JlZCBpbiBzaGFyZWQgUG9zdGdyZXMgYW5kIGlzIHNoYXJlZCBhY3Jvc3MgaW5zdGFuY2VzOyBzZW5zaXRpdmUgcGF0aHMgKGF1dGgsIGV2YWwgdG9rZW4sIE1DUCwgY2hhdCwgcGxhY2Ugb3JkZXIpIGZhaWwgY2xvc2VkIHdoZW4gdGhhdCBzdG9yYWdlIGlzIHVuYXZhaWxhYmxlLgotIEdyb3VwIG9yZGVycyB3aXRoIGEgc2hhcmVkIGxpbmsgYW5kIHdlYXRoZXItYmFzZWQgc3VnZ2VzdGlvbnMgYXJlIG5vdCBpbXBsZW1lbnRlZC4KCkZ1dHVyZSBpbXByb3ZlbWVudHM6CgotIE1vdmUgcmF0ZSBsaW1pdGluZyB0byBhIHNoYXJlZCBzdG9yZSAoZm9yIGV4YW1wbGUgUmVkaXMpIHNvIGxpbWl0cyBob2xkIGFjcm9zcyBzZXJ2ZXJsZXNzIGluc3RhbmNlcywgYW5kIGFkZCBtb3JlIGNpdGllcywgbWVudSBkYXRhIGFuZCB0ZXN0cy4KLSBBZGQgT0F1dGgtc3R5bGUgYXV0aCBmb3IgdGhpcmQtcGFydHkgTUNQIGNsaWVudHMsIHJlYWwgcGF5bWVudCBhbmQgZGVsaXZlcnkgaW50ZWdyYXRpb25zLCBhbmQgYmV0dGVyIG9ic2VydmFiaWxpdHkuCi0gSW1wcm92ZSB0aGUgb3B0aW9uYWwgTExNIHBhcnNlciB3aXRoIG1vcmUgZXZhbHMsIGFkZCBncm91cCBjYXJ0cyBhbmQgYSByZWFsIFVJIHRlc3Qgc3VpdGUuCi0gS2VlcCBhbGwgZ3VhcmRyYWlscyBpbiBjb2RlIGFuZCBrZWVwIHRoZSBkZXRlcm1pbmlzdGljIGFnZW50IGFzIHRoZSBmYWxsYmFjay4KCiMjIExpY2Vuc2UgYW5kIGNyZWRpdHMKCk5vIGBMSUNFTlNFYCBmaWxlIGlzIHByZXNlbnQgaW4gdGhlIHJlcG9zaXRvcnk7IG5vIGxpY2Vuc2UgaXMgZGVjbGFyZWQuIEthcnRpayBQYXJlZWsgKEIuVGVjaCBDU0UgQUkmTUwpIGlzIHRoZSBhdXRob3IuIEFJIGFzc2lzdGFuY2UgKEZyZWVidWZmKSB3YXMgdXNlZCB0byB3cml0ZSBtb3N0IG9mIHRoZSBjb2RlLCB0ZXN0cywgZXZhbCBhbmQgc21va2Ugc2NyaXB0cywgY29tbWl0IG1lc3NhZ2VzIGFuZCBkb2NzOyBLYXJ0aWsgcHJvdmlkZWQgdGhlIGJyaWVmIGFuZCBkYXRhc2V0LCBzZXQgdXAgdGhlIFZlcmNlbCBwcm9qZWN0IGFuZCBOZW9uIGRhdGFiYXNlLCBzZXQgZW52aXJvbm1lbnQgdmFyaWFibGVzLCBhbmQgYXV0aG9yZWQgdGhlIHN1Ym1pc3Npb24uIFRoaXJkLXBhcnR5IGRhdGEgYW5kIGxpYnJhcmllcyBhcmUgdXNlZCB1bmRlciB0aGVpciBvd24gbGljZW5zZXMgKE5leHQuanMsIFJlYWN0LCBQb3N0Z3JlcyBkcml2ZXJzLCBNQ1AgU0RLLCBab2QsIGpvc2UsIFBHbGl0ZSkuCg==
+# Twiggy Genie — order food from any AI assistant, over MCP
+
+Twiggy Genie is a food-ordering agent for 6 Indian cities (120 restaurants, 3,000 dishes). It works in Twiggy's own web chat and through a remote, per-user authenticated MCP server at `/mcp`. Safety rules (diet, allergens, budget, closed restaurants, confirmation) live in server code, not in a prompt: no order is placed without a server-side, single-use, expiring confirmation id created by `preview_order`. It runs on free tools and free hosting, and ships a deterministic fallback agent that needs no LLM key. The eval passes 40/40 scripted intents with 0 constraint violations — that is a deterministic sample, not proof of open-ended reliability.
+
+[![CI](https://github.com/kartikkparik/twiggy-genie/actions/workflows/ci.yml/badge.svg)](https://github.com/kartikkparik/twiggy-genie/actions/workflows/ci.yml)
+
+## Live links
+
+- Web app: <https://twiggy-genie-opal-three.vercel.app>
+- MCP endpoint: <https://twiggy-genie-opal-three.vercel.app/mcp>
+- Repository: <https://github.com/kartikkparik/twiggy-genie>
+- Manual test script: [docs/DEMO.md](docs/DEMO.md)
+- MCP guide: [docs/MCP_GUIDE.md](docs/MCP_GUIDE.md)
+- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Submission pack: [docs/SUBMISSION.md](docs/SUBMISSION.md)
+
+Production runs the code on `main`; deployment SHAs are managed in Vercel and are not exposed by the live app. Deployment history is tracked by the owner (see `docs/DEPLOYMENT.md`). CI status for the current commit is shown by the badge above — it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
+
+## What it does
+
+- **Genie web app** — sign up with email OTP, set diet/allergens/city/budget/address, chat with the Genie (Hinglish supported, optional voice input), see real tool activity, dish cards, an order preview card with confirmation, a live cart, and order tracking with cancel and reorder. Responsive layout with bottom tabs on mobile.
+- **Remote MCP server** — 9 typed tools over Streamable HTTP, one bearer token per user. Any MCP-capable client that speaks Streamable HTTP can search restaurants, manage a cart, preview, place, track, cancel and list orders.
+- **Server-side commerce core** — one shared tool layer (`src/core/tools.ts`) used by both the web agent and MCP, so neither an LLM nor a hand-written MCP call can skip guardrails, pricing or ownership checks.
+
+## Key features
+
+- Commerce: restaurants, menus, single-restaurant carts, orders, profile, auth, order-status simulator, confirmation ids.
+- MCP: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`, `list_orders` — Zod input/output schemas, structured JSON responses, bearer-token auth, rate limiting (300 req/min per user, shared store, fails closed).
+- Guardrails in code: veg/Jain/non-veg and allergen blocking (unknown allergen data is treated as unsafe), closed restaurants rejected, cart above ₹2,000 needs an explicit extra confirmation, confirmation ids are single-use, expire in 10 minutes and are bound to user + cart snapshot, prompt-injection stripping from restaurant data, per-user isolation on every query.
+- Deterministic agent: rule-based NLU with multi-turn edits, clarification, refusals with safe alternatives, partial-match disclosure, reorder by restaurant name. An optional OpenAI-compatible LLM can fill parsing gaps only; it never decides safety, price, availability, identity, confirmation or order state and is not required.
+- Auth: scrypt password hashes, HttpOnly SameSite=Lax JWT session cookie, email OTP verification (10 min TTL, 5 attempts, 3 sends/email/hour), password reset, Brevo/Resend email drivers (console driver for local dev). Logout bumps `session_version` server-side, so copied session cookies stop working immediately.
+- Evals and tests: 40 scripted intents in-process, Vitest on PGlite and real PostgreSQL, Playwright browser E2E, HTTP smoke, MCP smoke with the official MCP SDK client.
+
+## Screenshots
+
+No screenshot or GIF assets are committed in this repository. The live app and the manual test script in [docs/DEMO.md](docs/DEMO.md) are the visual references.
+
+## Architecture
+
+One Next.js application hosts three surfaces over one shared core:
+
+```
+  Browser (Genie UI) ── SSE /api/chat ──►  Next.js 15 App Router
+  MCP client ── POST /mcp (Bearer tgp_…) ─►   ├─ /api/chat  → src/agent (deterministic NLU + optional LLM)
+                                              ├─ /mcp       → src/mcp/server.ts (official MCP SDK)
+                                              ├─ /api/auth, /api/orders, /api/eval/token
+                                              ▼
+                                    src/core/tools.ts  (typed tool layer)
+                                    search · cart · preview · place · track · cancel · list
+                                              ▼
+                                    src/core/* commerce logic + src/lib/guardrails.ts
+                                              ▼
+                                    src/db (pg when DATABASE_URL is set, embedded PGlite otherwise)
+                                    + seed: 120 restaurants, 3,000 dishes
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, pricing/ETA formulas and the confirmation lifecycle.
+
+## Stack
+
+- Next.js 15 (App Router), React 19, TypeScript 6, Node.js >= 20
+- PostgreSQL via `pg` (Neon in production, any Postgres locally) or embedded PGlite (Postgres-compatible, zero setup)
+- Official `@modelcontextprotocol/sdk` — Streamable HTTP transport, stateless JSON responses
+- Zod validation, `jose` HS256 sessions, scrypt passwords
+- Vitest, Playwright, tsx scripts; Vercel Hobby + Neon free tier
+
+## How it works
+
+1. **Agent / MCP layer** — the in-app agent (deterministic NLU, optional LLM parsing) and MCP clients call the same typed tools. The agent reads user intent, fills tool arguments, and narrates results; MCP clients call tools directly.
+2. **Backend tool layer** — every tool validates input, enforces ownership (`user_id`) and guardrails, and computes all money and ETA values server-side. Client-supplied totals, prices or user ids are never trusted.
+3. **Preview vs place** — `preview_order` validates the cart and creates a `cf_…` confirmation id (single-use, 10-minute TTL, bound to the user and a hash of the cart snapshot and total). `place_order` requires that id, revalidates cart/prices/restaurant/profile guardrails inside a transaction, requires `confirm_over_limit: true` above ₹2,000, and consumes the id. Repeating a request with the same `idempotency_key` returns the original order; a database unique conflict is handled with `ON CONFLICT` so concurrent duplicate submissions create exactly one order.
+4. **Database** — schema is created/migrated idempotently on first connection, then seeded from `data/` when `AUTO_SEED=true`. Every cart, order, confirmation and token query filters by the authenticated user.
+
+## MCP integration
+
+- Endpoint: `https://twiggy-genie-opal-three.vercel.app/mcp` (local: `http://localhost:3000/mcp`)
+- Transport: Streamable HTTP, stateless JSON responses. `GET /mcp` returns `405`; clients use `POST /mcp`. Missing/invalid bearer tokens get `401`.
+- Auth: `Authorization: Bearer <token>`. Tokens are random `tgp_…` values stored only as SHA-256 hashes, bound to one user. Get one with `POST /api/eval/token` (public, rate-limited, for judges), or generate one for your own account from the profile dialog in the web app (`POST /api/auth/me`).
+
+```bash
+curl -s -X POST https://twiggy-genie-opal-three.vercel.app/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+# -> {"token":"tgp_...","user_id":"eval_...","profile":{...}}
+```
+
+```json
+{
+  "mcpServers": {
+    "twiggy-genie": {
+      "type": "http",
+      "url": "https://twiggy-genie-opal-three.vercel.app/mcp",
+      "headers": { "Authorization": "Bearer <your token>" }
+    }
+  }
+}
+```
+
+Tools (all return JSON text + structured output; errors set `isError: true` with `{"error":{"code","message"}}`):
+
+| Tool | Purpose |
+|---|---|
+| `search_restaurants` | Filter restaurants by query, cuisine, city, veg-only, price, rating, ETA, spice, category, open-only |
+| `get_menu` | Dish list for a restaurant with allergens, Jain/veg flags, `allowed_for_profile`, `blocked_reason` |
+| `add_to_cart` | Add a dish (quantity 1–50); rejects allergen/diet/closed/conflict cases |
+| `view_cart` | Items, subtotal, delivery fee, GST, total, ETA, over-limit flag |
+| `preview_order` | Validate cart and issue a single-use confirmation id |
+| `place_order` | Place with a valid confirmation id; optional `idempotency_key` and `confirm_over_limit` |
+| `track_order` | Order status, timeline and `can_cancel` for the token's user |
+| `cancel_order` | Cancel while `PLACED` or `ACCEPTED` |
+| `list_orders` | Recent orders for the token's user |
+
+Only the official MCP SDK client was smoke-tested against this server. Claude, ChatGPT, Cursor, Gemini and MCP Inspector use the same transport/config shape, but were not individually verified. Permissions and setup details are in [docs/MCP_GUIDE.md](docs/MCP_GUIDE.md).
+
+## Security and business guardrails
+
+- **AuthN/AuthZ**: session cookie is HttpOnly, SameSite=Lax, Secure in production; MCP bearer tokens are hashed at rest; every cart/order/confirmation/token query is scoped to the authenticated user; cross-user confirmation ids and orders return not-found/invalid.
+- **Sessions**: logout calls the server to bump `session_version`, which revokes all web sessions for that user immediately, then clears the cookie. Password reset also bumps `session_version` and revokes all MCP tokens.
+- **Ordering safety**: diet and allergen checks are enforced in `add_to_cart` and again in `preview_order`/`place_order`; missing allergen metadata is treated as unsafe; closed restaurants are rejected; totals are computed from DB prices; above ₹2,000 needs the extra confirmation flag; confirmation ids are single-use, expiring, user-bound and cart-bound; an edit after preview invalidates the preview.
+- **Concurrency/idempotency**: duplicate placement with the same `idempotency_key` returns the existing order; a concurrent duplicate is resolved with `INSERT … ON CONFLICT DO NOTHING` inside the transaction, so one order is created and every caller gets it (tested on real PostgreSQL).
+- **Transport/API**: security headers (X-Frame-Options DENY, nosniff, HSTS, Referrer-Policy, Permissions-Policy), strict JSON body size limits, Zod validation on all routes/tools, shared Postgres rate limiter on auth/eval/MCP/chat/place-order (fails closed), sanitized error messages, sanitized restaurant descriptions.
+- **Test-only endpoints** `/api/test/otp` and `/api/test/expire-otp` are hard-disabled in deployed environments (`NODE_ENV=production`, any `VERCEL*` variable) unless an explicit local-only opt-in is set; production probes confirm they return `404`.
+
+Details, residual risks and limitations: [SECURITY.md](SECURITY.md). Audit evidence: [docs/audits/AUDIT_FINAL_REPORT.md](docs/audits/AUDIT_FINAL_REPORT.md).
+
+## Prerequisites
+
+- Node.js 20 or newer (CI uses Node 20; local verification used Node 24)
+- Optional: a PostgreSQL 14+ database (`DATABASE_URL`) for production-like runs and concurrency tests. Without it, the app uses embedded PGlite at `.data/pglite`.
+- Optional for browser E2E: Playwright Chromium and its system libraries (`npx playwright install --with-deps chromium`).
+
+## Install and run locally
+
+```bash
+git clone https://github.com/kartikkparik/twiggy-genie.git
+cd twiggy-genie
+npm ci
+npm run dev
+# open http://localhost:3000
+```
+
+No environment variables or accounts are needed locally: the app uses embedded PGlite at `.data/pglite` and auto-seeds 120 restaurants and 3,000 dishes on first connection. OTP codes are printed to the server console by the local mail driver. No LLM key is needed.
+
+### Environment variables
+
+Copy values from [.env.example](.env.example). The important ones:
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Production | Postgres connection string (use a pooled transaction-mode endpoint or direct connection). Empty → embedded PGlite. |
+| `PGLITE_PATH` | No | Embedded DB directory (default `.data/pglite`; `memory://` for throwaway runs). |
+| `AUTO_SEED` | No | Seed dataset on first connection (default `true`). |
+| `SESSION_SECRET` | Production | Session signing secret; must be non-default and >= 32 chars in production. |
+| `SESSION_TTL_SECONDS` | No | Session TTL (default 7 days). |
+| `BREVO_API_KEY` / `RESEND_API_KEY` + `MAIL_FROM` | Production (one driver) | Real email delivery for OTP and password reset. Console driver is refused in production. |
+| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | No | Optional OpenAI-compatible parser; without a key the deterministic agent runs. |
+| `SIM_ACCEPT_SECONDS`, `SIM_PREP_SECONDS`, `SIM_OUT_SECONDS`, `SIM_DELIVER_SECONDS` | No | Order simulator timings (defaults 10/25/55/80 s). |
+| `DELIVERY_FEE_INR`, `GST_RATE`, `CONFIRMATION_TTL_SECONDS` | No | Pricing and confirmation TTL (defaults 30, 0.05, 600). |
+| `RATE_LIMIT_ENABLED` | No | Default `true`; only disable for local tests/evals. |
+
+Production-only test switches (`E2E_TEST_MODE`, `ALLOW_CONSOLE_MAIL`) are documented in [SECURITY.md](SECURITY.md) and `.env.example`; they are used by CI and local E2E only.
+
+### Database setup and migrations
+
+There is no separate migration command. On first connection `src/db/index.ts` runs the idempotent schema creation from `src/db/schema.ts` and, when `AUTO_SEED=true`, seeds restaurants and dishes from `data/restaurants.json` and `data/dishes.json`. To seed a database explicitly: `DATABASE_URL=… npm run db:seed`. To verify real-PostgreSQL behaviour locally, point `DATABASE_URL` at any empty Postgres database; the schema and seed are created automatically.
+
+## Commands
+
+```bash
+npm run dev            # dev server on :3000 (PGlite)
+npm run typecheck      # tsc --noEmit
+npm run lint           # ESLint
+npm test               # Vitest (PGlite by default; real PG when DATABASE_URL is set)
+npm run build          # production build
+npm run start          # serve production build on :3000
+npm run eval           # 40 scripted intents in-process (writes evals/results/latest.json)
+npm run http:smoke     # HTTP auth/chat checks against a running server (BASE_URL)
+npm run mcp:smoke      # MCP SDK client checks against a running server (BASE_URL)
+npm run db:seed        # seed restaurants/dishes into DATABASE_URL
+```
+
+## Testing
+
+Latest verification on this branch (2026-12-26, Node 24, local PostgreSQL 16):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | Pass, 0 errors |
+| `npm run lint` | Pass, 0 errors, 68 warnings (non-blocking) |
+| `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
+| `npm test` (PGlite, no `DATABASE_URL`) | 132 passed, 14 skipped (real-Postgres-only suites) |
+| `DATABASE_URL=… npm test` (real PostgreSQL 16) | 146 passed, 0 skipped |
+| `npm run build` | Pass |
+| Playwright `npx playwright test` (real UI + backend, PostgreSQL 16) | 38 passed, 0 failed |
+| `npm run eval` | 40/40 intents, 0 constraint violations, ~104 ms avg, 0 LLM tokens |
+
+Notes:
+
+- PGlite skips only the suites that require real PostgreSQL (`tests/concurrency.test.ts`, `tests/rate-limit-abuse.test.ts`, and one auth concurrency case). Those run and pass with `DATABASE_URL`.
+- **Browser E2E**: 38 scenarios in `tests/e2e/browser.spec.ts` — signup/login/OTP, logout and server-side session revocation (copied cookie rejected), profile, diet/allergens, discovery, menu, cart, preview/decline/place, tracking, cancel, cross-user isolation, mobile + responsive widths with no horizontal overflow, keyboard send, dialog focus trap/Escape/focus restore, Generate token ownership, reorder, error recovery, network interception. Only the two failure-recovery scenarios and the chat-error scenario use request interception.
+- Real-PostgreSQL tests are mandatory for concurrency/idempotency, rate-limit abuse and the transaction-ordering cases; they are not emulated on PGlite.
+- Production checks performed during the audit were read-only (no orders, no user creation, no token creation): `GET /` 200 with security headers, `/api/auth/me` and `/api/orders` 401, `POST /mcp` without auth 401 JSON-RPC `-32001`, `GET /mcp` 405, `/api/test/otp` and `/api/test/expire-otp` 404, invalid eval-token budget 400.
+
+See [docs/TESTING.md](docs/TESTING.md) for the browser scenario list and CI job description.
+
+## Build and deploy
+
+`npm run build` produces the production bundle; `npm run start` serves it. Production deployment (Vercel Hobby + Neon free tier) is documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): set `DATABASE_URL`, `SESSION_SECRET`, `AUTO_SEED`, `RATE_LIMIT_ENABLED`, one mail driver plus `MAIL_FROM` in Vercel, deploy with `npx vercel --prod` or the GitHub integration, then run `BASE_URL=… npm run http:smoke` and `BASE_URL=… npm run mcp:smoke`. CI (`.github/workflows/ci.yml`) runs verify (typecheck, lint, audit, PGlite tests, real-Postgres tests with a Postgres 16 service container, build) and browser E2E on pushes and pull requests.
+
+## Project structure
+
+```
+app/                 Next.js App Router pages, API routes and /mcp route
+  api/auth/*         signup, verify, resend, login, logout, me, forgot/reset password, MCP tokens
+  api/chat/          SSE chat endpoint (agent)
+  api/orders/        list and cancel orders
+  api/eval/token     public judge token endpoint (rate-limited)
+  api/test/*         local-only OTP helpers (disabled when deployed)
+components/          Genie web UI (AuthScreen, Dashboard, ChatWorkspace, CartPanel, OrdersPanel, ProfileModal, …)
+src/agent/           deterministic NLU, optional LLM parser, agent loop
+src/auth/            JWT sessions, password hashing, request auth helpers
+src/core/            tools.ts + commerce logic: search, cart, confirmations, orders, simulator, users, verifications
+src/db/              pg/PGlite connection, schema, seed
+src/lib/             config, guardrails, errors, http helpers, money, rate limiter, email, cities
+src/mcp/             MCP server (9 tools, auth, transport)
+data/                restaurants, dishes, intents dataset
+tests/                Vitest suites + tests/e2e/browser.spec.ts
+scripts/             eval, smoke scripts, seed
+docs/                architecture, testing, MCP guide, demo, interview, submission, audits, archive
+```
+
+## Limitations and constraints
+
+- Carts hold one restaurant at a time; switching restaurants is explicit.
+- Order-status simulation runs in seconds (about 80 s from placed to delivered) for a fast demo, while displayed ETA is a realistic prep + travel estimate.
+- Natural-language understanding is deterministic by default; unusual phrasing outside the rule vocabulary may need the optional LLM parser. Guardrails and confirmation apply either way.
+- Allergen safety is best-effort based on dataset metadata and is not medical-grade.
+- Rate limiting depends on shared Postgres storage; sensitive endpoints fail closed if it is unavailable.
+- Group orders, shared carts and weather-based suggestions are not implemented.
+- Third-party MCP clients other than the official SDK client were not individually tested.
+- No LLM key is set in production: the deployed agent is deterministic.
+
+## Incident response
+
+- **Leaked web session cookie** — call `POST /api/auth/logout` (or password reset) for that account; `session_version` is bumped and all existing web sessions for the user stop working. Rotating `SESSION_SECRET` invalidates every session globally (users must log in again).
+- **Leaked MCP token** — revoke it with `DELETE /api/auth/tokens/<id>` while signed in as that user, or reset the password (revokes all API tokens for the user). Tokens are stored hashed, so a database read does not expose usable tokens.
+- **Leaked service keys** (`SESSION_SECRET`, `LLM_API_KEY`, `BREVO_API_KEY`, `RESEND_API_KEY`, database password) — rotate them in Vercel project environment variables and redeploy; rotate the Neon password/connection string.
+- **Abuse** — rate limits are shared in Postgres; revoke tokens or disable `POST /api/eval/token` by rotating the deployment if judge token creation is abused.
+
+## Contact
+
+Kartik Parik — <kartikkparik@gmail.com>. Report security issues privately; do not open public issues for vulnerabilities (see [SECURITY.md](SECURITY.md)).

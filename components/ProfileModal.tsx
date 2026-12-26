@@ -31,20 +31,56 @@ export default function ProfileModal({
   const [genError, setGenError] = useState('');
 
   const dialogRef = useRef<HTMLFormElement | null>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  // Keep the latest onClose without re-running the mount-only focus effect on
+  // every parent re-render (which would steal focus back from the user).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
+    // Accessibility: remember the trigger, move focus into the dialog, trap Tab
+    // inside it while open, close on Escape and restore focus on close.
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    const firstField = dialogRef.current?.querySelector<HTMLElement>(
+      'input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])',
+    );
+    firstField?.focus();
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      restoreFocusRef.current?.focus?.();
+    };
+  }, []);
 
   async function handleGenerateToken() {
     setGenError('');
     setGenLoading(true);
     try {
-      const res = await fetch('/api/eval/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+      // Create an MCP token for the SIGNED-IN account (POST /api/auth/me), not a
+      // separate anonymous eval user, so the token uses this user's profile and data.
+      const res = await fetch('/api/auth/me', { method: 'POST' });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.token) {
         setGenError(data?.error?.message || 'Could not generate token.');
