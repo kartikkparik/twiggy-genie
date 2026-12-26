@@ -18,6 +18,7 @@ export default defineConfig({
       SESSION_SECRET: process.env.SESSION_SECRET || 'dev-only-change-me-please-use-a-long-random-string-xxxxxxxx',
       ALLOW_CONSOLE_MAIL: 'true',
       E2E_TEST_MODE: 'true',
+      E2E_TEST_MODE_LOCAL_ONLY: 'true',
       RATE_LIMIT_ENABLED: 'false',
       AUTO_SEED: 'true',
     },
