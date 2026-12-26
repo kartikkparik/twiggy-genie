@@ -7,18 +7,11 @@
 - `npm run eval` — in-process eval (40 intents).
 - `npm run http:smoke` — HTTP auth/chat checks (needs running server).
 - `npm run mcp:smoke` — MCP SDK checks (needs running server).
-- `npm run test:campaign` — 163-scenario HTTP + MCP campaign (needs running server + dedicated database; see below).
 
 ## Coverage (verified 2026-12-26 on branch `audit/final-comprehensive-release`, Node 24, PostgreSQL 16)
 - PGlite Vitest (no DATABASE_URL): 132 passed, 14 skipped (146 total) — guardrails, confirmation ids, isolation, simulator, agent, auth, email OTP, reset, rate limiting, email driver, prompt-injection, fuzz, indexes, config, body limits. The 14 skipped are the real-Postgres-only concurrency/idempotency (4), rate-limit abuse (9) and one auth concurrency case.
 - Real Postgres Vitest (`DATABASE_URL=… npm test`; CI `verify` job): 146 passed, 0 skipped — adds concurrency/idempotency, duplicate placement rejection, no partial order on failed placement, cross-user isolation, logout session revocation, rate-limit abuse (9 cases).
 - Browser E2E (CI `e2e` job): 38 passed (Playwright, Chromium, 1 worker) — see scenario list below.
-- Campaign (`npm run test:campaign`): 163 passed, 0 failed, 0 skipped, 0 flaky (~19 s).
-
-## Campaign (163 scenarios)
-
-`scripts/e2e-campaign.ts` runs against a built server (`npx next start -p 3011`) backed by a dedicated PostgreSQL database, with `RATE_LIMIT_ENABLED=true`, `E2E_TEST_MODE=true`, `E2E_TEST_MODE_LOCAL_ONLY=true`. It creates unique users per scenario and cleans only `rate_limit_buckets` in that dedicated database at start. Categories: signup/login (14), logout/session (13), restaurant discovery (13), menu (10), cart (18), budget/dietary guardrails (17), preview/confirmation (13), order placement incl. same/different idempotency keys and concurrent duplicates (11), tracking/cancel (9), MCP over the official SDK client (11), security/adversarial (22), agent/chat (12). It covers all 9 MCP tools, invalid input/error codes, cross-user isolation, prompt-injection style messages, budget and allergen bypass attempts, confirmation reuse/expiry/cross-user, cart change after preview, and concurrent placement. Reports are written to `evals/results/campaign-*.json` (gitignored).
-
 ## Lint
 - `npm run lint` — ESLint (flat config) with eslint-config-next. Latest: 0 errors, 68 warnings.
 
