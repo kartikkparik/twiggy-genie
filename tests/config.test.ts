@@ -85,3 +85,78 @@ describe('config: production validation', () => {
     expect(config.sessionSecret.length).toBeGreaterThan(0);
   });
 });
+
+describe('config: e2eTestMode (N4)', () => {
+  const saved: Record<string, string | undefined> = {};
+  function setEnv(vars: Record<string, string | undefined>) {
+    for (const k of ['NODE_ENV', 'VERCEL', 'VERCEL_ENV', 'E2E_TEST_MODE', 'E2E_TEST_MODE_LOCAL_ONLY']) {
+      if (!(k in saved)) saved[k] = process.env[k];
+    }
+    for (const [k, v] of Object.entries(vars)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+  function restore() {
+    for (const k of ['NODE_ENV', 'VERCEL', 'VERCEL_ENV', 'E2E_TEST_MODE', 'E2E_TEST_MODE_LOCAL_ONLY']) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+    for (const k in saved) delete saved[k];
+  }
+
+  it('off when E2E_TEST_MODE is not true', () => {
+    setEnv({ NODE_ENV: 'test', VERCEL: undefined, VERCEL_ENV: undefined, E2E_TEST_MODE: 'false' });
+    expect(config.e2eTestMode).toBe(false);
+    restore();
+  });
+
+  it('on in non-deployed env when E2E_TEST_MODE=true', () => {
+    setEnv({ NODE_ENV: 'test', VERCEL: undefined, VERCEL_ENV: undefined, E2E_TEST_MODE: 'true' });
+    expect(config.e2eTestMode).toBe(true);
+    restore();
+  });
+
+  it('off in production even with E2E_TEST_MODE=true', () => {
+    setEnv({ NODE_ENV: 'production', VERCEL: undefined, VERCEL_ENV: undefined, E2E_TEST_MODE: 'true' });
+    expect(config.e2eTestMode).toBe(false);
+    restore();
+  });
+
+  it('off on Vercel (VERCEL=1) even with E2E_TEST_MODE=true', () => {
+    setEnv({ NODE_ENV: 'test', VERCEL: '1', VERCEL_ENV: undefined, E2E_TEST_MODE: 'true' });
+    expect(config.e2eTestMode).toBe(false);
+    restore();
+  });
+
+  it('off on Vercel with any non-empty VERCEL value', () => {
+    setEnv({ NODE_ENV: 'test', VERCEL: 'true', VERCEL_ENV: undefined, E2E_TEST_MODE: 'true' });
+    expect(config.e2eTestMode).toBe(false);
+    restore();
+  });
+
+  it('off when VERCEL_ENV is set, even with E2E_TEST_MODE=true', () => {
+    setEnv({ NODE_ENV: 'test', VERCEL: undefined, VERCEL_ENV: 'production', E2E_TEST_MODE: 'true' });
+    expect(config.e2eTestMode).toBe(false);
+    restore();
+  });
+
+  it('requires a second local-only flag to enable in a deployed env', () => {
+    setEnv({
+      NODE_ENV: 'production',
+      VERCEL: '1',
+      VERCEL_ENV: undefined,
+      E2E_TEST_MODE: 'true',
+      E2E_TEST_MODE_LOCAL_ONLY: 'true',
+    });
+    expect(config.e2eTestMode).toBe(true);
+    restore();
+  });
+
+  it('a single env var cannot enable in a deployed env', () => {
+    setEnv({ NODE_ENV: 'production', VERCEL: '1', E2E_TEST_MODE: 'true' });
+    delete process.env.E2E_TEST_MODE_LOCAL_ONLY;
+    expect(config.e2eTestMode).toBe(false);
+    restore();
+  });
+});

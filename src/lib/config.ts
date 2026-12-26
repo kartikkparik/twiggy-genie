@@ -1,7 +1,15 @@
 // Central place for environment-driven settings. Nothing secret is hard-coded.
 
+function isDeployedEnv(): boolean {
+  if (process.env.NODE_ENV === 'production') return true;
+  const vercel = process.env.VERCEL;
+  if (vercel && vercel !== '0' && vercel.toLowerCase() !== 'false') return true;
+  if (process.env.VERCEL_ENV) return true;
+  return false;
+}
+
 function isProductionEnv(): boolean {
-  return process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+  return isDeployedEnv();
 }
 
 const DEV_DEFAULT_SECRET = 'dev-only-change-me-please-use-a-long-random-string';
@@ -84,6 +92,16 @@ export const config = {
   },
   get rateLimitEnabled() {
     return process.env.RATE_LIMIT_ENABLED !== 'false';
+  },
+  get e2eTestMode() {
+    // Test-only endpoints must stay off in any deployed environment. They can
+    // only be switched on by E2E_TEST_MODE=true in a non-deployed (local/test)
+    // environment, or in a deployed environment by an additional explicit
+    // local-only opt-in flag, so a single environment variable cannot enable
+    // them in production.
+    if (process.env.E2E_TEST_MODE !== 'true') return false;
+    if (!isDeployedEnv()) return true;
+    return process.env.E2E_TEST_MODE_LOCAL_ONLY === 'true';
   },
   get allowConsoleMail() {
     return process.env.ALLOW_CONSOLE_MAIL === 'true';

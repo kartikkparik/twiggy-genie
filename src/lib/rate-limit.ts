@@ -36,7 +36,18 @@ function memoryRateLimit(key: string, limit: number, windowMs: number): RateResu
   return { allowed: true, remaining: limit - bucket.count, retryAfterSeconds: 0 };
 }
 
-export async function rateLimit(key: string, limit: number, windowMs = 60_000): Promise<RateResult> {
+export interface RateLimitOptions {
+  /** When the shared store is unavailable, deny instead of falling back to memory. */
+  failClosed?: boolean;
+}
+
+export async function rateLimit(
+  key: string,
+  limit: number,
+  windowMs = 60_000,
+  opts: RateLimitOptions = {},
+): Promise<RateResult> {
+  const failClosed = opts.failClosed === true;
   if (!config.rateLimitEnabled) return { allowed: true, remaining: limit, retryAfterSeconds: 0 };
 
   const bucketKey = `${key}|${windowMs}`;
@@ -65,9 +76,16 @@ export async function rateLimit(key: string, limit: number, windowMs = 60_000): 
       };
     }
     return { allowed: true, remaining: Math.max(0, limit - count), retryAfterSeconds: 0 };
-  } catch {
-    // Storage unavailable: fall back to per-process memory so we never hard-fail
-    // legitimate users, while still limiting abuse on this instance.
+  } catch (err) {
+    // Storage unavailable. For sensitive endpoints we fail closed so an attacker
+    // cannot force the shared limiter offline to bypass abuse protection.
+    if (failClosed) {
+      console.error('Rate limiter shared store unavailable; failing closed:', err instanceof Error ? err.message : err);
+      return { allowed: false, remaining: 0, retryAfterSeconds: 30 };
+    }
+    // Otherwise fall back to per-process memory so a storage outage never turns
+    // into a denial of service for legitimate users.
+    console.warn('Rate limiter shared store unavailable; using per-process fallback:', err instanceof Error ? err.message : err);
     return memoryRateLimit(bucketKey, limit, windowMs);
   }
 }

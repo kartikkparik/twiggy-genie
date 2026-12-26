@@ -220,7 +220,7 @@ BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run mcp:smoke  # 35 pass
 
 - **Transport:** Streamable HTTP, stateless, JSON response mode. Send `Authorization: Bearer <token>` on every request.
 - **Stateless note:** `GET /mcp` returns HTTP 405 (this server does not open a standalone SSE stream). The official MCP client accepts that and uses `POST /mcp`. Missing or invalid tokens get HTTP 401 with a JSON-RPC error.
-- **Rate limit:** 300 MCP requests per minute per user (in-memory, per server instance).
+- **Rate limit:** 300 MCP requests per minute per user (shared Postgres store, shared across instances; fails closed when storage is unavailable).
 
 ### Get a bearer token
 

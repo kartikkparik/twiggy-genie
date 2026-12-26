@@ -215,7 +215,7 @@ Not built: group orders with a shared link, weather-based suggestions.
 - Confirmation ids: 192-bit random, hashed server-side storage row, single-use, TTL, atomic claim, bound to cart hash + total + user.
 - Input validation with Zod on every route and MCP tool; generic error messages (no internal stack traces to clients).
 - Email verification: signup step one stores a pending row only; the user row and session are created only after the correct 6-digit code. Codes are HMAC-SHA256 hashed, expire in 10 minutes, are single use, allow at most 5 attempts, and allow at most 3 sends per email per hour. Password reset uses the same code flow and returns one generic response for known and unknown emails.
-- Rate limiting: per-IP for `/api/eval/token`, signup, login, OTP send/verify, forgot/reset password; per-user for `/api/chat` and `/mcp` (fixed-window, in-memory; set `RATE_LIMIT_ENABLED=true` in production).
+- Rate limiting: per-IP for `/api/eval/token`, signup, login, OTP send/verify, forgot/reset password; per-user for `/api/chat` and `/mcp` (fixed-window, stored in shared Postgres; sensitive paths fail closed when storage is unavailable; set `RATE_LIMIT_ENABLED=true` in production).
 - CORS + `Access-Control-Allow-Origin: *` on `/mcp` and `/api/*` (bearer/cookie auth, no ambient credentials), security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), `poweredByHeader: false`.
 - No secrets in client code. All configuration is server-side env vars.
 - Tested in `tests/tools.test.ts`, `tests/auth.test.ts`, `tests/agent.test.ts`, `tests/prompt-injection.test.ts`, `tests/fuzz.test.ts`, `tests/indexes.test.ts`, `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts`.
@@ -357,5 +357,5 @@ INTERVIEW.md            AI interview prep: code map, order walkthrough, 20 Q&A, 
 - Carts hold one restaurant at a time (switching restaurants requires `replace_cart: true`, which the agent does with a notice).
 - The order simulator uses seconds for a fast demo, while `eta_minutes` shows the realistic prep + travel estimate.
 - Natural-language understanding is deterministic by default; unusual free-form phrasing outside the rule vocabulary may need the optional LLM parser. Guardrails and confirmation still apply either way.
-- Rate limiting is in-memory per instance (fine for a single free instance; use a shared store for multi-instance scale).
+- Rate limiting is stored in shared Postgres and is shared across instances; sensitive paths (auth, eval token, MCP, chat, place order) fail closed when that storage is unavailable.
 - Group orders with a shared link and weather-based suggestions are not implemented.

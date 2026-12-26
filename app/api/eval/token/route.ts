@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    const limited = await rateLimit(`eval-token:${ip}`, 120);
+    const limited = await rateLimit(`eval-token:${ip}`, 120, 60_000, { failClosed: true });
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const body = await readJson(req);

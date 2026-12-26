@@ -38,6 +38,8 @@ EOF
 ## Known limitations
 - `POST /api/eval/token` is intentionally public for judges; it is rate-limited.
 - `/mcp` CORS allows any origin by design for the public MCP endpoint; auth is via bearer token.
-- Rate limiting is in-memory per instance and not shared across instances.
-- Timing side channels on signup and password reset are partially mitigated (dummy hash on unknown user) but not fully eliminated.
+- Rate limiting is backed by a shared Postgres limiter (atomic upsert on (bucket_key, window_start)) so counts are shared across serverless instances. Sensitive endpoints (auth, eval, MCP, chat, place-order) use failClosed=true and deny when shared storage is unavailable instead of falling back to per-process counters; other endpoints fall back to per-process memory on storage outage.
+- Timing side channels on signup, resend and password reset are partially mitigated with setTimeout padding on early-return paths. The email-send path is not constant-time; this is documented as an accepted residual risk with measured numbers in AUDIT_FINAL_REPORT.md section E.
+- HSTS `preload` is intentionally not set: the production domain is not registered in the HSTS preload list, so adding the directive alone would advertise an unregistered commitment.
 - The OTP send-cap serialization uses `pg_advisory_xact_lock`, so the database connection must be a transaction-mode pooler (Neon's pooled endpoint is fine) or a direct connection, not a statement-level pooler.
+- Test-only endpoints `/api/test/otp` and `/api/test/expire-otp` stay off in any deployed environment (NODE_ENV=production, or any VERCEL/VERCEL_ENV value): `config.e2eTestMode` requires E2E_TEST_MODE=true plus an explicit local-only opt-in in deployed environments, so a single environment variable cannot enable them.

@@ -173,7 +173,7 @@ Why ask vs act: the agent acts when the request has at least one concrete signal
 - `/api/eval/token` creates a fresh user + profile + hashed token; rate-limited per IP (120/min).
 - MCP auth is bearer-token only; no cookies accepted there.
 - Ownership checks: `place_order` verifies `confirmation.user_id === userId`; `track_order`/`cancel_order` query `WHERE id=$1 AND user_id=$2` and return `NOT_FOUND` for foreign ids; cart queries are always `WHERE user_id=$1`.
-- Rate limiting: in-memory fixed window (`src/lib/rate-limit.ts`), applied to `/api/eval/token`, signup, login, chat and `/mcp`; disabled in tests/evals via `RATE_LIMIT_ENABLED=false`.
+- Rate limiting: shared Postgres fixed window (`src/lib/rate-limit.ts`), applied to `/api/eval/token`, signup, login, OTP send/verify, forgot/reset password, chat and `/mcp`; sensitive paths fail closed when storage is unavailable; disabled in tests/evals via `RATE_LIMIT_ENABLED=false`.
 
 ## 10. Evals
 
@@ -195,5 +195,5 @@ Output: per-intent pass/fail, tool calls, latency, tokens; summary JSON (`mode`,
 - **Stateless MCP** trades server push (`GET /mcp` returns 405, no server-initiated sampling) for serverless reliability. Clients call tools; the UI gets live updates through the app's own SSE/polling.
 - **Deterministic NLU** trades open-ended phrasing coverage for zero cost, zero latency variance and testability; the optional LLM fills vocabulary gaps without touching guardrails.
 - **Single-restaurant carts** keep fee/ETA math and confirmation hashes simple; `replace_cart` makes switching explicit.
-- **In-memory rate limiter** is per warm instance; a shared Redis/KV store would be the next step for multi-region scale.
+- **Rate limiter** is stored in shared Postgres and shared across instances; a per-process in-memory map is used only as a fallback for non-sensitive paths when storage is unavailable.
 - Possible bonus extensions: group carts with invite links, weather/time-based suggestions, rider ETA from the simulator instead of the fixed estimate.
