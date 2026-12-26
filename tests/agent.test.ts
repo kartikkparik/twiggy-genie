@@ -170,7 +170,7 @@ describe('Genie deterministic agent', () => {
     });
     expect(turn1.flags.needs_confirmation).toBe(true);
     expect(turn1.text).not.toMatch(/221B|Baker/i);
-    expect(await listOrders(puneUser.user_id)).toHaveLength(0);
+    expect(await listOrders(db, puneUser.user_id)).toHaveLength(0);
     const turn2 = await runAgentTurn({
       db,
       userId: puneUser.user_id,
