@@ -1,0 +1,77 @@
+
+> twiggy-genie@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.31
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 14.4s
+   Linting and checking validity of types ...
+
+./app/api/auth/me/route.ts
+3:26  Warning: 'createUser' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./app/mcp/route.ts
+5:10  Warning: 'config' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./components/Dashboard.tsx
+94:34  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/agent/index.ts
+19:44  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+77:58  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+157:93  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/core/orders.ts
+220:41  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/core/tools.ts
+20:52  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+220:27  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+231:72  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+232:35  Warning: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/core/users.ts
+255:20  Warning: '_ignored' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/7) ...
+   Generating static pages (1/7) 
+   Generating static pages (3/7) 
+   Generating static pages (5/7) 
+ ✓ Generating static pages (7/7)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    18.9 kB         122 kB
+├ ○ /_not-found                            992 B         104 kB
+├ ƒ /api/auth/forgot-password              158 B         103 kB
+├ ƒ /api/auth/login                        158 B         103 kB
+├ ƒ /api/auth/logout                       158 B         103 kB
+├ ƒ /api/auth/me                           158 B         103 kB
+├ ƒ /api/auth/reset-password               158 B         103 kB
+├ ƒ /api/auth/signup                       158 B         103 kB
+├ ƒ /api/auth/signup/resend                158 B         103 kB
+├ ƒ /api/auth/signup/verify                158 B         103 kB
+├ ƒ /api/auth/tokens                       158 B         103 kB
+├ ƒ /api/auth/tokens/[id]                  158 B         103 kB
+├ ƒ /api/chat                              158 B         103 kB
+├ ƒ /api/eval/token                        158 B         103 kB
+├ ƒ /api/orders                            158 B         103 kB
+├ ƒ /api/orders/[id]                       158 B         103 kB
+├ ƒ /mcp                                   158 B         103 kB
+├ ○ /privacy                               163 B         106 kB
+└ ○ /terms                                 163 B         106 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-7494a9ede854e6b1.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)           1.9 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit=0
