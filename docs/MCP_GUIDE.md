@@ -82,4 +82,3 @@ Guardrails on MCP are the same code as the web app: allergen/diet blocking in `a
 - A confirmation id is single-use, expires after 10 minutes, is bound to the user and cart snapshot, and another user's token cannot use it or see the order.
 
 See `docs/DEMO.md` for a full manual test script and verified example calls.
-```
