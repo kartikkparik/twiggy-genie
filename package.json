@@ -13,8 +13,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "eval": "tsx scripts/eval.ts",
     "mcp:smoke": "tsx scripts/mcp-smoke.ts",
-    "http:smoke": "tsx scripts/http-smoke.ts",
-    "test:campaign": "tsx scripts/e2e-campaign.ts"
+    "http:smoke": "tsx scripts/http-smoke.ts"
   },
   "engines": {
     "node": ">=20"
