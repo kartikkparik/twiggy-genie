@@ -1,0 +1,5 @@
+START 2026-12-26T01:56:49.224Z waiting 610s for expiry of cf_ksrnIMvfVr9NcHcRo7Iigm7GsPyydMx4
+AFTER_WAIT 2026-12-26T02:06:59.227Z
+PLACE_RESULT {"isError":true,"data":{"error":{"code":"CONFIRMATION_EXPIRED","message":"This confirmation id has expired. Call preview_order again to get a fresh one."}}}
+ORDERS_AFTER {"isError":false,"data":{"orders":[]}}
+DONE
