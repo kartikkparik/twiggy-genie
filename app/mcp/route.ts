@@ -3,6 +3,7 @@ import { userIdFromApiToken } from '@/core/users';
 import { getDb } from '@/db';
 import { createMcpServer } from '@/mcp/server';
 import { config } from '@/lib/config';
+import { readCappedBody } from '@/lib/http';
 import { rateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -27,9 +28,18 @@ async function handle(req: Request): Promise<Response> {
     return rpcError(401, -32001, 'Invalid bearer token.');
   }
 
-  const limited = await rateLimit(`mcp:${userId}`, 300);
+  const limited = await rateLimit(`mcp:${userId}`, 300, 60_000, { failClosed: true });
   if (!limited.allowed) {
     return rpcError(429, -32000, `Rate limit exceeded. Retry in ${limited.retryAfterSeconds}s.`);
+  }
+
+  // Cap the request body before handing it to the MCP SDK, so a missing or
+  // lying Content-Length cannot bypass the limit via chunked transfer.
+  let cappedBody: Uint8Array | null = null;
+  try {
+    cappedBody = await readCappedBody(req);
+  } catch {
+    return rpcError(413, -32600, 'Request body is too large.');
   }
 
   // Stateless Streamable HTTP: one server + transport per request, bound to
@@ -40,7 +50,15 @@ async function handle(req: Request): Promise<Response> {
     enableJsonResponse: true,
   });
   await server.connect(transport);
-  return transport.handleRequest(req);
+  const forwardReq =
+    cappedBody === null
+      ? req
+      : new Request(req.url, {
+          method: req.method,
+          headers: req.headers,
+          body: cappedBody as BodyInit,
+        });
+  return transport.handleRequest(forwardReq);
 }
 
 export async function POST(req: Request): Promise<Response> {

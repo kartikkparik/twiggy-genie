@@ -2,13 +2,57 @@ import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { ToolError } from './errors';
 
-export async function readJson(req: Request): Promise<unknown> {
-  const contentLength = Number(req.headers.get('content-length') || '0');
-  if (Number.isFinite(contentLength) && contentLength > 1_048_576) {
-    throw new ToolError('INVALID_INPUT', 'Request body is too large.');
+const MAX_BODY_BYTES = 1_048_576;
+
+export async function readCappedBody(req: Request, limit = MAX_BODY_BYTES): Promise<Uint8Array | null> {
+  if (!req.body) return null;
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > limit) {
+          try {
+            await reader.cancel();
+          } catch {
+            // ignore
+          }
+          throw new ToolError('PAYLOAD_TOO_LARGE', 'Request body is too large.');
+        }
+        chunks.push(value);
+      }
+    }
+  } catch (err) {
+    if (err instanceof ToolError) throw err;
+    throw new ToolError('INVALID_INPUT', 'Failed to read request body.');
+  }
+  if (chunks.length === 0) return null;
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+export async function readJson(req: Request, limit = MAX_BODY_BYTES): Promise<unknown> {
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readCappedBody(req, limit);
+  } catch (err) {
+    throw err;
+  }
+  const text = bytes ? new TextDecoder().decode(bytes) : '';
+  if (!text.trim()) {
+    throw new ToolError('INVALID_INPUT', 'Request body must be valid JSON.');
   }
   try {
-    return await req.json();
+    return JSON.parse(text);
   } catch {
     throw new ToolError('INVALID_INPUT', 'Request body must be valid JSON.');
   }
@@ -37,6 +81,7 @@ const STATUS_BY_CODE: Record<string, number> = {
   TOO_MANY_CODES: 429,
   EMAIL_NOT_VERIFIED: 403,
   EMAIL_SEND_FAILED: 502,
+  PAYLOAD_TOO_LARGE: 413,
 };
 
 export function errorResponse(err: unknown): NextResponse {

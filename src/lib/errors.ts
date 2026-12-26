@@ -22,7 +22,8 @@ export type ToolErrorCode =
   | 'TOO_MANY_ATTEMPTS'
   | 'TOO_MANY_CODES'
   | 'EMAIL_NOT_VERIFIED'
-  | 'EMAIL_SEND_FAILED';
+  | 'EMAIL_SEND_FAILED'
+  | 'PAYLOAD_TOO_LARGE';
 
 export class ToolError extends Error {
   code: ToolErrorCode;
