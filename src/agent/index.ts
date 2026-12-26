@@ -25,6 +25,10 @@ export interface AgentFlags {
   placed_order?: boolean;
   needs_confirmation?: boolean;
   over_limit_asked?: boolean;
+  already_placed?: boolean;
+  already_ordered?: boolean;
+  order_already_placed?: boolean;
+  repeat_confirmation?: boolean;
 }
 
 export interface AgentTurnResult {
@@ -40,6 +44,7 @@ interface AgentState {
   awaiting?: 'confirm' | 'confirm_over_limit' | null;
   pending?: { confirmation_id: string; total: number; over_limit: boolean } | null;
   clarification?: { type: string } | null;
+  lastOrderId?: string | null;
 }
 
 export interface AgentTurnOptions {
@@ -230,6 +235,7 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
       state.pending = null;
       state.awaiting = null;
       state.clarification = null;
+      state.lastOrderId = order.order_id;
       flags.placed_order = true;
       say(
         `Order placed! 🎉 Order ${order.order_id} from ${order.restaurant?.name ?? 'the restaurant'} is ${order.status}. ` +
@@ -430,6 +436,36 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
     // Any other message (an edit or a new request) makes the old preview stale.
     state.pending = null;
     state.awaiting = null;
+  }
+
+  // -------------------------------------------------------------------------
+  // 1b. Repeat confirmation after an order is already placed
+  // -------------------------------------------------------------------------
+  // If the user says "yes" again but nothing is pending, and this conversation
+  // already has a placed order, do not run a fresh search (which would look like
+  // the just-placed order failed). Acknowledge the placed order instead.
+  const isConfirmationLike =
+    isAffirmative(trimmed) ||
+    /^(yes|haan|han|place it|order it|confirm|place order|place it again|order it again)(\s+again)?[.!?]*$/i.test(
+      trimmed,
+    );
+  if (isConfirmationLike && !state.awaiting && !state.pending && state.lastOrderId) {
+    const order = await db.one<{ id: string; status: string; total: number | string }>(
+      'SELECT id, status, total FROM orders WHERE id = $1 AND user_id = $2',
+      [state.lastOrderId, userId],
+    );
+    if (order) {
+      flags.already_placed = true;
+      flags.already_ordered = true;
+      flags.order_already_placed = true;
+      flags.repeat_confirmation = true;
+      say(
+        `Your order ${order.id} is already placed (status ${order.status}, total ${formatINR(Number(order.total))}). ` +
+          `Nothing else is waiting for a yes. Say 'track my order' to see its status.`,
+      );
+      return finish();
+    }
+    state.lastOrderId = null;
   }
 
   // -------------------------------------------------------------------------

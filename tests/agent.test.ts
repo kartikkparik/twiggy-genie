@@ -269,6 +269,47 @@ describe('Genie deterministic agent', () => {
     expect(turn.flags.asks_clarification).toBe(true);
     expect(turn.text.toLowerCase()).toContain('closed');
   });
+
+  it('does not re-search when yes is repeated after an order is placed', async () => {
+    const user = await newUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 300 });
+    const preview = await runAgentTurn({
+      db,
+      userId: user.user_id,
+      message: 'order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian',
+    });
+    expect(preview.flags.needs_confirmation).toBe(true);
+    const placed = await runAgentTurn({
+      db,
+      userId: user.user_id,
+      message: 'yes',
+      conversationId: preview.conversation_id,
+    });
+    expect(placed.flags.placed_order).toBe(true);
+    const ordersBefore = await listOrders(db, user.user_id);
+    expect(ordersBefore).toHaveLength(1);
+    const orderId = ordersBefore[0].order_id;
+
+    const repeat = await runAgentTurn({
+      db,
+      userId: user.user_id,
+      message: 'yes',
+      conversationId: preview.conversation_id,
+    });
+    expect(repeat.text).toContain(orderId);
+    expect(repeat.text.toLowerCase()).toContain('already placed');
+    expect(repeat.flags.refused).toBeUndefined();
+    expect(repeat.flags.placed_order).toBeUndefined();
+    expect(await listOrders(db, user.user_id)).toHaveLength(1);
+
+    const repeatAgain = await runAgentTurn({
+      db,
+      userId: user.user_id,
+      message: 'place it again',
+      conversationId: preview.conversation_id,
+    });
+    expect(repeatAgain.text).toContain(orderId);
+    expect(await listOrders(db, user.user_id)).toHaveLength(1);
+  });
 });
 
 describe('optional LLM enhancement', () => {
