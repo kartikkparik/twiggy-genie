@@ -26,14 +26,14 @@
 - POST /api/auth/login {demo account / [REDACTED]} -> 200 user (PASS)
 - GET /api/auth/me -> 200 (PASS)
 
-## Cart / preview / place order above €2,000 / track / cancel / isolation
+## Cart / preview / place order above ₹2,000 / track / cancel / isolation
 - Exercised via real MCP client against production /mcp (see docs/archive/historical/audit-evidence-2026-12-26/mcp-smoke-production.txt): ALL PROD MCP SMOKE CHECKS PASSED.
-- Alice: add_to_cart D0001, view_cart, preview_order (cf_...), place_order without confirmation -> CONFIRMATION_REQUIRED, stolen confirmation by userB > CONFIRMATION_INVALID, cart isolation, place_order -> PLACED, duplicate rejected CONFIRMATION_USED, idempotent retry same order, cart cleared, track_order PLACED, cancel_order CANCELLED, userB cannot track/cancel.
-- Above ₲2,000: userBig preview total 3631.50, requires_extra_confirmation true, place without flag -> OVER_LIMIT_CONFIRMATION_REQUIRED, with flag -> PLACED (PASS).
+- Alice: add_to_cart D0001, view_cart, preview_order (cf_...), place_order without confirmation -> CONFIRMATION_REQUIRED, stolen confirmation by userB -> CONFIRMATION_INVALID, cart isolation, place_order -> PLACED, duplicate rejected CONFIRMATION_USED, idempotent retry same order, cart cleared, track_order PLACED, cancel_order CANCELLED, userB cannot track/cancel.
+- Above ₹2,000: userBig preview total 3631.50, requires_extra_confirmation true, place without flag -> OVER_LIMIT_CONFIRMATION_REQUIRED, with flag -> PLACED (PASS).
 
 ## Isolation between two users
 - userB (eval account) view_cart empty while Alice has item (PASS)
-- userB read/cancel Alice's order (404) (PASS)
+- userB cannot read/cancel Alice's order (404) (PASS)
 
 ## Result
 All live HTTP + MCP smoke checks passed. No more than two test users signed up (Alice + eval users created via /api/eval/token for MCP).
