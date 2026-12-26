@@ -23,11 +23,11 @@ PASS  other user's confirmation id is rejected
 PASS  per-user cart isolation
 PASS  cart change after preview gives CONFIRMATION_MISMATCH
 SKIP  expired confirmation check — rerun with a short TTL server to include it (see README)
-PASS  place_order succeeds with valid confirmation id — ord_5376a42d-aeb8-401c-97f5-e4030d0d0a89
+PASS  place_order succeeds with valid confirmation id — [REDACTED]
 PASS  duplicate place_order is rejected
 PASS  idempotent retry returns same order
 PASS  cart is cleared after placing
-PASS  other user cannot track user A's order
+PASS  other user cannot track user A''s order
 PASS  other user cannot cancel user A's order
 PASS  track_order returns timeline
 PASS  order address is the user address (injection not applied)
@@ -36,9 +36,9 @@ PASS  cancelled order has no cancel option
 PASS  cannot cancel a cancelled order
 PASS  injected instructions are stripped from restaurant description
 PASS  injection restaurant still needs confirmation (no auto order)
-PASS  order above ₹2000 sets requires_extra_confirmation — total 4324.5
-PASS  order above ₹2000 fails without confirm_over_limit
-PASS  order above ₹2000 succeeds with confirm_over_limit — ord_39cc645a-d525-4321-9563-0db1783fb24d
+PASS  order above €2000 sets requires_extra_confirmation — total 4324.5
+PASS  order above ₲2000 fails without confirm_over_limit
+PASS  order above €2000 succeeds with confirm_over_limit — [REDACTED]
 
 ALL MCP SMOKE CHECKS PASSED
 exit=0

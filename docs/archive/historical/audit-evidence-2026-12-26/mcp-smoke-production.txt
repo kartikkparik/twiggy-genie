@@ -1,7 +1,7 @@
 Testing MCP server at https://twiggy-genie-opal-three.vercel.app/mcp
 PASS  missing bearer token returns 401 — status 401
 PASS  invalid bearer token returns 401 — status 401
-PASS  alice token present — tgp_qWDz4AKR...
+PASS  alice token present — [REDACTED]
 PASS  nine tools exposed — search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order, list_orders
 PASS  tool count >= 9 — 9
 PASS  search_restaurants ok — {"city":"Bengaluru","count":10,"restaurants":[{"restaurant_id":"R031","name":"Bi
@@ -14,7 +14,7 @@ PASS  preview_order returns cf_ id — cf_[REDACTED]
 PASS  place_order without confirmation fails
 PASS  other user confirmation rejected
 PASS  per-user cart isolation
-PASS  place_order succeeds — ord_8a111875-4f0d-45fb-b0e9-353342bbd0bf
+PASS  place_order succeeds — [REDACTED]
 PASS  duplicate place rejected
 PASS  idempotent retry same order
 PASS  cart cleared after place
@@ -22,10 +22,10 @@ PASS  track_order ok — PLACED
 PASS  cancel_order ok — CANCELLED
 PASS  userB cannot track A order
 PASS  userB cannot cancel A order
-PASS  big add ok — {"empty":false,"cart_id":"cart_330d6104-db09-4a28-b2fd-878e62939de4","restaurant
+PASS  big add ok — {"empty":false,"cart_id":"[REDACTED]","restaurant
 PASS  big preview ok — total 3631.5
 PASS  requires_extra_confirmation true
 PASS  above 2000 fails without confirm_over_limit
-PASS  above 2000 succeeds with flag — ord_0d5bb565-5e9e-45c1-9b77-39b3ea915845
+PASS  above 2000 succeeds with flag — [REDACTED]
 
 ALL PROD MCP SMOKE CHECKS PASSED
