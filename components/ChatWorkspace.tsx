@@ -30,7 +30,7 @@ import {
 const SUGGESTIONS: { text: string; icon: 'flame' | 'leaf' | 'pin' | 'clock' }[] = [
   { text: 'Find something spicy under ₹300.', icon: 'flame' },
   { text: 'Healthy vegetarian dinner.', icon: 'leaf' },
-  { text: 'Pizza near me.', icon: 'pin' },
+  { text: 'Biryani for two.', icon: 'pin' },
   { text: 'Something quick under 30 minutes.', icon: 'clock' },
 ];
 

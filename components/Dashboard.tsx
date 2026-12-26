@@ -406,7 +406,16 @@ export default function Dashboard({
                 <CartPanel cart={cart} busy={busy} onClear={clearCart} onViewMenu={() => setMobileTab('genie')} />
               </div>
               <div className="dash-pane dash-pane-orders">
-                <OrdersPanel orders={orders} onCancel={cancelOrder} onReorder={(o) => { setMobileTab('genie'); void sendMessage(`Reorder from ${o.restaurant.name}: ${o.items.map((i) => `${i.quantity} x ${i.name}`).join(', ')}`); }} />
+                <OrdersPanel
+                  orders={orders}
+                  onCancel={cancelOrder}
+                  onReorder={(o) => {
+                    const first = o.items[0];
+                    if (!first) return;
+                    setMobileTab('genie');
+                    void sendMessage(`Reorder from ${o.restaurant.name}: ${first.quantity} x ${first.name}`);
+                  }}
+                />
               </div>
             </div>
           </div>
