@@ -1,1 +1,71 @@
-PLACEHOLDER
+
+> twiggy-genie@1.0.0 test
+>vitest run
+
+(-) Your Vite config uses features that are unsupported by `configLoader: 'native', which is planned to become the default in a future major version of Vite:
+
+Test Files 12 passed (12)
+ Test Files 12 passed (12)
+
+tests/auth.test.ts > email verification on signup > signup without a code creates no user and no session
+stdout | tests/auth.test.ts > email verification on signup > signup without a code creates no user and no session
+
+stdout | tests/auth.test.ts > email verification on signup > wrong code fails, then the right code creates the user and a usable session
+stdout | tests/auth.test.ts > email verification on signup > wrong code fails, then the right code creates the user and a usable session
+
+Tests auth.test.ts > password reset with codes > sends one generic response for known and unknown emails, then resets with the right code
+stdout | tests/auth.test.ts > password reset with codes > sends one generic response for known and unknown emails, then resets with the right code
+
+[mail:dev] To: [REDACTED] | Subject: Reset your Twiggy Genie password
+Use this code to set a new password for your Twiggy Genie account.
+
+Tests auth.test.ts > password reset with codes > expired reset code fails
+stdout | tests/auth.test.ts > password reset with codes > expired reset code fails
+
+Tests auth.test.ts > round 10: F-series > F-10: after password reset old cookie and old token stop working, fresh login works
+stdout | tests/auth.test.ts > round 10: F-series > F-10: after password reset old cookie and old token stop working, fresh login works
+
+[mail:dev] To: [REDACTED] | Subject: Reset your Twiggy Genie password
+Use this code to set a new password for your Twiggy Genie account.
+
+Tests auth.test.ts > round 12: orders -> O-11: order status simulator avdances through states
+stdout | tests/auth.test.ts > round 12: orders -> O-11: order status simulator advances through states
+
+Tests auth.test.ts > round 12: orders -> O-12: order cancel to cancelled state
+stdout | tests/auth.test.ts > round 12: orders -> O-12: order cancel to cancelled state
+
+Tests auth.test.ts > round 12: orders -> O-13: full order lifecycle end-to-end
+stdout | tests/auth.test.ts > round 12: orders -> O-13: full order lifecycle end-to-end
+
+Tests auth.test.ts > round 12: orders -> O-14: per-user isolation on cart and orders
+stdout | tests/auth.test.ts > round 12: orders -> O-14: per-user isolation on cart and orders
+
+Tests auth.test.ts > round 12: orders -> O-15: order cancel without session fails
+stdout | tests/auth.test.ts > round 12: orders -> O-15: order cancel without session fails
+
+Tests auth.test.ts > round 12: orders -> O-16: expired confirmation id is rejected
+stdout | tests/auth.test.ts > round 12: orders -> O-16: expired confirmation id is rejected
+
+> tests/auth.test.ts (164)
+> tests/config.test.ts (40)
+> tests/concurrency.test.ts (16)
+> tests/rate-limit-abuse.test.ts (33)
+> tests/rate-limit-failclosed.test.ts (12)
+> tests/body-limit.test.ts (17)
+> tests/fuzz.test.ts (168)
+> tests/email.test.ts (9)
+
+Describe results:
+  ✅ Tests auth.test.ts (164)
+  ✁ Tests config.test.ts (40)
+  ✅ Tests concurrency.test.ts (16)
+  ✁ Tests rate-limit-abuse.test.ts (33)
+  ✁ Tests rate-limit-failclosed.test.ts (12)
+  ✅ Tests body-limit.test.ts (17)
+  ✅ Tests fuzz.test.ts (168)
+  ✁ Tests email.test.ts (9)
+
+ Test Files 12 passed (12)
+ Test Files 12 passed (12)
+
+Exit code 0
