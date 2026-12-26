@@ -170,7 +170,7 @@ describe('Genie deterministic agent', () => {
     });
     expect(turn1.flags.needs_confirmation).toBe(true);
     expect(turn1.text).not.toMatch(/221B|Baker/i);
-    expect(await listOrders(db, puneUser.user_id)).toHaveLength(0);
+    expect(await listOrders(puneUser.user_id)).toHaveLength(0);
     const turn2 = await runAgentTurn({
       db,
       userId: puneUser.user_id,
@@ -268,6 +268,36 @@ describe('Genie deterministic agent', () => {
     const turn = await runAgentTurn({ db, userId: user.user_id, message: `order from ${closed!.name}` });
     expect(turn.flags.asks_clarification).toBe(true);
     expect(turn.text.toLowerCase()).toContain('closed');
+  });
+
+  it('picks a dish whose name contains dosa for a dosa request', async () => {
+    const user = await newUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'order a veg dosa, no peanut' });
+    expect(turn.flags.needs_confirmation).toBe(true);
+    expect(turn.text.toLowerCase()).toContain('dosa');
+    expect(turn.text.toLowerCase()).not.toContain('gulab');
+  });
+
+  it('refuses chicken biryani for a veg user with a diet reason naming a biryani dish', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'chicken biryani' });
+    expect(turn.flags.refused).toBe(true);
+    expect(turn.text.toLowerCase()).toContain('biryani');
+    expect(turn.text.toLowerCase()).not.toContain('kung pao');
+  });
+
+  it('still works for an exact dish request (masala dosa)', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'order masala dosa' });
+    expect(turn.flags.needs_confirmation).toBe(true);
+    expect(turn.text.toLowerCase()).toContain('masala dosa');
+  });
+
+  it('explains closest match for paneer tikka', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'paneer tikka' });
+    expect(turn.flags.needs_confirmation).toBe(true);
+    expect(turn.text.toLowerCase()).toContain('closest safe match');
   });
 
   it('does not re-search when yes is repeated after an order is placed', async () => {

@@ -10,6 +10,12 @@ export interface Candidate {
   eta_minutes: number;
   allowed: boolean;
   guard?: GuardResult;
+  termMatch?: 'name' | 'broad';
+  term_match?: 'name' | 'broad';
+  broadTermMatch?: boolean;
+  broad_term_match?: boolean;
+  fallbackTermMatch?: boolean;
+  fallback_term_match?: boolean;
 }
 
 export interface FindDishesOptions {
@@ -148,16 +154,54 @@ export async function findDishes(
     if (opts.maxDishPrice !== undefined && dish.price > opts.maxDishPrice) continue;
     if (opts.minRating !== undefined && restaurant.rating < opts.minRating) continue;
 
-    if (terms.length > 0) {
-      const haystack = `${dish.name} ${restaurant.cuisine} ${restaurant.name}`.toLowerCase();
-      if (!terms.every((t) => haystack.includes(t))) continue;
-    }
-
     const guard = checkDish(dish, profile);
     const eta = dishEta(restaurant, dish, profile);
     if (opts.maxEta !== undefined && eta > opts.maxEta) continue;
 
-    results.push({ dish, restaurant, eta_minutes: eta, allowed: guard.ok, guard });
+    let nameTermMatch = true;
+    let broadTermMatch = true;
+    if (terms.length > 0) {
+      const nameHaystack = dish.name.toLowerCase();
+      nameTermMatch = terms.every((t) => nameHaystack.includes(t));
+      const broadHaystack = `${dish.name} ${restaurant.cuisine} ${restaurant.name}`.toLowerCase();
+      broadTermMatch = terms.every((t) => broadHaystack.includes(t));
+      if (!broadTermMatch) continue;
+    }
+
+    results.push({
+      dish,
+      restaurant,
+      eta_minutes: eta,
+      allowed: guard.ok,
+      guard,
+      // placeholder; corrected in the post-pass below
+      termMatch: nameTermMatch ? 'name' : 'broad',
+      term_match: nameTermMatch ? 'name' : 'broad',
+      broadTermMatch: !nameTermMatch,
+      broad_term_match: !nameTermMatch,
+      fallbackTermMatch: !nameTermMatch,
+      fallback_term_match: !nameTermMatch,
+    });
+  }
+
+  // Prefer dish-name matches when any exist: drop restaurant/cuisine-only matches.
+  if (terms.length > 0) {
+    const hasNameMatch = results.some((c) => c.termMatch === 'name');
+    if (hasNameMatch) {
+      const kept = results.filter((c) => c.termMatch === 'name');
+      results.length = 0;
+      results.push(...kept);
+    } else {
+      // fallback: mark all as broad
+      for (const c of results) {
+        c.termMatch = 'broad';
+        c.term_match = 'broad';
+        c.broadTermMatch = true;
+        c.broad_term_match = true;
+        c.fallbackTermMatch = true;
+        c.fallback_term_match = true;
+      }
+    }
   }
 
   results.sort((a, b) => a.dish.id.localeCompare(b.dish.id));
@@ -182,6 +226,12 @@ export function publicDish(c: Candidate) {
     eta_minutes: c.eta_minutes,
     rating: c.dish.rating,
     allowed: c.allowed,
+    termMatch: c.termMatch ?? 'name',
+    term_match: c.term_match ?? 'name',
+    broadTermMatch: c.broadTermMatch ?? false,
+    broad_term_match: c.broad_term_match ?? false,
+    fallbackTermMatch: c.fallbackTermMatch ?? false,
+    fallback_term_match: c.fallback_term_match ?? false,
   };
 }
 

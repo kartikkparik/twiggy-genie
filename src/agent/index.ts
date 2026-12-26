@@ -71,6 +71,12 @@ interface SearchDish {
   eta_minutes: number;
   rating: number;
   restaurant_rating?: number;
+  termMatch?: 'name' | 'broad';
+  term_match?: 'name' | 'broad';
+  broadTermMatch?: boolean;
+  broad_term_match?: boolean;
+  fallbackTermMatch?: boolean;
+  fallback_term_match?: boolean;
 }
 
 const DIET_RANK: Record<Diet, number> = { nonveg: 0, eggetarian: 1, veg: 2, jain: 3 };
@@ -767,6 +773,21 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
   }
 
   if (!pick) return finish();
+
+  // If the pick came from the restaurant/cuisine-only (broad) fallback, say so,
+  // so a dessert is never silently presented for a "dosa" request.
+  const isBroadPick =
+    pick.termMatch === 'broad' ||
+    pick.term_match === 'broad' ||
+    pick.broadTermMatch === true ||
+    pick.broad_term_match === true ||
+    pick.fallbackTermMatch === true ||
+    pick.fallback_term_match === true;
+  if (isBroadPick && !/closest safe match/i.test(pickNote)) {
+    pickNote = [pickNote, `I couldn't find an exact dish-name match, so I picked the closest safe match.`]
+      .filter(Boolean)
+      .join(' ');
+  }
 
   // Add to cart through the shared tool (guardrails run again here).
   const existing = await currentCart();
