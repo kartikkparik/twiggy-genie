@@ -91,7 +91,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('5. login works', async ({ page }) => {
     const email = uniqueEmail('login');
     await signupAndVerify(page, email);
-    // logout then login
     await page.getByRole('button', { name: /log out/i }).click();
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
     await login(page, email);
@@ -113,7 +112,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   });
 
   test('8. session expiration shows auth screen', async ({ page, context }) => {
-    // Clear cookies to simulate expired session
     await context.clearCookies();
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
@@ -135,7 +133,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /open profile and preferences/i }).click();
     await page.locator('#profile-diet').selectOption('jain');
     await page.getByRole('button', { name: /save preferences/i }).click();
-    // verify the composer guardrail strip reflects the saved diet
     await expect(page.locator('.d-guardrail-strip')).toContainText(/jain/i);
   });
 
@@ -159,7 +156,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('13. restaurant menu', async ({ page }) => {
     const email = uniqueEmail('menu');
     await signupAndVerify(page, email);
-    // trigger via chat a restaurant-specific request
     await page.locator('#genie-input').fill('show me menu of Chaat Hub');
     await page.getByRole('button', { name: /send/i }).click();
     await expect(page.locator('.d-dish-card').first()).toBeVisible({ timeout: 20_000 });
@@ -252,7 +248,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /confirm & place order/i }).click();
     await expect(page.locator('.d-order-card').first()).toBeVisible({ timeout: 20_000 });
-    // cancel via orders panel (side panel is always visible at desktop width)
     const cancelBtn = page.getByRole('button', { name: /cancel order/i }).first();
     await expect(cancelBtn).toBeVisible({ timeout: 10_000 });
     await cancelBtn.click({ force: true, timeout: 15_000 });
@@ -275,7 +270,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
     const page2 = await ctx2.newPage();
     const email2 = uniqueEmail('cu2');
     await signupAndVerify(page2, email2);
-    // page2 should not see page1's orders; no order cards in chat
     await expect(page2.locator('.d-order-card')).toHaveCount(0);
     await ctx1.close();
     await ctx2.close();
@@ -293,7 +287,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('25. network failure recovery', async ({ page }) => {
     const email = uniqueEmail('netfail');
     await signupAndVerify(page, email);
-    // Intercept chat request to simulate network failure
     await page.route('**/api/chat', (route: any) => route.abort());
     await page.locator('#genie-input').fill('1 dosa');
     await page.getByRole('button', { name: /send/i }).click();
@@ -304,7 +297,6 @@ test.describe('browser E2E (real UI + real backend)', () => {
   test('26. API error recovery', async ({ page }) => {
     const email = uniqueEmail('apierr');
     await signupAndVerify(page, email);
-    // Intercept to return 500
     await page.route('**/api/chat', (route: any) =>
       route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: { message: 'boom' } }) }),
     );
@@ -349,8 +341,6 @@ test.describe('release audit browser scenarios', () => {
     expect(session?.value).toBeTruthy();
     await page.getByRole('button', { name: /log out/i }).click();
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 10_000 });
-
-    // Replay the captured cookie in a fresh context: server must reject it.
     const replay = await browser.newContext();
     await replay.addCookies([{ name: 'twiggy_session', value: session!.value, url: BASE }]);
     const replayPage = await replay.newPage();
@@ -367,7 +357,6 @@ test.describe('release audit browser scenarios', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
-    // Tab stays inside the dialog (focus trap): cycle through many tabs and check containment.
     for (let i = 0; i < 25; i++) {
       await page.keyboard.press('Tab');
       const inside = await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'));
@@ -418,11 +407,9 @@ test.describe('release audit browser scenarios', () => {
     await signupAndVerify(page, email);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(2);
-
     await page.locator('#genie-input').fill('1 dosa');
     await page.getByRole('button', { name: /send message/i }).click();
     await expect(page.locator('.d-preview')).toBeVisible({ timeout: 20_000 });
-
     const tabs = page.getByRole('navigation', { name: /workspace tabs/i });
     await tabs.getByRole('button', { name: /cart/i }).click();
     await expect(tabs.getByRole('button', { name: /cart/i })).toHaveAttribute('aria-current', 'page');
@@ -430,7 +417,6 @@ test.describe('release audit browser scenarios', () => {
     await expect(tabs.getByRole('button', { name: /orders/i })).toHaveAttribute('aria-current', 'page');
     await tabs.getByRole('button', { name: /genie/i }).click();
     await expect(tabs.getByRole('button', { name: /genie/i })).toHaveAttribute('aria-current', 'page');
-
     const scrollInfo = await page.evaluate(() => {
       const messages = document.querySelector('.d-messages') as HTMLElement | null;
       window.scrollTo(0, document.documentElement.scrollHeight);
