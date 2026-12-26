@@ -36,14 +36,12 @@ describe.skipIf(!hasDb)('concurrency (real Postgres)', () => {
     const ctx = { db, userId: user.user_id };
     await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
     const preview = await callTool(ctx, 'preview_order', {});
-    // mutate cart after preview -> placement must fail with mismatch
     await callTool(ctx, 'add_to_cart', { dish_id: 'D0001', quantity: 1 });
     await expect(
       callTool(ctx, 'place_order', { confirmation_id: preview.confirmation_id }),
     ).rejects.toBeInstanceOf(ToolError);
     const orders = await db.query('SELECT id FROM orders WHERE user_id = $1', [user.user_id]);
     expect(orders.length).toBe(0);
-    // cart still has items (not cleared by failed placement)
     const cart = await callTool(ctx, 'view_cart', {});
     expect(cart.empty).toBe(false);
   });
@@ -56,9 +54,6 @@ describe.skipIf(!hasDb)('concurrency (real Postgres)', () => {
     for (let i = 0; i < 4; i += 1) previews.push(await callTool(ctx, 'preview_order', {}));
     const key = 'concurrency-key-' + Date.now();
 
-    // Regression for the 25P02 bug: the old code caught the unique violation
-    // inside the transaction and queried again on an aborted transaction.
-    // Every request must now settle as fulfilled with the same order id.
     const results = await Promise.all(
       previews.map((p) =>
         callTool(ctx, 'place_order', { confirmation_id: p.confirmation_id, idempotency_key: key }),
@@ -68,10 +63,8 @@ describe.skipIf(!hasDb)('concurrency (real Postgres)', () => {
     expect(new Set(ids).size).toBe(1);
     const orders = await db.query('SELECT id FROM orders WHERE user_id = $1 AND idempotency_key = $2', [user.user_id, key]);
     expect(orders.length).toBe(1);
-    // Exactly one request created the order; the rest are idempotent replays.
     const fresh = results.filter((r) => !r.idempotent).length;
     expect(fresh).toBe(1);
-    // Losing confirmation ids were released so they are not left consumed.
     const available = await db.query(
       'SELECT id FROM confirmations WHERE user_id = $1 AND used_at IS NULL',
       [user.user_id],
