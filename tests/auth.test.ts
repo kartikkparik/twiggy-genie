@@ -181,6 +181,19 @@ describe('email verification on signup', () => {
     await expect(verifySignupCode(db, { email, code })).rejects.toMatchObject({ code: 'CODE_USED' });
   });
 
+  it('signup with no name keeps name empty (never guessed from email)', async () => {
+    const db = await getDb();
+    const email = uniqueEmail('noname');
+    clearDevMailOutbox();
+    await startSignup(db, { name: '', email, password: 'password123' });
+    const code = latestCodeFor(email);
+    const user = await verifySignupCode(db, { email, code });
+    expect(user.email).toBe(email);
+    expect(user.name).toBe('');
+    const row = await db.one<{ name: string }>('SELECT name FROM users WHERE id = $1', [user.id]);
+    expect(row?.name).toBe('');
+  });
+
   it('expired code fails and creates no user', async () => {
     const db = await getDb();
     const email = uniqueEmail('expired');

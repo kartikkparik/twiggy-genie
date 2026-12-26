@@ -135,9 +135,8 @@ test.describe('browser E2E (real UI + real backend)', () => {
     await page.getByRole('button', { name: /open profile and preferences/i }).click();
     await page.locator('#profile-diet').selectOption('jain');
     await page.getByRole('button', { name: /save preferences/i }).click();
-    await page.waitForTimeout(500);
-    // verify guardrail chip updated
-    await expect(page.getByText(/guardrails on: jain/i)).toBeVisible();
+    // verify the composer guardrail strip reflects the saved diet
+    await expect(page.locator('.d-guardrail-strip')).toContainText(/jain/i);
   });
 
   test('11. allergen configuration', async ({ page }) => {

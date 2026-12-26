@@ -159,7 +159,7 @@ export const DIETS = [
 export const ALLERGENS = ['peanut', 'tree_nut', 'dairy', 'gluten', 'soy', 'egg', 'shellfish'];
 
 export function inr(n: number): string {
-  return `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  return `₹${Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function statusLabel(status: string): string {

@@ -26,18 +26,37 @@ export default function ProfileModal({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [genToken, setGenToken] = useState('');
+  const [genLoading, setGenLoading] = useState(false);
+  const [genError, setGenError] = useState('');
 
   const dialogRef = useRef<HTMLFormElement | null>(null);
-  const firstFieldRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    firstFieldRef.current?.focus();
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose();
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  async function handleGenerateToken() {
+    setGenError('');
+    setGenLoading(true);
+    try {
+      const res = await fetch('/api/eval/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.token) {
+        setGenError(data?.error?.message || 'Could not generate token.');
+        return;
+      }
+      setGenToken(data.token);
+    } catch {
+      setGenError('Network error. Please try again.');
+    } finally {
+      setGenLoading(false);
+    }
+  }
 
   function toggleAllergen(a: string) {
     setAllergens((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]));
@@ -119,7 +138,6 @@ export default function ProfileModal({
           <label htmlFor="profile-address">Delivery address</label>
           <input
             id="profile-address"
-            ref={firstFieldRef}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Flat 402, Indiranagar, Bengaluru"
@@ -218,9 +236,15 @@ export default function ProfileModal({
               )}
             </button>
           </div>
-          <p className="d-mcp-text">
-            Get a token with <code>POST /api/eval/token</code>.
-          </p>
+          <div className="d-mcp-actions">
+            <button type="button" className="d-btn d-btn-soft d-btn-sm" onClick={handleGenerateToken} disabled={genLoading}>
+              {genLoading ? 'Generating…' : 'Generate token'}
+            </button>
+            {genToken && (
+              <code className="d-mcp-token">{genToken}</code>
+            )}
+            {genError && <span className="d-mcp-error">{genError}</span>}
+          </div>
         </div>
       </form>
     </div>

@@ -377,6 +377,7 @@ export default function Dashboard({
               void sendMessage(text);
             }}
             onOpenCart={openCart}
+            onOpenProfile={() => setProfileOpen(true)}
             bottomRef={bottomRef}
             textareaRef={textareaRef}
             overLimitThreshold={cart.over_limit_threshold}
@@ -405,7 +406,7 @@ export default function Dashboard({
                 <CartPanel cart={cart} busy={busy} onClear={clearCart} onViewMenu={() => setMobileTab('genie')} />
               </div>
               <div className="dash-pane dash-pane-orders">
-                <OrdersPanel orders={orders} onCancel={cancelOrder} />
+                <OrdersPanel orders={orders} onCancel={cancelOrder} onReorder={(o) => { setMobileTab('genie'); void sendMessage(`Reorder from ${o.restaurant.name}: ${o.items.map((i) => `${i.quantity} x ${i.name}`).join(', ')}`); }} />
               </div>
             </div>
           </div>

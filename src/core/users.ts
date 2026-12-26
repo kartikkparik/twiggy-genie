@@ -136,7 +136,7 @@ export async function createVerifiedUser(
     }
   }
   const id = `u_${randomUUID()}`;
-  const name = input.name?.trim() || email.split('@')[0];
+  const name = input.name?.trim() || '';
   await db.query(
     'INSERT INTO users (id, email, password_hash, name, email_verified_at) VALUES ($1,$2,$3,$4,now())',
     [id, email, input.passwordHash, name],

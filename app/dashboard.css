@@ -5,15 +5,15 @@
    ====================================================================== */
 
 :root {
-  --d-primary: #f97316;
-  --d-primary-dark: #ea580c;
-  --d-bg: #fffcf7;
-  --d-cream: #fff5e9;
+  --d-primary: #F97316;
+  --d-primary-dark: #EA580C;
+  --d-bg: #F6F2FF;
+  --d-cream: #EDE9FE;
   --d-card: #ffffff;
-  --d-text: #292524;
+  --d-text: #24103F;
   --d-muted: #78716c;
-  --d-line: #efe6db;
-  --d-line-soft: #f6efe7;
+  --d-line: #D9D0F0;
+  --d-line-soft: #E8E0F5;
   --d-success: #16a34a;
   --d-success-soft: #e9f9ef;
   --d-warn-soft: #fff4e5;
@@ -78,7 +78,7 @@
   background: var(--d-bg);
   color: var(--d-text);
   overflow: hidden;
-  font-family: var(--font-inter), 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-figtree), 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 .dash-topbar {
@@ -114,7 +114,7 @@
 }
 
 .dash-brand-name {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -238,7 +238,7 @@
   color: #9a3412;
   display: grid;
   place-items: center;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 13px;
   flex: none;
@@ -388,7 +388,7 @@
 
 .d-chat-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -485,7 +485,7 @@
 
 .d-welcome-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: clamp(24px, 2.4vw, 31px);
   line-height: 1.15;
   letter-spacing: -0.035em;
@@ -835,7 +835,7 @@
 
 .d-dish-name {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -843,7 +843,7 @@
 }
 
 .d-dish-price {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 15px;
   color: #292524;
@@ -971,7 +971,7 @@
 
 .d-preview-rest {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -1030,7 +1030,7 @@
   font-weight: 800;
   color: var(--d-text) !important;
   font-size: 14px !important;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
 .d-preview-info {
@@ -1261,7 +1261,7 @@
 
 .d-order-card-rest {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 15.5px;
   font-weight: 800;
 }
@@ -1447,6 +1447,11 @@
   line-height: 1.45;
   color: var(--d-text);
   max-height: 140px;
+  scrollbar-width: none;
+  overflow-y: auto;
+}
+.d-composer-input::-webkit-scrollbar {
+  display: none;
 }
 
 .d-composer-input::placeholder {
@@ -1515,7 +1520,7 @@
 
 .d-card-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -1567,7 +1572,7 @@
 
 .d-empty-title {
   margin: 2px 0 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 800;
 }
@@ -1681,7 +1686,7 @@
 .d-cart-line-total {
   font-size: 13px;
   font-weight: 800;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   white-space: nowrap;
 }
 
@@ -1707,7 +1712,7 @@
 
 .d-totals-grand {
   padding-top: 5px;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 15px !important;
   color: var(--d-text) !important;
@@ -1749,7 +1754,7 @@
 
 .d-order-rest {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 800;
 }
@@ -1783,7 +1788,7 @@
 }
 
 .d-order-total {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 13.5px;
   color: var(--d-text);
@@ -1885,7 +1890,7 @@
 
 .d-modal-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -2061,6 +2066,28 @@
   overflow-wrap: anywhere;
 }
 
+.d-mcp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.d-mcp-token {
+  background: #f3f0ff;
+  border: 1px solid var(--d-line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  max-width: 100%;
+}
+.d-mcp-error {
+  color: #b91c1c;
+  font-size: 11.5px;
+}
+
 /* ======================================================================
    Mobile tab bar (hidden on desktop/tablet)
    ====================================================================== */
@@ -2227,7 +2254,7 @@
 
   .dash-side-title {
     margin: 0;
-    font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 17px;
     font-weight: 800;
   }
@@ -2590,4 +2617,101 @@
   .d-messages {
     scroll-behavior: auto;
   }
+}
+
+.d-guardrail-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--d-line);
+  border-radius: 14px;
+  background: #fffcf8;
+  color: var(--d-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.d-guardrail-strip span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.d-guardrail-strip:hover { border-color: #fdba74; background: #fffbf5; }
+
+.d-city-sheet {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 12px 16px 24px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.d-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: #d9d0f0;
+  margin: 0 auto 12px;
+}
+.d-sheet-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--d-text);
+}
+.d-city-list {
+  display: grid;
+  gap: 6px;
+}
+.d-city-option {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--d-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--d-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.d-city-option.is-active {
+  border-color: #F97316;
+  background: #fff7ed;
+}
+
+@media (max-width: 640px) {
+  .d-modal-backdrop {
+    place-items: end center;
+    padding: 0;
+  }
+  .d-modal {
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 85dvh;
+  }
+}
+
+/* ---- Section base classes ---- */
+
+.d-cart,
+.d-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.d-empty-cart,
+.d-empty-orders {
+  padding: 6px 6px 10px;
+}
+
+.d-chat-avatar {
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(124, 45, 18, 0.12);
 }

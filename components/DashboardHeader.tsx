@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import type { User } from './dashboard-types';
 import { CITIES } from './dashboard-types';
+import GenieAvatar from './GenieAvatar';
 import { IconCart, IconChevronDown, IconLogout, IconPin } from './Icons';
 
 export default function DashboardHeader({
@@ -25,8 +27,12 @@ export default function DashboardHeader({
   onChangeCity: (city: string) => void;
   citySaving: boolean;
 }) {
-  const initials = (user.name || user.email || 'U').trim().slice(0, 1).toUpperCase();
-  const firstName = (user.name || 'there').trim().split(/\s+/)[0];
+  const trimmedName = (user.name || '').trim();
+  const hasName = trimmedName.length > 0;
+  const initials = hasName ? trimmedName.slice(0, 1).toUpperCase() : '';
+  const firstName = hasName ? trimmedName.split(/\s+/)[0] : '';
+
+  const [cityOpen, setCityOpen] = useState(false);
 
   return (
     <header className="dash-topbar">
@@ -44,23 +50,17 @@ export default function DashboardHeader({
       </div>
 
       <div className="dash-top-actions">
-        <label className="dash-city" title="Delivery city">
+        <button
+          type="button"
+          className="dash-city"
+          onClick={() => setCityOpen(true)}
+          disabled={citySaving}
+          aria-label="Delivery city"
+        >
           <IconPin size={16} />
-          <span className="dash-sr">Delivery city</span>
-          <select
-            value={user.profile.city}
-            onChange={(e) => onChangeCity(e.target.value)}
-            disabled={citySaving}
-            aria-label="Delivery city"
-          >
-            {CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <span>{user.profile.city}</span>
           <IconChevronDown size={14} className="dash-city-caret" />
-        </label>
+        </button>
 
         <button
           type="button"
@@ -81,7 +81,7 @@ export default function DashboardHeader({
           aria-label="Open profile and preferences"
         >
           <span className="dash-avatar" aria-hidden="true">
-            {initials}
+            {hasName ? initials : <GenieAvatar size={22} />}
           </span>
           <span className="dash-profile-name">{firstName}</span>
         </button>
@@ -98,6 +98,30 @@ export default function DashboardHeader({
           <span className="dash-logout-text">{loggingOut ? 'Logging out…' : 'Log out'}</span>
         </button>
       </div>
+
+      {cityOpen && (
+        <div className="d-modal-backdrop" onClick={() => setCityOpen(false)}>
+          <div className="d-city-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="d-sheet-handle" />
+            <h3 className="d-sheet-title">Delivery city</h3>
+            <div className="d-city-list">
+              {CITIES.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={`d-city-option ${c === user.profile.city ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onChangeCity(c);
+                    setCityOpen(false);
+                  }}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
