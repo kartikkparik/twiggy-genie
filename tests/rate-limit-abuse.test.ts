@@ -50,6 +50,8 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     for (let i = 0; i < 10; i++) await rateLimit(`login:acct:${email}`, 10, 60_000);
     const res = await loginPost(makeReq(`${BASE}/api/auth/login`, { email, password: 'wrong' }, { 'x-forwarded-for': ip }));
     expect(res.status).toBe(429);
+    const loginBody = await res.json();
+    expect(loginBody?.error?.code).toBe('RATE_LIMITED');
   });
 
   it('signup ip limit returns 429', async () => {
@@ -59,6 +61,8 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
       makeReq(`${BASE}/api/auth/signup`, { name: 'A', email: `abuse-signup-${Date.now()}@example.com`, password: 'supersecret1', confirm_password: 'supersecret1' }, { 'x-forwarded-for': ip }),
     );
     expect(res.status).toBe(429);
+    const signupBody = await res.json();
+    expect(signupBody?.error?.code).toBe('RATE_LIMITED');
   });
 
   it('resend (otp-send) ip limit returns 429', async () => {
@@ -66,6 +70,8 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     for (let i = 0; i < 10; i++) await rateLimit(`otp-send:${ip}`, 10, 60_000);
     const res = await resendPost(makeReq(`${BASE}/api/auth/signup/resend`, { email: 'abuse-resend@example.com' }, { 'x-forwarded-for': ip }));
     expect(res.status).toBe(429);
+    const resendBody = await res.json();
+    expect(resendBody?.error?.code).toBe('RATE_LIMITED');
   });
 
   it('eval token ip limit returns 429', async () => {
@@ -73,6 +79,8 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     for (let i = 0; i < 120; i++) await rateLimit(`eval-token:${ip}`, 120, 60_000);
     const res = await evalTokenPost(makeReq(`${BASE}/api/eval/token`, { diet: 'veg', city: 'Bengaluru', budget: 500 }, { 'x-forwarded-for': ip }));
     expect(res.status).toBe(429);
+    const evalBody = await res.json();
+    expect(evalBody?.error?.code).toBe('RATE_LIMITED');
   });
 
   it('chat user limit returns 429', async () => {
@@ -82,6 +90,8 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     for (let i = 0; i < 60; i++) await rateLimit(`chat:${user.user_id}`, 60, 60_000);
     const res = await chatPost(makeReq(`${BASE}/api/chat`, { message: 'hi' }, { Cookie: `twiggy_session=${token}` }));
     expect(res.status).toBe(429);
+    const chatBody = await res.json();
+    expect(chatBody?.error?.code).toBe('RATE_LIMITED');
   });
 
   it('mcp user limit returns 429', async () => {
@@ -90,6 +100,8 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     for (let i = 0; i < 300; i++) await rateLimit(`mcp:${user.user_id}`, 300, 60_000);
     const res = await mcpPost(makeReq(`${BASE}/mcp`, { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { Authorization: `Bearer ${user.token}` }));
     expect(res.status).toBe(429);
+    const mcpBody = await res.json();
+    expect(JSON.stringify(mcpBody)).toContain('Rate limit');
   });
 
   it('place-order user limit returns rate-limited tool error', async () => {
@@ -97,7 +109,27 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     const user = await createEvalUser(db, { diet: 'veg', allergens: [], city: 'Bengaluru', budget: 500 });
     for (let i = 0; i < 60; i++) await rateLimit(`place-order:${user.user_id}`, 60, 60_000);
     const { placeOrder } = await import('@/core/orders');
-    await expect(placeOrder(db, user.user_id, { confirmation_id: 'cf_fake' })).rejects.toThrow();
+    // Limited path: must throw the limiter's TOO_MANY_ATTEMPTS, not the
+    // confirmation validation error that a fake id would otherwise produce.
+    let limitedErr: any = null;
+    try {
+      await placeOrder(db, user.user_id, { confirmation_id: 'cf_fake' });
+    } catch (e) {
+      limitedErr = e;
+    }
+    expect(limitedErr).not.toBeNull();
+    expect(limitedErr?.code ?? limitedErr?.message).toMatch(/TOO_MANY_ATTEMPTS|Too many requests/);
+    // Control: with the limit not hit, the same fake id must NOT be rejected
+    // as a rate-limit error (it fails on confirmation validation instead).
+    await resetRateLimits();
+    let controlErr: any = null;
+    try {
+      await placeOrder(db, user.user_id, { confirmation_id: 'cf_fake' });
+    } catch (e) {
+      controlErr = e;
+    }
+    expect(controlErr).not.toBeNull();
+    expect(controlErr?.code ?? controlErr?.message).not.toMatch(/TOO_MANY_ATTEMPTS|Too many requests/);
   });
 
   it('fail-closed when storage unavailable', async () => {
