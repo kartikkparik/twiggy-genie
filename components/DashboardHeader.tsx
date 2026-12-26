@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { User } from './dashboard-types';
 import { CITIES } from './dashboard-types';
 import GenieAvatar from './GenieAvatar';
@@ -33,6 +33,50 @@ export default function DashboardHeader({
   const firstName = hasName ? trimmedName.split(/\s+/)[0] : '';
 
   const [cityOpen, setCityOpen] = useState(false);
+  const citySheetRef = useRef<HTMLDivElement | null>(null);
+  const cityTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!cityOpen) return;
+    const sheet = citySheetRef.current;
+    if (!sheet) return;
+    const trigger = cityTriggerRef.current;
+    sheet.focus();
+    function focusables(): HTMLElement[] {
+      if (!sheet) return [];
+      return Array.from(sheet.querySelectorAll<HTMLElement>('button:not([disabled]), [href]')).filter(
+        (el) => el.offsetParent !== null,
+      );
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setCityOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !sheet?.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      trigger?.focus?.();
+    };
+  }, [cityOpen]);
 
   return (
     <header className="dash-topbar">
@@ -51,6 +95,7 @@ export default function DashboardHeader({
 
       <div className="dash-top-actions">
         <button
+          ref={cityTriggerRef}
           type="button"
           className="dash-city"
           onClick={() => setCityOpen(true)}
@@ -101,9 +146,19 @@ export default function DashboardHeader({
 
       {cityOpen && (
         <div className="d-modal-backdrop" onClick={() => setCityOpen(false)}>
-          <div className="d-city-sheet" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={citySheetRef}
+            className="d-city-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="city-sheet-title"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="d-sheet-handle" />
-            <h3 className="d-sheet-title">Delivery city</h3>
+            <h3 id="city-sheet-title" className="d-sheet-title">
+              Delivery city
+            </h3>
             <div className="d-city-list">
               {CITIES.map((c) => (
                 <button

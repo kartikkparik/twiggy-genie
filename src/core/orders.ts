@@ -167,6 +167,15 @@ export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput)
 
   try {
     return await db.transaction(async (tx) => {
+      // Re-check inside the transaction: a concurrent request with the same key
+      // may have committed between the pre-check above and this transaction.
+      if (idempotencyKey) {
+        const existing = await tx.one<OrderRow>(
+          'SELECT * FROM orders WHERE user_id = $1 AND idempotency_key = $2',
+          [userId, idempotencyKey],
+        );
+        if (existing) return buildOrderView(tx, existing, { idempotent: true });
+      }
       const conf = await getConfirmation(tx, confirmationId);
       if (!conf || conf.user_id !== userId) {
         throw new ToolError('CONFIRMATION_INVALID', 'This confirmation id is not valid for your account.');
@@ -257,54 +266,88 @@ export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput)
         throw new ToolError('CONFIRMATION_USED', 'This confirmation id was already used or has expired.');
       }
 
-      try {
-        await tx.query(
-          `INSERT INTO orders (id, user_id, restaurant_id, restaurant_name, status, subtotal, delivery_fee, tax, total,
-             address, eta_minutes, items, idempotency_key, confirmation_id)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
-          [
-            orderId,
-            userId,
-            cart.restaurant.restaurant_id,
-            cart.restaurant.name,
-            'PLACED',
-            cart.subtotal,
-            cart.delivery_fee,
-            cart.tax,
-            cart.total,
-            address,
-            cart.eta_minutes,
-            JSON.stringify(items),
-            idempotencyKey,
-            confirmationId,
-          ],
-        );
-        await tx.query('INSERT INTO order_events (order_id, status, note) VALUES ($1,$2,$3)', [
+      // Insert with ON CONFLICT instead of catching a unique violation: after a
+      // failed statement PostgreSQL aborts the whole transaction (SQLSTATE 25P02),
+      // so a recovery query inside the same transaction would fail. DO NOTHING
+      // keeps the transaction healthy for concurrent duplicate idempotency keys.
+      const inserted = await tx.query<{ id: string }>(
+        `INSERT INTO orders (id, user_id, restaurant_id, restaurant_name, status, subtotal, delivery_fee, tax, total,
+           address, eta_minutes, items, idempotency_key, confirmation_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+         ON CONFLICT (user_id, idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+         RETURNING id`,
+        [
           orderId,
+          userId,
+          cart.restaurant.restaurant_id,
+          cart.restaurant.name,
           'PLACED',
-          'Order placed.',
-        ]);
-      } catch (err) {
-        // Unique idempotency conflict: release the claim we took and return the earlier order.
-        if (idempotencyKey) {
-          const existing = await tx.one<OrderRow>(
-            'SELECT * FROM orders WHERE user_id = $1 AND idempotency_key = $2',
-            [userId, idempotencyKey],
-          );
-          if (existing) {
-            await tx.query('UPDATE confirmations SET used_at = NULL, order_id = NULL WHERE id = $1', [confirmationId]);
-            return buildOrderView(tx, existing, { idempotent: true });
-          }
+          cart.subtotal,
+          cart.delivery_fee,
+          cart.tax,
+          cart.total,
+          address,
+          cart.eta_minutes,
+          JSON.stringify(items),
+          idempotencyKey,
+          confirmationId,
+        ],
+      );
+      if (inserted.length === 0) {
+        // Another request with the same idempotency key won the race. Release the
+        // confirmation claim we took and return the earlier order.
+        const existing = await tx.one<OrderRow>(
+          'SELECT * FROM orders WHERE user_id = $1 AND idempotency_key = $2',
+          [userId, idempotencyKey],
+        );
+        await tx.query('UPDATE confirmations SET used_at = NULL, order_id = NULL WHERE id = $1', [confirmationId]);
+        if (existing) {
+          return buildOrderView(tx, existing, { idempotent: true });
         }
-        throw err;
+        throw new ToolError('INTERNAL_ERROR', 'Idempotent order could not be resolved. Please retry.');
       }
+      await tx.query('INSERT INTO order_events (order_id, status, note) VALUES ($1,$2,$3)', [
+        orderId,
+        'PLACED',
+        'Order placed.',
+      ]);
 
       await clearCart(tx, userId);
       const row = await tx.one<OrderRow>('SELECT * FROM orders WHERE id = $1', [orderId]);
       return buildOrderView(tx, row!);
     });
   } catch (err) {
-    // If transaction rolled back, claim was rolled back too; nothing to release.
+    // Idempotency recovery for concurrent duplicate submissions.
+    //
+    // Rule: when a request fails, look up an existing order for (user_id,
+    // idempotency_key). Return it ONLY when the failure is a side effect of
+    // a concurrent commit that won the race:
+    //   - CART_EMPTY: the winner cleared the cart after committing.
+    //   - CONFIRMATION_USED: the winner claimed this (or a) confirmation.
+    //   - any non-ToolError (infrastructure / concurrency issue).
+    // In all three cases an existing order row must be present and must carry
+    // a confirmation_id (i.e. it is a real committed order, not a stale row).
+    //
+    // Re-throw for every error a real user retry can hit, so a legitimate
+    // failure is never masked by an old idempotency key:
+    //   CONFIRMATION_EXPIRED, CONFIRMATION_MISMATCH, CONFIRMATION_INVALID,
+    //   DIET_BLOCKED, allergen blocks, OVER_LIMIT_CONFIRMATION_REQUIRED,
+    //   RESTAURANT_CLOSED, BUDGET_EXCEEDED, NOT_FOUND, etc.
+    if (idempotencyKey) {
+      const isInfraError = !(err instanceof ToolError);
+      const isRaceSideEffect =
+        err instanceof ToolError &&
+        (err.code === 'CART_EMPTY' || err.code === 'CONFIRMATION_USED');
+      if (isInfraError || isRaceSideEffect) {
+        const existing = await db.one<OrderRow>(
+          'SELECT * FROM orders WHERE user_id = $1 AND idempotency_key = $2',
+          [userId, idempotencyKey],
+        );
+        if (existing && existing.confirmation_id) {
+          return buildOrderView(db, existing, { idempotent: true });
+        }
+      }
+    }
     throw err;
   }
 }

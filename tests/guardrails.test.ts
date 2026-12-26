@@ -138,6 +138,17 @@ describe('NLU parser', () => {
     expect(f.restaurantQuery).toBe('spice house 7');
   });
 
+  it('parses the "Order again" reorder message for any restaurant name', () => {
+    const a = parseOrderText('Reorder from Chaat Hub: 1 x Mysore Masala Dosa');
+    expect(a.restaurantQuery).toBe('chaat hub');
+    expect(a.quantity).toBe(1);
+    expect(a.terms).toEqual(['mysore', 'masala', 'dosa']);
+    const b = parseOrderText('Reorder from Dosa Plaza: 2 x Filter Coffee');
+    expect(b.restaurantQuery).toBe('dosa plaza');
+    expect(b.quantity).toBe(2);
+    expect(b.terms).toEqual(['filter', 'coffee']);
+  });
+
   it('marks vague requests for clarification', () => {
     expect(parseOrderText('something nice').vague).toBe(true);
     expect(parseOrderText('make it two').vague).toBe(true);

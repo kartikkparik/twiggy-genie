@@ -109,8 +109,6 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     const user = await createEvalUser(db, { diet: 'veg', allergens: [], city: 'Bengaluru', budget: 500 });
     for (let i = 0; i < 60; i++) await rateLimit(`place-order:${user.user_id}`, 60, 60_000);
     const { placeOrder } = await import('@/core/orders');
-    // Limited path: must throw the limiter's TOO_MANY_ATTEMPTS, not the
-    // confirmation validation error that a fake id would otherwise produce.
     let limitedErr: any = null;
     try {
       await placeOrder(db, user.user_id, { confirmation_id: 'cf_fake' });
@@ -119,8 +117,6 @@ describe.skipIf(!HAS_DB)('rate-limit abuse (real Postgres)', () => {
     }
     expect(limitedErr).not.toBeNull();
     expect(limitedErr?.code ?? limitedErr?.message).toMatch(/TOO_MANY_ATTEMPTS|Too many requests/);
-    // Control: with the limit not hit, the same fake id must NOT be rejected
-    // as a rate-limit error (it fails on confirmation validation instead).
     await resetRateLimits();
     let controlErr: any = null;
     try {

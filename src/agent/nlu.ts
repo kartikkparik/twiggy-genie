@@ -112,11 +112,17 @@ export function parseOrderText(text: string): ParsedOrder {
   };
 
   // Restaurant name: "order from Spice House 7, whatever they recommend"
+  // "Reorder from <name>: 2 x <dish>" always names a real restaurant, so the
+  // name is kept even when it has no restaurant-like keyword (for example "Dosa Plaza").
+  const isReorder = /^\s*reorder\b/i.test(raw);
+  if (isReorder) {
+    work = work.replace(/^\s*reorder\b/i, ' ');
+  }
   const fromMatch =
-    /\b(?:from|at)\s+([a-z0-9][a-z0-9 .'-]*?)(?=\s+(?:whatever|anything|what|which|that|under|below|in|for|please|only|and|but)\b|[,.;!?]|$)/i.exec(
+    /\b(?:from|at)\s+([a-z0-9][a-z0-9 .'-]*?)(?=\s+(?:whatever|anything|what|which|that|under|below|in|for|please|only|and|but)\b|[,.;:!?]|$)/i.exec(
       work,
     );
-  if (fromMatch && /restaurant|spice|house|kitchen|hub|dhaba|corner|cafe|point|express|bistro|bhojanalaya|canteen|grill|wok/i.test(fromMatch[1] + ' ')) {
+  if (fromMatch && (isReorder || /restaurant|spice|house|kitchen|hub|dhaba|corner|cafe|point|express|bistro|bhojanalaya|canteen|grill|wok/i.test(fromMatch[1] + ' '))) {
     out.restaurantQuery = fromMatch[1].trim().toLowerCase();
     blank(fromMatch[0]);
   } else if (fromMatch) {

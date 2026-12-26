@@ -15,7 +15,7 @@ Report vulnerabilities privately to kartikkparik@gmail.com. Do not open public i
 - MCP: SHA-256 hashed bearer tokens in api_tokens, per user.
 - OTP: 6-digit, HMAC-SHA256 hashed with session secret, 10-min TTL, 5 attempts, 3 sends/hour.
 - Passwords: scrypt + random salt.
-- Password reset revokes all API tokens and bumps `session_version`, so old cookies and tokens stop working. Logout clears the session cookie only.
+- Password reset revokes all API tokens and bumps `session_version`, so old cookies and tokens stop working. Logout bumps `session_version` server-side (revoking all web sessions for that user) and clears the session cookie, so a copied cookie stops working immediately.
 - Token rotation: DELETE `/api/auth/tokens/[id]` revokes one token. README lists the incident response steps.
 
 ## Production config

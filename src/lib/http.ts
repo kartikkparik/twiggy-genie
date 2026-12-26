@@ -82,6 +82,7 @@ const STATUS_BY_CODE: Record<string, number> = {
   EMAIL_NOT_VERIFIED: 403,
   EMAIL_SEND_FAILED: 502,
   PAYLOAD_TOO_LARGE: 413,
+  INTERNAL_ERROR: 500,
 };
 
 export function errorResponse(err: unknown): NextResponse {

@@ -6,6 +6,14 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:3010',
     viewport: { width: 1280, height: 800 },
+    // Optional override for environments where Playwright's bundled browser
+    // cannot start (for example a minimal container with a system Chromium).
+    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+      ? {
+          executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+        }
+      : {},
   },
   webServer: {
     command: 'npx next start -p 3010',
