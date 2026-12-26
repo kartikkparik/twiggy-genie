@@ -41,3 +41,4 @@ EOF
 - Rate limiting is in-memory per instance and not shared across instances.
 - Timing side channels on signup and password reset are partially mitigated (dummy hash on unknown user) but not fully eliminated.
 - The OTP send-cap serialization uses `pg_advisory_xact_lock`, so the database connection must be a transaction-mode pooler (Neon's pooled endpoint is fine) or a direct connection, not a statement-level pooler.
+- Test-only endpoints `/api/test/otp` and `/api/test/expire-otp` are unreachable on Vercel: `config.e2eTestMode` is false whenever `VERCEL=1`, even if `E2E_TEST_MODE=true` is set by mistake.
