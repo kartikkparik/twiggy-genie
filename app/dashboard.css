@@ -5,15 +5,15 @@
    ====================================================================== */
 
 :root {
-  --d-primary: #f97316;
-  --d-primary-dark: #ea580c;
-  --d-bg: #fffcf7;
-  --d-cream: #fff5e9;
+  --d-primary: #F97316;
+  --d-primary-dark: #EA580C;
+  --d-bg: #F6F2FF;
+  --d-cream: #EDE9FE;
   --d-card: #ffffff;
-  --d-text: #292524;
+  --d-text: #24103F;
   --d-muted: #78716c;
-  --d-line: #efe6db;
-  --d-line-soft: #f6efe7;
+  --d-line: #D9D0F0;
+  --d-line-soft: #E8E0F5;
   --d-success: #16a34a;
   --d-success-soft: #e9f9ef;
   --d-warn-soft: #fff4e5;
@@ -78,7 +78,7 @@
   background: var(--d-bg);
   color: var(--d-text);
   overflow: hidden;
-  font-family: var(--font-inter), 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-figtree), 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 .dash-topbar {
@@ -114,7 +114,7 @@
 }
 
 .dash-brand-name {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -238,7 +238,7 @@
   color: #9a3412;
   display: grid;
   place-items: center;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 13px;
   flex: none;
@@ -388,7 +388,7 @@
 
 .d-chat-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -485,7 +485,7 @@
 
 .d-welcome-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: clamp(24px, 2.4vw, 31px);
   line-height: 1.15;
   letter-spacing: -0.035em;
@@ -835,7 +835,7 @@
 
 .d-dish-name {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -843,7 +843,7 @@
 }
 
 .d-dish-price {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 15px;
   color: #292524;
@@ -971,7 +971,7 @@
 
 .d-preview-rest {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -1030,7 +1030,7 @@
   font-weight: 800;
   color: var(--d-text) !important;
   font-size: 14px !important;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
 .d-preview-info {
@@ -1261,7 +1261,7 @@
 
 .d-order-card-rest {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 15.5px;
   font-weight: 800;
 }
@@ -1447,6 +1447,11 @@
   line-height: 1.45;
   color: var(--d-text);
   max-height: 140px;
+  scrollbar-width: none;
+  overflow-y: auto;
+}
+.d-composer-input::-webkit-scrollbar {
+  display: none;
 }
 
 .d-composer-input::placeholder {
@@ -1515,7 +1520,7 @@
 
 .d-card-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -1567,7 +1572,7 @@
 
 .d-empty-title {
   margin: 2px 0 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 15px;
   font-weight: 800;
 }
@@ -1681,7 +1686,7 @@
 .d-cart-line-total {
   font-size: 13px;
   font-weight: 800;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   white-space: nowrap;
 }
 
@@ -1707,7 +1712,7 @@
 
 .d-totals-grand {
   padding-top: 5px;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 15px !important;
   color: var(--d-text) !important;
@@ -1749,7 +1754,7 @@
 
 .d-order-rest {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 800;
 }
@@ -1783,7 +1788,7 @@
 }
 
 .d-order-total {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-weight: 800;
   font-size: 13.5px;
   color: var(--d-text);
@@ -1885,7 +1890,7 @@
 
 .d-modal-title {
   margin: 0;
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: var(--font-bricolage), 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -1992,602 +1997,4 @@
   border-color: var(--d-primary);
   background: var(--d-cream);
   color: #9a3412;
-}
-
-.d-guard-summary {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  border-radius: 12px;
-  padding: 9px 11px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #9a3412;
-  margin-bottom: 4px;
-}
-
-.d-guard-summary svg {
-  flex: none;
-  margin-top: 1px;
-}
-
-.d-modal-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.d-modal-actions .d-btn {
-  flex: 1;
-}
-
-.d-mcp-box {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--d-line);
-}
-
-.d-mcp-title {
-  margin: 0 0 5px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #44403c;
-}
-
-.d-mcp-text {
-  margin: 0 0 7px;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--d-muted);
-}
-
-.d-mcp-endpoint {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: #fffcf8;
-  border: 1px solid var(--d-line);
-  border-radius: 10px;
-  padding: 7px 8px 7px 10px;
-  margin-bottom: 7px;
-}
-
-.d-mcp-endpoint code {
-  background: transparent;
-  padding: 0;
-  overflow-wrap: anywhere;
-}
-
-/* ======================================================================
-   Mobile tab bar (hidden on desktop/tablet)
-   ====================================================================== */
-
-.dash-mobile-tabs {
-  display: none;
-}
-
-/* ======================================================================
-   Focus + motion
-   ====================================================================== */
-
-.dash-shell button:focus-visible,
-.dash-shell select:focus-visible,
-.dash-shell input:focus-visible,
-.dash-shell textarea:focus-visible,
-.d-modal button:focus-visible,
-.d-modal input:focus-visible,
-.d-modal select:focus-visible {
-  outline: 2.5px solid rgba(249, 115, 22, 0.6);
-  outline-offset: 2px;
-}
-
-.d-composer-input:focus-visible {
-  outline: none;
-}
-
-@keyframes d-msg-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes d-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes d-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes d-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes d-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes d-twinkle {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.86) rotate(0);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08) rotate(14deg);
-  }
-}
-
-@keyframes d-pop {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes d-typing {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-}
-
-@keyframes d-online-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.14);
-  }
-  50% {
-    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.08);
-  }
-}
-
-/* ======================================================================
-   Tablet (821px - 1180px): chat full width, cart + orders in a drawer
-   ====================================================================== */
-
-@media (max-width: 1180px) {
-  .dash-main {
-    grid-template-columns: 1fr;
-    padding: 16px 20px 20px;
-  }
-
-  .dash-side {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(420px, 92vw);
-    z-index: 60;
-    background: var(--d-bg);
-    padding: 12px;
-    transform: translateX(106%);
-    transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1);
-    box-shadow: -24px 0 60px rgba(41, 37, 36, 0.16);
-  }
-
-  .dash-side.is-open {
-    transform: translateX(0);
-  }
-
-  .dash-side-inner {
-    background: var(--d-bg);
-    border-radius: 20px;
-    min-height: 0;
-  }
-
-  .dash-side-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 6px 10px;
-    flex: none;
-  }
-
-  .dash-side-title {
-    margin: 0;
-    font-family: var(--font-jakarta), 'Plus Jakarta Sans', 'Inter', sans-serif;
-    font-size: 17px;
-    font-weight: 800;
-  }
-
-  .dash-side-scroll {
-    padding: 0 2px 8px;
-  }
-
-  .dash-side-toggle {
-    display: inline-flex;
-  }
-
-  .dash-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 55;
-    background: rgba(41, 37, 36, 0.38);
-    animation: d-fade 0.18s ease both;
-  }
-}
-
-/* ======================================================================
-   Mobile (<= 820px): full-width chat, bottom tabs, sticky composer
-   ====================================================================== */
-
-@media (max-width: 820px) {
-  .dash-topbar {
-    padding: 9px 12px;
-    gap: 8px;
-  }
-
-  .dash-brand {
-    gap: 7px;
-  }
-
-  .dash-brand-mark {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-  }
-
-  .dash-brand-name {
-    font-size: 16px;
-  }
-
-  .dash-top-actions {
-    gap: 6px;
-  }
-
-  .dash-city {
-    height: 34px;
-    padding: 0 7px 0 8px;
-    gap: 4px;
-  }
-
-  .dash-city select {
-    font-size: 12.5px;
-    max-width: 84px;
-    padding-right: 14px;
-  }
-
-  .dash-city-caret {
-    right: 6px;
-  }
-
-  .dash-side-toggle {
-    display: none;
-  }
-
-  .dash-profile-btn {
-    padding: 0;
-    border: 0;
-    background: none;
-    height: auto;
-  }
-
-  .dash-profile-name {
-    display: none;
-  }
-
-  .dash-avatar {
-    width: 32px;
-    height: 32px;
-  }
-
-  .dash-logout-btn {
-    padding: 0;
-    border: 0;
-    background: none;
-    width: 32px;
-    height: 32px;
-    justify-content: center;
-  }
-
-  .dash-logout-text {
-    display: none;
-  }
-
-  .dash-main {
-    padding: 0;
-    gap: 0;
-  }
-
-  .dash-chat-area {
-    display: none;
-  }
-
-  .dash-main[data-mobile-tab='genie'] .dash-chat-area {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .dash-main[data-mobile-tab='genie'] .dash-side {
-    display: none;
-  }
-
-  .dash-side {
-    display: flex;
-    position: static;
-    transform: none;
-    width: auto;
-    max-width: none;
-    flex: 1;
-    min-height: 0;
-    z-index: auto;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .dash-side-head {
-    display: none;
-  }
-
-  .dash-side-inner {
-    background: transparent;
-    border-radius: 0;
-  }
-
-  .dash-side-scroll {
-    padding: 12px 12px calc(18px + env(safe-area-inset-bottom, 0px));
-    gap: 12px;
-  }
-
-  .dash-main[data-mobile-tab='cart'] .dash-pane-orders {
-    display: none;
-  }
-
-  .dash-main[data-mobile-tab='orders'] .dash-pane-cart {
-    display: none;
-  }
-
-  .dash-backdrop {
-    display: none;
-  }
-
-  .d-chat {
-    border-radius: 0;
-    border-left: 0;
-    border-right: 0;
-    border-top: 0;
-    box-shadow: none;
-  }
-
-  .d-chat-head {
-    padding: 10px 14px;
-    gap: 10px;
-  }
-
-  .d-chat-title {
-    font-size: 15px;
-  }
-
-  .d-chat-sub {
-    font-size: 11.5px;
-  }
-
-  .d-messages {
-    padding: 14px 12px 8px;
-    gap: 14px;
-  }
-
-  .d-msg {
-    max-width: 96%;
-  }
-
-  .d-bubble {
-    font-size: 14px;
-    padding: 10px 13px;
-  }
-
-  .d-welcome {
-    padding: 6px 2px 12px;
-  }
-
-  .d-welcome-title {
-    font-size: 24px;
-  }
-
-  .d-welcome-sub {
-    font-size: 13.5px;
-    margin-top: 8px;
-  }
-
-  .d-suggestions {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 16px;
-  }
-
-  .d-suggestion {
-    padding: 10px 11px;
-    font-size: 13px;
-  }
-
-  .d-composer {
-    padding: 8px 10px 9px;
-    gap: 7px;
-  }
-
-  .d-guardrails {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
-  }
-
-  .d-guardrails::-webkit-scrollbar {
-    display: none;
-  }
-
-  .d-chip {
-    flex: none;
-  }
-
-  .d-composer-input {
-    font-size: 16px;
-    padding: 6px 0;
-  }
-
-  .d-composer-hint {
-    display: none;
-  }
-
-  .d-send-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-  }
-
-  .d-dish-card {
-    padding: 10px;
-    gap: 10px;
-    border-radius: 18px;
-  }
-
-  .d-dish-thumb .dish-art,
-  .d-dish-thumb .dish-art svg {
-    width: 56px !important;
-    height: 56px !important;
-  }
-
-  .d-preview,
-  .d-order-card {
-    padding: 13px;
-    border-radius: 18px;
-  }
-
-  .d-progress-label {
-    font-size: 9px;
-  }
-
-  .d-card {
-    border-radius: 18px;
-    padding: 14px;
-  }
-
-  .d-modal {
-    padding: 18px;
-    border-radius: 20px;
-  }
-
-  .d-grid-2 {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .dash-mobile-tabs {
-    display: flex;
-    flex: none;
-    align-items: stretch;
-    background: #ffffff;
-    border-top: 1px solid var(--d-line-soft);
-    padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
-    gap: 4px;
-    z-index: 40;
-  }
-
-  .dash-tab {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    border: 0;
-    background: transparent;
-    border-radius: 14px;
-    padding: 7px 4px;
-    font: inherit;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--d-muted);
-    cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
-  }
-
-  .dash-tab.is-active {
-    color: var(--d-primary-dark);
-    background: var(--d-cream);
-  }
-
-  .dash-tab-ico {
-    position: relative;
-    display: inline-flex;
-  }
-
-  .dash-tab-badge {
-    position: absolute;
-    top: -5px;
-    right: -9px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: var(--d-primary);
-    color: #ffffff;
-    font-size: 9.5px;
-    font-weight: 800;
-    font-style: normal;
-    display: inline-grid;
-    place-items: center;
-  }
-
-  .dash-toast {
-    bottom: 84px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dash-shell *,
-  .dash-shell *::before,
-  .dash-shell *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-
-  .d-messages {
-    scroll-behavior: auto;
-  }
 }
