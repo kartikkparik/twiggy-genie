@@ -1,2 +1,4 @@
-/* test */
-.foo { color: red; }
+/* 100 byte test */
+.a { color: red; }
+.b { color: blue; }
+.c { color: green; }
