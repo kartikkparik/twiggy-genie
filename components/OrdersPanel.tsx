@@ -60,9 +60,11 @@ export function OrderProgress({ order }: { order: Order }) {
 export default function OrdersPanel({
   orders,
   onCancel,
+  onReorder,
 }: {
   orders: Order[];
   onCancel: (orderId: string) => Promise<string | null>;
+  onReorder?: (order: Order) => void;
 }) {
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [error, setError] = useState<{ id: string; message: string } | null>(null);
@@ -121,7 +123,18 @@ export default function OrdersPanel({
                 <IconPin size={13} /> {o.address}
               </p>
 
-              <OrderProgress order={o} />
+              {!['DELIVERED', 'CANCELLED'].includes(o.status) && <OrderProgress order={o} />}
+
+              {onReorder && (
+                <button
+                  type="button"
+                  className="d-btn d-btn-soft d-btn-sm"
+                  onClick={() => onReorder(o)}
+                  style={{ marginTop: 8 }}
+                >
+                  Order again
+                </button>
+              )}
 
               {error && error.id === o.order_id && (
                 <p className="d-inline-error" role="alert">
