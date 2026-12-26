@@ -17,7 +17,7 @@
 **Unresolved / blocked.**
 - Short-TTL confirmation expiry and deployed-SHA comparison require Vercel token / DB credentials (lead-owned). Listed as BLOCKED with reproducible procedure.
 - Concurrency tests run in CI against real Postgres only.
-- Independent Round 10 verification is pending (lead will send final SHA to the red-team chat).
+- Independent Round 10 verification completed on head `e61421e` (2026-12-26): verdict READY WITH DOCUMENTED LIMITATIONS. Core flows, auth, isolation, order lifecycle, MCP tools and CI passed. Findings N1-N6 recorded below; N1, N3, N4, N5 addressed in this round, N2 accepted as residual risk, N6 left as-is with reason.
 
 **Release recommendation.** READY WITH DOCUMENTED LIMITATIONS. No known Critical/High exploitable production dependency vulnerability (audit clean). Core auth, isolation, order lifecycle, confirmation replay and cancellation verified. Residual gaps documented in section E.
 
@@ -44,7 +44,22 @@
 
 ## D. Ten-Round Results
 
-See `AUDIT_ROUNDS.md`. Round 10 independent verification pending on final SHA.
+See `AUDIT_ROUNDS.md`. Round 10 independent verification completed on `e61421e` (2026-12-26): PASSED WITH DOCUMENTED LIMITATIONS.
+
+## Round 10 independent review (2026-12-26)
+
+Independent red-team review of head `e61421ebe71426b7d395cc60fac9eb4a5e68201a`. Verdict: READY WITH DOCUMENTED LIMITATIONS. Core flows, auth, isolation, order lifecycle, MCP tools and CI all passed. Findings:
+
+| ID | Severity | Title | Status |
+|---|---|---|---|
+| N1 | Medium | Request body limit bypassable (chunked / spoofed Content-Length; /mcp uncapped) | VERIFIED_FIXED (streaming cap in readJson + /mcp; 413) |
+| N2 | Low-Medium | Timing side channel on signup/resend/password reset (email-send path not constant-time) | ACCEPTED_RISK (documented with measured numbers below) |
+| N3 | Low-Medium | MCP, chat, place-order not fail-closed on limiter storage outage | VERIFIED_FIXED (failClosed on all three) |
+| N4 | Low | Vercel detection brittle (VERCEL === '1') | VERIFIED_FIXED (deployed-env detection + local-only opt-in) |
+| N5 | Low | Stale docs (rate-limit in-memory claim; timing dummy-hash claim) | VERIFIED_FIXED (SECURITY.md corrected) |
+| N6 | Low | HSTS preload optional | NOT_APPLIED (reason: production domain not registered in the HSTS preload list; adding the directive alone would advertise an unregistered commitment) |
+
+Measured timing (local, 20 iterations each, PGlite dev mail driver, no network): signup existing-email path median 152 ms (150 ms setTimeout pad + DB lookup); signup new-email path median 44 ms (scrypt + verification insert + dev mail). Observed gap ~108 ms remains because the early-return path cannot safely replicate the email send or avoid the pad without leaking registration state the other way. Password reset shows a similar shape (existing account ~150 ms pad vs unknown account ~150 ms pad, plus send on the known path). This is accepted as a residual risk.
 
 ## E. Residual risks and documented limitations
 
@@ -57,7 +72,7 @@ See `AUDIT_ROUNDS.md`. Round 10 independent verification pending on final SHA.
 
 ## F. Release Decision
 
-READY WITH DOCUMENTED LIMITATIONS. Independent Round 10 verification pending.
+READY WITH DOCUMENTED LIMITATIONS. Independent Round 10 verification completed on `e61421e` (2026-12-26); see Round 10 section.
 
 ## G. Repository State
 

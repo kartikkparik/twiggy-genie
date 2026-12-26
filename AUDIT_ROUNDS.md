@@ -11,7 +11,7 @@
 | 7 | Agent and prompt injection | PASSED | tests/agent.test.ts; tests/prompt-injection.test.ts |
 | 8 | MCP and external clients | PASSED | scripts/mcp-smoke.ts against live URL (ALL CHECKS PASSED) |
 | 9 | DB, deployment, frontend, availability | PASSED WITH DOCUMENTED LIMITATIONS | tests/config.test.ts; load test documented (not run) |
-| 10 | Independent final red team | PENDING | Lead will send final branch SHA to red-team chat; not self-approved |
+| 10 | Independent final red team | PASSED WITH DOCUMENTED LIMITATIONS | Independent review on head `e61421e` dated 2026-12-26: core flows, auth, isolation, order lifecycle, MCP tools and CI passed. Findings N1-N6 (see AUDIT_FINAL_REPORT.md Round 10 section). |
 
 This round additionally:
 - Test-only endpoints fail-closed on Vercel (`config.e2eTestMode`).
