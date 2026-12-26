@@ -287,6 +287,7 @@ export default function ChatWorkspace({
   onSend,
   onSuggestion,
   onOpenCart,
+  onOpenProfile,
   bottomRef,
   textareaRef,
   overLimitThreshold,
@@ -299,11 +300,13 @@ export default function ChatWorkspace({
   onSend: () => void;
   onSuggestion: (text: string) => void;
   onOpenCart: () => void;
+  onOpenProfile?: () => void;
   bottomRef: RefObject<HTMLDivElement | null>;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   overLimitThreshold: number;
 }) {
-  const firstName = (user.name || 'there').trim().split(/\s+/)[0] || 'there';
+  const trimmedName = (user.name || '').trim();
+  const firstName = trimmedName ? trimmedName.split(/\s+/)[0] : '';
   const disabled = busy || !input.trim();
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -341,7 +344,8 @@ export default function ChatWorkspace({
               </span>
             </div>
             <h2 className="d-welcome-title">
-              Hey {firstName}! What are we craving <span>today?</span>
+              {firstName ? `Hey ${firstName}! What are we craving` : 'Aaj kya khaoge?'}{' '}
+              {firstName ? <span>today?</span> : null}
             </h2>
             <p className="d-welcome-sub">
               Tell Genie your budget, cuisine or craving. It checks your diet and allergens, previews the
@@ -377,7 +381,7 @@ export default function ChatWorkspace({
                   : 'No allergens set'}
               </span>
               <button type="button" className="d-pref d-pref-link" onClick={onOpenCart}>
-                Cart · {messages.length === 0 ? 'live panel' : 'live'}
+                Cart
               </button>
             </div>
           </div>
@@ -441,22 +445,21 @@ export default function ChatWorkspace({
       </div>
 
       <div className="d-composer">
-        <div className="d-guardrails" aria-label="Active guardrails">
-          <span className="d-chip d-chip-green">
-            <IconShield size={13} /> Guardrails on: {dietLabel(user.profile.diet)}
+        <button
+          type="button"
+          className="d-guardrail-strip"
+          onClick={() => onOpenProfile?.()}
+          aria-label="Edit preferences"
+        >
+          <IconShield size={14} />
+          <span>
+            {dietLabel(user.profile.diet)}
+            {user.profile.allergens.length ? ` · avoiding ${user.profile.allergens.join(', ')}` : ' · no allergens'}
+            {' · extra check above '}
+            {inr(overLimitThreshold)}
           </span>
-          {user.profile.allergens.length > 0 ? (
-            <span className="d-chip d-chip-amber">
-              <IconAlert size={13} /> Avoiding: {user.profile.allergens.join(', ')}
-            </span>
-          ) : (
-            <span className="d-chip">No allergens set</span>
-          )}
-          <span className="d-chip">Asks before ordering</span>
-          <span className="d-chip d-chip-warn">
-            Extra check above {inr(overLimitThreshold)}
-          </span>
-        </div>
+          <IconArrowRight size={14} />
+        </button>
 
         <form
           className="d-composer-box"
