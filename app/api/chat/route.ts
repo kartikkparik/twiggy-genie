@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     const userId = await sessionUserId(req);
     if (!userId) return unauthorized();
 
-    const limited = await rateLimit(`chat:${userId}`, 60);
+    const limited = await rateLimit(`chat:${userId}`, 60, 60_000, { failClosed: true });
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const body = ChatSchema.parse(await readJson(req));

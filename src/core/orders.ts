@@ -4,6 +4,7 @@ import { config } from '@/lib/config';
 import { ToolError } from '@/lib/errors';
 import { checkDish } from '@/lib/guardrails';
 import { round2 } from '@/lib/money';
+import { rateLimit } from '@/lib/rate-limit';
 import { cartHash, clearCart, getCartView, CartView } from './cart';
 import { createConfirmation, getConfirmation } from './confirmations';
 import { syncOrderStatus, OrderRow } from './simulator';
@@ -131,6 +132,11 @@ export interface PlaceOrderInput {
 }
 
 export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput): Promise<OrderView> {
+  // Sensitive path: fail closed when shared limiter storage is unavailable.
+  const limited = await rateLimit(`place-order:${userId}`, 60, 60_000, { failClosed: true });
+  if (!limited.allowed) {
+    throw new ToolError('TOO_MANY_ATTEMPTS', `Too many requests. Retry in ${limited.retryAfterSeconds} seconds.`);
+  }
   const confirmationId = (input.confirmation_id ?? '').trim();
   const idempotencyKey = input.idempotency_key?.trim() || null;
   if (idempotencyKey && idempotencyKey.length > 200) {
