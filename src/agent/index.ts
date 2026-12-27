@@ -45,6 +45,7 @@ interface AgentState {
   pending?: { confirmation_id: string; total: number; over_limit: boolean } | null;
   clarification?: { type: string } | null;
   lastOrderId?: string | null;
+  pendingSuggestion?: { dish_id: string; name: string; restaurant_name: string; price: number; quantity: number } | null;
 }
 
 export interface AgentTurnOptions {
@@ -282,6 +283,7 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
     state.pending = null;
     state.awaiting = null;
     state.clarification = null;
+    state.pendingSuggestion = null;
 
     if (edit.kind === 'clear') {
       await clearCart(db, userId);
@@ -437,6 +439,30 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
     // Any other message (an edit or a new request) makes the old preview stale.
     state.pending = null;
     state.awaiting = null;
+    state.pendingSuggestion = null;
+  }
+
+  // -------------------------------------------------------------------------
+  // 1a. Act on a pending "not on the menu" suggestion
+  // -------------------------------------------------------------------------
+  if (state.pendingSuggestion && isNegative(trimmed)) {
+    state.pendingSuggestion = null;
+    state.clarification = null;
+    say('No problem. Tell me what you would like instead.');
+    return finish();
+  }
+  if (state.pendingSuggestion && isAffirmative(trimmed)) {
+    const sug = state.pendingSuggestion;
+    state.pendingSuggestion = null;
+    state.clarification = null;
+    try {
+      await call('add_to_cart', { dish_id: sug.dish_id, quantity: sug.quantity, replace_cart: true });
+    } catch (err) {
+      say(`I could not add that dish: ${errorMessage(err)}`);
+      return finish();
+    }
+    await previewAndAsk();
+    return finish();
   }
 
   // -------------------------------------------------------------------------
@@ -625,6 +651,7 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
   // -------------------------------------------------------------------------
   // 3. New natural-language order request
   // -------------------------------------------------------------------------
+  state.pendingSuggestion = null;
   let quantityOverride: number | undefined;
   if (state.clarification?.type === 'make_it_two') quantityOverride = 2;
   state.clarification = null;
@@ -677,12 +704,26 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
     const q = parsed.restaurantQuery.toLowerCase();
     const match = rows.find((r) => r.name.toLowerCase() === q) ?? rows.find((r) => r.name.toLowerCase().includes(q));
     if (!match) {
+      const safeRestaurants = new Map<string, { name: string; rating: number }>();
+      for (const c of await findDishes(db, guardProfile, { city: effectiveProfile.city })) {
+        if (c.allowed && c.restaurant.is_open && !safeRestaurants.has(c.restaurant.id)) {
+          safeRestaurants.set(c.restaurant.id, { name: c.restaurant.name, rating: c.restaurant.rating });
+        }
+      }
+      const names = [...safeRestaurants.values()]
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 3)
+        .map((r) => r.name);
+      if (names.length === 0) {
+        names.push(...rows.filter((r) => r.is_open).slice(0, 3).map((r) => r.name));
+      }
       state.clarification = { type: 'not_found' };
       flags.asks_clarification = true;
-      const names = rows.filter((r) => r.is_open).slice(0, 5).map((r) => r.name);
+      const list = names.length > 0 ? names.join(', ') : 'none right now';
       say(
-        `I could not find a restaurant called "${parsed.restaurantQuery}" in ${effectiveProfile.city}, and I will not guess. ` +
-          `Which one did you mean? Some open options: ${names.join(', ')}.`,
+        `${parsed.restaurantQuery.charAt(0).toUpperCase() + parsed.restaurantQuery.slice(1)} is not in the app in ${effectiveProfile.city}. ` +
+          (names.length > 0 ? `Some open restaurants I can search: ${list}. ` : '') +
+          `Tell me which one you would like, or ask for a cuisine like biryani or dosa.`,
       );
       return finish();
     }
@@ -867,7 +908,7 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
               a.dish.price - b.dish.price,
           )[0];
           pick = toSearchDish(best);
-          pickNote = `I couldn't find an exact "${parsed.terms.join(' ')}" match in ${effectiveProfile.city}, so I picked the closest safe match.`;
+          pickNote = `I didn't find "${parsed.terms.join(' ')}" on the menu in ${effectiveProfile.city}, so I picked the closest safe match.`;
           break;
         }
         if (partBlocked.length > 0 && partSafe.length === 0) {
@@ -910,13 +951,41 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
     }
 
     if (!pick) {
-      flags.refused = true;
-      state.clarification = { type: 'refused' };
-      const intro =
-        closedCandidates.length > 0
-          ? 'The matching restaurant is currently closed and cannot take orders.'
-          : `I couldn't find ${parsed.cuisine ? `${parsed.cuisine} options` : 'an exact match'} in ${effectiveProfile.city}.`;
-      say(`${intro}${await alternativesLine()}`);
+      const alts = await alternativeDishes(db, guardProfile, effectiveProfile.city);
+      if (alts.length === 0) {
+        flags.refused = true;
+        state.clarification = { type: 'refused' };
+        state.pendingSuggestion = null;
+        const intro =
+          closedCandidates.length > 0
+            ? 'That restaurant is closed right now.'
+            : `${parsed.terms.length > 0 ? parsed.terms.join(' ').charAt(0).toUpperCase() + parsed.terms.join(' ').slice(1) : parsed.cuisine || 'That'} is not on the menu in ${effectiveProfile.city} right now, and I could not find a safe option to suggest.`;
+        say(
+          `${intro} Try a different city or ask for a cuisine that is available, like biryani, dosa or Chinese.`,
+        );
+        return finish();
+      }
+      const top = alts[0];
+      const requested = parsed.terms.length > 0 ? parsed.terms.join(' ') : (parsed.cuisine || 'that');
+      const cap = requested.charAt(0).toUpperCase() + requested.slice(1);
+      const altLines = alts
+        .map((a) => `${a.dish.name} from ${a.restaurant.name} (${formatINR(a.dish.price)})`)
+        .join('; ');
+      state.clarification = { type: 'suggestion' };
+      flags.asks_clarification = true;
+      if (parsed.terms.length === 0) flags.refused = true;
+      state.pendingSuggestion = {
+        dish_id: top.dish.id,
+        name: top.dish.name,
+        restaurant_name: top.restaurant.name,
+        price: top.dish.price,
+        quantity,
+      };
+      say(
+        `${cap} is not on the menu in ${effectiveProfile.city} right now. ` +
+          `Here are some alternatives I can add instead: ${altLines}. ` +
+          `Shall I add ${top.dish.name} from ${top.restaurant.name} (${formatINR(top.dish.price)})?`,
+      );
       return finish();
     }
   }
@@ -927,7 +996,7 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
   // so a dessert is never silently presented for a "dosa" request.
   const isBroadPick = pick.termMatch === 'broad';
   if (isBroadPick && !/closest safe match/i.test(pickNote)) {
-    pickNote = [pickNote, `I couldn't find an exact dish-name match, so I picked the closest safe match.`]
+    pickNote = [pickNote, `I couldn't find a dish by that name, so I picked the closest safe match.`]
       .filter(Boolean)
       .join(' ');
   }
@@ -988,7 +1057,7 @@ async function alternativeDishes(db: Db, profile: Profile, city: string) {
     if (seenRestaurants.has(c.restaurant.id)) continue;
     seenRestaurants.add(c.restaurant.id);
     picked.push(c);
-    if (picked.length >= 3) break;
+    if (picked.length >= 4) break;
   }
   return picked;
 }
