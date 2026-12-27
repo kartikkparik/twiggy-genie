@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { User } from './dashboard-types';
 import { CITIES } from './dashboard-types';
 import GenieAvatar from './GenieAvatar';
@@ -144,39 +145,42 @@ export default function DashboardHeader({
         </button>
       </div>
 
-      {cityOpen && (
-        <div className="d-modal-backdrop" onClick={() => setCityOpen(false)}>
-          <div
-            ref={citySheetRef}
-            className="d-city-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="city-sheet-title"
-            tabIndex={-1}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="d-sheet-handle" />
-            <h3 id="city-sheet-title" className="d-sheet-title">
-              Delivery city
-            </h3>
-            <div className="d-city-list">
-              {CITIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={`d-city-option ${c === user.profile.city ? 'is-active' : ''}`}
-                  onClick={() => {
-                    onChangeCity(c);
-                    setCityOpen(false);
-                  }}
-                >
-                  {c}
-                </button>
-              ))}
+      {cityOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="d-modal-backdrop" onClick={() => setCityOpen(false)}>
+            <div
+              ref={citySheetRef}
+              className="d-city-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="city-sheet-title"
+              tabIndex={-1}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="d-sheet-handle" />
+              <h3 id="city-sheet-title" className="d-sheet-title">
+                Delivery city
+              </h3>
+              <div className="d-city-list">
+                {CITIES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={`d-city-option ${c === user.profile.city ? 'is-active' : ''}`}
+                    onClick={() => {
+                      onChangeCity(c);
+                      setCityOpen(false);
+                    }}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </header>
   );
 }
