@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserId } from '@/auth/http';
+import { clearCart, getCartView } from '@/core/cart';
 import { createApiToken, getUser, ProfileInputSchema, updateProfile } from '@/core/users';
 import { getDb } from '@/db';
 import { errorResponse, readJson, unauthorized } from '@/lib/http';
@@ -26,7 +27,14 @@ export async function PATCH(req: NextRequest) {
     if (!userId) return unauthorized();
     const input = ProfileInputSchema.parse(await readJson(req));
     const db = await getDb();
-    await updateProfile(db, userId, input);
+    const before = await getUser(db, userId);
+    const updated = await updateProfile(db, userId, input);
+    // A cart holds dishes from one restaurant. If the delivery city changes to
+    // another city, drop a cart whose restaurant is not in the new city.
+    if (before && before.profile.city !== updated.city) {
+      const cart = await getCartView(db, userId);
+      if (cart.restaurant && cart.restaurant.city !== updated.city) await clearCart(db, userId);
+    }
     const user = await getUser(db, userId);
     return NextResponse.json({ user });
   } catch (err) {

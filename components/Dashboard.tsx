@@ -317,6 +317,8 @@ export default function Dashboard({
         throw new Error(data?.error?.message || 'Could not change city.');
       }
       onUserChange(data.user);
+      // The server clears a cart from another city when the city changes.
+      void fetchOrders();
     } catch (err) {
       setToast(err instanceof Error ? err.message : 'Could not change city.');
     } finally {
@@ -488,6 +490,7 @@ export default function Dashboard({
           onSaved={(u) => {
             onUserChange(u);
             setProfileOpen(false);
+            void fetchOrders();
           }}
         />
       )}
