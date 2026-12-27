@@ -13,20 +13,20 @@
 | `npm run mcp:smoke` | MCP SDK client checks against `/mcp` | a running server (`BASE_URL`) |
 | `npx playwright test` | 38 browser scenarios against a built server | Chromium plus system libraries |
 
-## Latest local results (2026-12-27, branch `audit/final-release-closure`, Node 24)
+## Latest local results (2026-12-27, `main`, Node 24)
 
 | Check | Result |
 |---|---|
 | `npm run typecheck` | pass, 0 errors |
 | `npm run lint` | pass, 0 errors, 57 warnings |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite) | 146 passed, 16 skipped (162 total); 12 files passed, 2 skipped |
+| `npm test` (PGlite) | 150 passed, 16 skipped (166 total); 12 files passed, 2 skipped |
 | `npm run build` | pass |
-| `npm run eval` | 40/40 intents passed, 0 constraint violations |
+| `npm run eval` | 40/40 intents passed, 0 constraint violations, 3.05 avg tool calls, 47 ms avg, 0 tokens, $0 |
 | `npm run http:smoke` | all checks passed |
 | `npm run mcp:smoke` | 35 passed, 1 skipped (expired confirmation) |
-| Playwright (38 scenarios) | 38 passed in CI run [52046019261](https://github.com/kartikkparik/twiggy-genie/actions/runs/52046019261); not run on this machine (Chromium system libraries missing) |
-| Vitest with real PostgreSQL | passed in CI run [52046019261](https://github.com/kartikkparik/twiggy-genie/actions/runs/52046019261) (`verify` job); not run on this machine (no local Postgres) |
+| Playwright (38 scenarios) | 38 passed in CI run [52050244473](https://github.com/kartikkparik/twiggy-genie/actions/runs/52050244473); not run on this machine (Chromium system libraries missing) |
+| Vitest with real PostgreSQL | passed in CI run [52050244473](https://github.com/kartikkparik/twiggy-genie/actions/runs/52050244473) (`verify` job); not run on this machine (no local Postgres) |
 
 The 16 skipped PGlite tests are the suites that need real PostgreSQL: `tests/concurrency.test.ts` (6), `tests/rate-limit-abuse.test.ts` (9) and one auth concurrency case. They run in CI with a Postgres 16 service container, and locally with `DATABASE_URL=postgres://… npm test`.
 
