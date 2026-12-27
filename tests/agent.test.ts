@@ -258,6 +258,7 @@ describe('Genie deterministic agent', () => {
     expect(events).toContain('tool_call:add_to_cart');
     expect(events).toContain('tool_call:preview_order');
     expect(events).toContain('cart');
+    expect(events).toContain('preview');
     expect(events).toContain('done');
   });
 
