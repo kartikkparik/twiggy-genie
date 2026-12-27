@@ -505,3 +505,37 @@ describe('Genie order and account intents', () => {
     expect(turn.text.toLowerCase()).toContain('closed');
   });
 });
+
+describe('natural replies for missing dishes and restaurants', () => {
+  it('gives a friendly reply when poha is not on the menu', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'poha order karo' });
+    expect(turn.text.toLowerCase()).toContain('not on the menu');
+    expect(turn.text).not.toMatch(/exact match|no match found|I will not guess|constraint/i);
+    expect(turn.flags.asks_clarification).toBe(true);
+  });
+
+  it('adds the suggested dish when the user says yes to a not-on-menu suggestion', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'poha order karo' });
+    expect(turn.flags.asks_clarification).toBe(true);
+    const follow = await runAgentTurn({ db, userId: user.user_id, message: 'yes', conversationId: turn.conversation_id });
+    expect(follow.flags.needs_confirmation).toBe(true);
+    expect(follow.text).toContain('Shall I place the order');
+  });
+
+  it('gives a friendly reply when pizza is not on the menu', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'pizza' });
+    expect(turn.text.toLowerCase()).toContain('not on the menu');
+    expect(turn.text).not.toMatch(/exact match|no match found|I will not guess|constraint/i);
+  });
+
+  it('lists real restaurants for an unknown restaurant name', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'order from Spice House 999' });
+    expect(turn.flags.asks_clarification).toBe(true);
+    expect(turn.text.toLowerCase()).toContain('not in the app');
+    expect(turn.text).not.toMatch(/I will not guess/i);
+  });
+});
