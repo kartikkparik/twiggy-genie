@@ -14,26 +14,16 @@ Twiggy Genie is a food-ordering agent for 6 Indian cities (120 restaurants, 3,00
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Submission pack: [docs/SUBMISSION.md](docs/SUBMISSION.md)
 
-Production serves `main`. The live app does not expose a build SHA, so the deployed commit is checked with the Vercel API (steps in `docs/DEPLOYMENT.md`). On 2026-12-27 production was READY and built from `main` at `4db0fcf`. CI status for the current commit is shown by the badge above, and it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
-
-## What it does
-
-- **Genie web app** — sign up with email OTP, set diet/allergens/city/budget/address, chat with the Genie (Hinglish supported, optional voice input), see real tool activity, dish cards, an order preview card with confirmation, a live cart, and order tracking with cancel and reorder. Responsive layout with bottom tabs on mobile.
-- **Remote MCP server** — 9 typed tools over Streamable HTTP, one bearer token per user. Any MCP-capable client that speaks Streamable HTTP can search restaurants, manage a cart, preview, place, track, cancel and list orders.
-- **Server-side commerce core** — one shared tool layer (`src/core/tools.ts`) used by both the web agent and MCP, so neither an LLM nor a hand-written MCP call can skip guardrails, pricing or ownership checks.
+Production serves `main`. The live app does not expose a build SHA, so the deployed commit is checked with the Vercel API (steps in `docs/DEPLOYMENT.md`). On 2026-12-27 production was READY and built from `main` at `a9686f1`. CI status for the current commit is shown by the badge above, and it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
 
 ## Key features
 
 - Commerce: restaurants, menus, single-restaurant carts, orders, profile, auth, order-status simulator, confirmation ids.
 - MCP: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`, `list_orders` — Zod input/output schemas, structured JSON responses, bearer-token auth, rate limiting (300 req/min per user, shared store, fails closed).
 - Guardrails in code: veg/Jain/non-veg and allergen blocking (unknown allergen data is treated as unsafe), closed restaurants rejected, cart above ₹2,000 needs an explicit extra confirmation, confirmation ids are single-use, expire in 10 minutes and are bound to user + cart snapshot, prompt-injection stripping from restaurant data, per-user isolation on every query.
-- Deterministic agent: rule-based NLU with multi-turn edits, clarification, refusals with safe alternatives, partial-match disclosure, reorder by restaurant name. An optional OpenAI-compatible LLM can fill parsing gaps only; it never decides safety, price, availability, identity, confirmation or order state and is not required.
+- Deterministic agent: rule-based NLU with multi-turn edits, clarification, refusals with safe alternatives, partial-match disclosure, reorder by restaurant name. When a dish or restaurant is not in the dataset, it says so in plain words, lists 2-4 real safe alternatives with restaurant and price, and offers to add the top pick; a yes or haan adds that dish through the shared tool layer and continues to preview. An optional OpenAI-compatible LLM can fill parsing gaps only; it never decides safety, price, availability, identity, confirmation or order state and is not required.
 - Auth: scrypt password hashes, HttpOnly SameSite=Lax JWT session cookie, email OTP verification (10 min TTL, 5 attempts, 3 sends/email/hour), password reset, Brevo/Resend email drivers (console driver for local dev). Logout bumps `session_version` server-side, so copied session cookies stop working immediately.
 - Evals and tests: 40 scripted intents in-process, Vitest on PGlite and real PostgreSQL, Playwright browser E2E, HTTP smoke, MCP smoke with the official MCP SDK client.
-
-## Screenshots
-
-No screenshot or GIF assets are committed in this repository. The live app and the manual test script in [docs/DEMO.md](docs/DEMO.md) are the visual references.
 
 ## Architecture
 
@@ -179,20 +169,34 @@ npm run mcp:smoke      # MCP SDK client checks against a running server (BASE_UR
 npm run db:seed        # seed restaurants/dishes into DATABASE_URL
 ```
 
+## Eval results
+
+Fresh `npm run eval` on main at `a9686f1` (27 December 2026, in-process, deterministic agent, no LLM key):
+
+| Metric | Value |
+|---|---|
+| Intents passed | 40/40 |
+| Constraint violations | 0 |
+| Average tool calls | 3.05 |
+| Average latency | 109 ms |
+| Cost | ₹0 / $0 (free tiers, deterministic agent) |
+
+The eval is a deterministic sample of 40 scripted intents, not proof of open-ended reliability.
+
 ## Testing
 
-Latest verification on branch `audit/final-release-closure` (2026-12-27, Node 24, PGlite):
+Latest verification on main at `a9686f1` (2026-12-27, Node 24, PGlite):
 
 | Check | Result |
 |---|---|
 | `npm run typecheck` | Pass, 0 errors |
 | `npm run lint` | Pass, 0 errors, 57 warnings (all `no-explicit-any` in tests and smoke scripts) |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite, no `DATABASE_URL`) | 146 passed, 16 skipped (162 total) |
+| `npm test` (PGlite, no `DATABASE_URL`) | 150 passed, 16 skipped (166 total) |
 | `npm test` with `DATABASE_URL` (real PostgreSQL 16) | passed in CI `verify` job (run 52046019261) |
 | `npm run build` | Pass |
 | Playwright `npx playwright test` (real UI + backend) | 38 passed in CI `e2e` job (run 52046019261) |
-| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, ~54 ms avg, 0 LLM tokens |
+| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, ~109 ms avg, 0 LLM tokens |
 | `npm run http:smoke` (local server) | all checks passed |
 | `npm run mcp:smoke` (local server, official SDK client) | 35 passed, 1 skipped (expired-confirmation case needs a short-TTL server) |
 
