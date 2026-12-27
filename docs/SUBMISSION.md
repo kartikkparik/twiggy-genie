@@ -97,7 +97,7 @@ Verified on `main` on 27 December 2026 (Node 24, PGlite locally, real PostgreSQL
 - TypeScript: npm run typecheck passes, 0 errors.
 - Lint: npm run lint passes, 0 errors, 57 warnings (all no-explicit-any in tests and smoke scripts).
 - Dependency audit: npm audit and npm audit --omit=dev report 0 vulnerabilities.
-- Unit/integration tests (Vitest, in-memory PGlite): 150 passed, 16 skipped, 166 total (the skipped suites require real PostgreSQL).
+- Unit/integration tests (Vitest, in-memory PGlite): 152 passed, 16 skipped, 168 total (the skipped suites require real PostgreSQL).
 - Unit/integration tests (Vitest, real PostgreSQL 16): passed in the CI verify job (run 52050244473), includes concurrent idempotency, duplicate placement, rate-limit abuse and cross-user isolation.
 - Production build: npm run build passes.
 - Browser E2E (Playwright, real UI + real backend): 38 passed in the CI e2e job (run 52050244473).

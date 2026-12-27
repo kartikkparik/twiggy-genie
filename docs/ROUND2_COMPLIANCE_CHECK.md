@@ -52,7 +52,7 @@ Checked on `main` on 27 December 2026, against the code, the dataset files and a
 | Public repo created after 21 Dec 2026 | GitHub | `kartikkparik/twiggy-genie`, created 2026-12-25, public | Verified |
 | Live link that works without the user | Vercel | `https://twiggy-genie-opal-three.vercel.app` returns 200 on the sign-in page | Verified |
 | README.md and ARCHITECTURE.md | repo root, `docs/ARCHITECTURE.md` | Both present and current | Verified |
-| Tests and eval script | `tests/`, `scripts/` | 150 passed, 16 skipped locally; real PostgreSQL and 38 Playwright scenarios in CI | Verified |
+| Tests and eval script | `tests/`, `scripts/` | 152 passed, 16 skipped locally; real PostgreSQL and 38 Playwright scenarios in CI | Verified |
 | 3-line submission pitch | `docs/SUBMISSION.md` → 3-line submission pitch | Ready to paste into the portal | Verified |
 | Free tools only, no paid API | whole stack | Vercel Hobby + Neon free tier; deterministic agent needs no LLM key; eval cost $0 | Verified |
 

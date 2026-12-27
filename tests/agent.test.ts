@@ -538,4 +538,24 @@ describe('natural replies for missing dishes and restaurants', () => {
     expect(turn.text.toLowerCase()).toContain('not in the app');
     expect(turn.text).not.toMatch(/I will not guess/i);
   });
+
+  it('drops command words from a missing dish name ("momos bhejo")', async () => {
+    expect(parseOrderText('momos bhejo').terms).toEqual(['momo']);
+    expect(parseOrderText('sushi chahiye').terms).toEqual(['sushi']);
+    expect(parseOrderText('2 dosa bhej do').terms).toEqual(['dosa']);
+    expect(parseOrderText('paneer la do').terms).toEqual(['paneer']);
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'momos bhejo' });
+    expect(turn.text.toLowerCase()).toContain('not on the menu');
+    expect(turn.text.toLowerCase()).not.toContain('bhejo');
+  });
+
+  it('treats "order from <name>" as a restaurant name even without a keyword', async () => {
+    expect(parseOrderText('order from Pizza Hut').restaurantQuery).toBe('pizza hut');
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'order from Pizza Hut' });
+    expect(turn.flags.asks_clarification).toBe(true);
+    expect(turn.text.toLowerCase()).toContain('not in the app');
+    expect(turn.text).not.toMatch(/I will not guess/i);
+  });
 });

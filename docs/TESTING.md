@@ -20,7 +20,7 @@
 | `npm run typecheck` | pass, 0 errors |
 | `npm run lint` | pass, 0 errors, 57 warnings |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite) | 150 passed, 16 skipped (166 total); 12 files passed, 2 skipped |
+| `npm test` (PGlite) | 152 passed, 16 skipped (168 total); 12 files passed, 2 skipped |
 | `npm run build` | pass |
 | `npm run eval` | 40/40 intents passed, 0 constraint violations, 3.05 avg tool calls, 47 ms avg, 0 tokens, $0 |
 | `npm run http:smoke` | all checks passed |
