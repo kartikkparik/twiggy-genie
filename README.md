@@ -14,7 +14,7 @@ Twiggy Genie is a food-ordering agent for 6 Indian cities (120 restaurants, 3,00
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Submission pack: [docs/SUBMISSION.md](docs/SUBMISSION.md)
 
-Production serves `main`. The live app does not expose a build SHA, so the deployed commit is checked with the Vercel API; the current production deployment is `dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g` in state READY, built from `8617f54` (verified 2026-12-27, steps in `docs/DEPLOYMENT.md`). CI status for the current commit is shown by the badge above, and it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
+Production serves `main`. The live app does not expose a build SHA, so the deployed commit is checked with the Vercel API (steps in `docs/DEPLOYMENT.md`). On 2026-12-27 production was READY and built from `main` at `4db0fcf`. CI status for the current commit is shown by the badge above, and it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
 
 ## What it does
 
