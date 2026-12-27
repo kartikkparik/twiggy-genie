@@ -104,7 +104,7 @@ Verified on branch `audit/final-release-closure` on 27 December 2026 (Node 24, P
 - HTTP smoke (local server): all auth, chat, cart, order and isolation checks passed.
 - Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~54 ms average latency, 0 LLM tokens, $0 cost.
 - Production read-only probes: GET / 200 with security headers; /api/auth/me and /api/orders 401; POST /mcp without auth 401 JSON-RPC -32001; GET /mcp 405; /api/test/otp and /api/test/expire-otp 404.
-- Production deployment: Vercel deployment dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g, state READY, built from main commit 8617f54, served on twiggy-genie-opal-three.vercel.app.
+- Production deployment: state READY, built from main commit 4db0fcf, served on twiggy-genie-opal-three.vercel.app (checked through the Vercel API).
 ```
 
 MCP compatibility: the MCP server was exercised with the official `@modelcontextprotocol/sdk` client (local HTTP smoke: initialize, tool discovery, schemas, all 9 tools, auth failures, invalid input, error responses, cross-user isolation, repeated calls). Claude, ChatGPT, Cursor, Gemini and MCP Inspector were not individually tested.

@@ -9,7 +9,7 @@ Last updated 27 December 2026, on branch `audit/final-release-closure`, from `ma
 Inspected the real code on current `main`: `src/` (agent, auth, core commerce, db, lib, mcp), `app/` routes, `components/`, `scripts/`, `tests/`, `data/`, CI workflow and the docs set. Earlier rounds are kept in `AUDIT_ROUNDS.md`, `AUDIT_FINDINGS.md` and the archive; this file records the final state only.
 
 - Starting commit: `8617f54` (PR #21 squash).
-- Production before this pass: deployment `dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g`, state READY, git commit `8617f54`, alias `twiggy-genie-opal-three.vercel.app`.
+- Production before this pass: state READY, git commit `8617f54`, alias `twiggy-genie-opal-three.vercel.app`.
 
 ## 2. What changed in this pass
 
@@ -76,5 +76,5 @@ The only frontend change is a type annotation in `components/Dashboard.tsx`; no 
 
 ## 7. Deployment and branch state
 
-- Production: `dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g`, READY, git commit `8617f54`, aliases `twiggy-genie-opal-three.vercel.app` and `twiggy-genie-kartikkparik.vercel.app`. Verified through the Vercel API on 2026-12-27.
-- This branch is not merged and not deployed. The merge and the redeploy are separate, owner-approved steps.
+- This pass was merged as `4db0fcf` and deployed: state READY, git commit `4db0fcf`, aliases `twiggy-genie-opal-three.vercel.app` and `twiggy-genie-kartikkparik.vercel.app`, verified through the Vercel API on 2026-12-27.
+- `main` is protected: pull requests are required, the checks `verify` and `e2e` must pass, force pushes and branch deletion are blocked.
