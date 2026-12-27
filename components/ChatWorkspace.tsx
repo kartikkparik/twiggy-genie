@@ -203,7 +203,7 @@ function PreviewCard({
           <IconClock size={14} /> Estimated delivery ~{cart.eta_minutes} min
         </span>
         <span>
-          <IconPin size={14} /> {user.profile.address || `Home, ${user.profile.city}`}
+          <IconPin size={14} /> {preview.address || user.profile.address || `Home, ${user.profile.city}`}
         </span>
       </div>
 

@@ -151,6 +151,7 @@ describe('confirmation ids and orders', () => {
     expect(preview.confirmation_id).toMatch(/^cf_/);
     expect(preview.expires_in_seconds).toBeGreaterThan(0);
     expect(preview.total).toBe(cartBefore.total);
+    expect(preview.address).toBe('12 MG Road, Bengaluru');
 
     // Another user cannot use this confirmation id.
     const other = await newUser({ diet: 'veg', city: 'Bengaluru' });

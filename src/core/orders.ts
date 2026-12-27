@@ -84,6 +84,7 @@ export interface PreviewResult {
   total: number;
   requires_extra_confirmation: boolean;
   message: string;
+  address: string;
   cart: CartView;
 }
 
@@ -121,6 +122,7 @@ export async function previewOrder(
     message: over
       ? `Total ${cart.total} is above ${config.overLimitInr}. A second explicit confirmation is required before placing.`
       : 'Review the cart and confirm with place_order using this confirmation_id before it expires.',
+    address,
     cart,
   };
 }

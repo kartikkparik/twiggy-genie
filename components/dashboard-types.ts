@@ -118,6 +118,7 @@ export interface DishCardData {
 /** Preview built from the real preview_order cart event and confirmation id. */
 export interface PreviewCardData {
   confirmation_id: string | null;
+  address?: string;
   cart: Cart;
 }
 

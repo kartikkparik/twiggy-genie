@@ -16,6 +16,7 @@ export type AgentEvent =
   | { type: 'tool_call'; name: string; input: Record<string, unknown> }
   | { type: 'tool_result'; name: string; ok: boolean; summary: string }
   | { type: 'cart'; cart: CartView }
+  | { type: 'preview'; confirmation_id: string | null; address: string; cart: CartView }
   | { type: 'order'; order: Record<string, any> }
   | { type: 'done'; conversation_id: string; flags: AgentFlags };
 
@@ -167,8 +168,15 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
       const res = await callTool({ db, userId }, name, input);
       toolCalls += 1;
       emit({ type: 'tool_result', name, ok: true, summary: summarizeTool(name, res) });
-      if (name === 'preview_order' && res.cart) emit({ type: 'cart', cart: res.cart as CartView });
-      else if (name === 'add_to_cart' || name === 'view_cart') emit({ type: 'cart', cart: res as unknown as CartView });
+      if (name === 'preview_order' && res.cart) {
+        emit({ type: 'cart', cart: res.cart as CartView });
+        emit({
+          type: 'preview',
+          confirmation_id: typeof res.confirmation_id === 'string' ? res.confirmation_id : null,
+          address: typeof res.address === 'string' ? res.address : '',
+          cart: res.cart as CartView,
+        });
+      } else if (name === 'add_to_cart' || name === 'view_cart') emit({ type: 'cart', cart: res as unknown as CartView });
       if (name === 'place_order' || name === 'track_order' || name === 'cancel_order') {
         emit({ type: 'order', order: res });
       }

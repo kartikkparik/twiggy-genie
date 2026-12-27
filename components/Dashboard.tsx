@@ -19,6 +19,7 @@ type ChatEvent =
   | { type: 'tool_call'; name: string; input: Record<string, unknown> }
   | { type: 'tool_result'; name: string; ok: boolean; summary: string }
   | { type: 'cart'; cart: Cart }
+  | { type: 'preview'; confirmation_id: string | null; address: string; cart: Cart }
   | { type: 'order'; order: Order }
   | { type: 'done'; conversation_id?: string };
 
@@ -138,11 +139,10 @@ export default function Dashboard({
             }
             case 'cart': {
               const nextCart = event.cart;
+              // Real dish card: built from the cart view after a successful add_to_cart.
               let trace = m.trace;
               let dishes = m.dishes ?? [];
-              let preview = m.preview;
-
-              // Real dish card: built from the cart view after a successful add_to_cart.
+              const preview = m.preview;
               const addTrace = [...trace]
                 .reverse()
                 .find((t) => t.name === 'add_to_cart' && t.ok === true && !t.shown);
@@ -170,17 +170,26 @@ export default function Dashboard({
                 if (!dishes.some((d) => d.key === card.key)) dishes = [...dishes, card];
               }
 
-              // Real preview card: cart snapshot from preview_order + its confirmation id.
-              const previewTrace = [...trace]
+              return { ...m, trace, dishes, preview };
+            }
+            case 'preview': {
+              // Preview card keeps the delivery address captured when preview_order ran,
+              // so a later city switch does not rewrite an old preview.
+              const previewTrace = [...m.trace]
                 .reverse()
                 .find((t) => t.name === 'preview_order' && t.ok === true && !t.shown);
-              if (previewTrace) {
-                const idMatch = /Confirmation\s+(cf_[A-Za-z0-9_-]+)/.exec(previewTrace.summary ?? '');
-                trace = trace.map((t) => (t.id === previewTrace.id ? { ...t, shown: true } : t));
-                preview = { confirmation_id: idMatch?.[1] ?? null, cart: nextCart };
-              }
-
-              return { ...m, trace, dishes, preview };
+              const trace = previewTrace
+                ? m.trace.map((t) => (t.id === previewTrace.id ? { ...t, shown: true } : t))
+                : m.trace;
+              return {
+                ...m,
+                trace,
+                preview: {
+                  confirmation_id: event.confirmation_id,
+                  address: event.address,
+                  cart: event.cart,
+                },
+              };
             }
             case 'order': {
               const order = event.order;
