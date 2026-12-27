@@ -18,7 +18,6 @@ export async function GET(req: NextRequest) {
         id: t.id,
         name: t.label,
         created_at: t.created_at,
-        last_used_at: null,
       })),
     });
   } catch (err) {

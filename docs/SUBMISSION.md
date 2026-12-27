@@ -97,13 +97,13 @@ Verified on `main` on 27 December 2026 (Node 24, PGlite locally, real PostgreSQL
 - TypeScript: npm run typecheck passes, 0 errors.
 - Lint: npm run lint passes, 0 errors, 57 warnings (all no-explicit-any in tests and smoke scripts).
 - Dependency audit: npm audit and npm audit --omit=dev report 0 vulnerabilities.
-- Unit/integration tests (Vitest, in-memory PGlite): 152 passed, 16 skipped, 168 total (the skipped suites require real PostgreSQL).
-- Unit/integration tests (Vitest, real PostgreSQL 16): passed in the CI verify job (run 52050244473), includes concurrent idempotency, duplicate placement, rate-limit abuse and cross-user isolation.
+- Unit/integration tests (Vitest, in-memory PGlite): 154 passed, 16 skipped, 170 total (13 files passed, 2 skipped; the skipped suites require real PostgreSQL).
+- Unit/integration tests (Vitest, real PostgreSQL 16): passed in the CI verify job on main, includes concurrent idempotency, duplicate placement, rate-limit abuse and cross-user isolation.
 - Production build: npm run build passes.
-- Browser E2E (Playwright, real UI + real backend): 38 passed in the CI e2e job (run 52050244473).
+- Browser E2E (Playwright, real UI + real backend): 38 passed in the CI e2e job on main.
 - MCP smoke with the official SDK client (local server): 35 checks passed, 1 skipped (expired-confirmation case needs a short-TTL server).
 - HTTP smoke (local server): all auth, chat, cart, order and isolation checks passed.
-- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, 47 ms average latency, 0 LLM tokens, $0 cost.
+- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, 52 ms average latency, 0 LLM tokens, $0 cost.
 - Production read-only probes: GET / 200 with security headers; /api/auth/me and /api/orders 401; POST /mcp without auth 401 JSON-RPC -32001; GET /mcp 405; /api/test/otp and /api/test/expire-otp 404.
 - Production deployment: state READY, built from `main`, served on twiggy-genie-opal-three.vercel.app (checked through the Vercel API).
 ```

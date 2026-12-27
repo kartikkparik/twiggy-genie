@@ -52,18 +52,20 @@ Key idea: **the MCP server and the in-app Genie agent call the exact same tool f
 
 Tables (see `src/db/schema.ts`):
 
-- `users(id, email unique, password_hash, name, created_at)`
+- `users(id, email unique, password_hash, name, email_verified_at, session_version, created_at)`
+- `email_verifications(id, email, code_hash, purpose, attempts, sent_at, expires_at, used_at, data jsonb)` — hashed 6-digit codes for signup and password reset
 - `profiles(user_id pk, address, city, lat, lng, diet, allergens text[], budget, updated_at)`
 - `api_tokens(id, user_id, token_hash unique, label, created_at)`
 - `restaurants(id, name, city, cuisine, description, lat, lng, rating, open_hours, is_open, price_band)` — seeded with dataset ids `R001…R120`
 - `dishes(id, restaurant_id, name, veg_type, jain_friendly, spice_level, allergens text[], price, prep_minutes, rating)` — seeded with `D0001…D3000`
 - `carts(id, user_id unique, restaurant_id, created_at, updated_at)` — one active cart per user
 - `cart_items(id, cart_id, dish_id, quantity, unique(cart_id,dish_id))`
-- `confirmations(id pk, user_id, cart_hash, total, expires_at, used_at, order_id, created_at)`
+- `confirmations(id pk, user_id, cart_hash, total, address, expires_at, used_at, order_id, created_at)`
 - `orders(id, user_id, restaurant_id, restaurant_name, status, subtotal, delivery_fee, tax, total, address, eta_minutes, items jsonb, idempotency_key, confirmation_id, placed_at, cancelled_at)` + unique partial index on `(user_id, idempotency_key)`
 - `order_events(id, order_id, status, at, note)`
 - `conversations(id, user_id, state jsonb, created_at, updated_at)` — agent state machine per conversation
 - `messages(id, conversation_id, role, content, created_at)` — chat transcript
+- `rate_limit_buckets(bucket_key, window_start, count, expires_at)` — shared fixed-window rate limiter (primary key `(bucket_key, window_start)`)
 
 Every cart/order query filters by `user_id`. Orders store an item snapshot so history does not change if a menu changes.
 

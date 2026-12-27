@@ -28,7 +28,8 @@ One Next.js app holds the UI, the REST API and the MCP endpoint. The commerce ru
 
 | Folder / file | What it does |
 |---|---|
-| `app/page.tsx` | The whole web app screen: sign-up and log-in form, Genie chat, tool chips, cart panel, orders panel and profile editor. It calls `/api/*` with `fetch`. |
+| `app/page.tsx` | Small client wrapper: checks `/api/auth/me` and shows either `components/AuthScreen.tsx` or `components/Dashboard.tsx`. |
+| `components/` | The web UI: `AuthScreen` (login, signup, OTP verify, forgot/reset password), `Dashboard` (chat state, SSE reader, cart/orders polling, city switch, mobile tabs), `ChatWorkspace` (messages, tool chips, dish cards, preview card, composer), `DashboardHeader` (city sheet, profile button, logout), `ProfileModal` (preferences + MCP token), `CartPanel`, `OrdersPanel` and small art/icon components. |
 | `app/api/auth/*` | Sign-up, login, logout and profile routes. They set, read and clear the `twiggy_session` cookie. |
 | `app/api/chat/route.ts` | Chat endpoint. Checks the session cookie and rate limit, then streams agent events as SSE (`text/event-stream`). |
 | `app/api/orders/route.ts`, `app/api/orders/[id]/route.ts` | List orders + cart (`GET /api/orders`); track one order (`GET /api/orders/:id`) and cancel it (`DELETE /api/orders/:id`). |
@@ -46,8 +47,8 @@ One Next.js app holds the UI, the REST API and the MCP endpoint. The commerce ru
 | `src/lib/config.ts`, `money.ts`, `errors.ts`, `http.ts`, `rate-limit.ts`, `cities.ts` | Environment settings; totals (₹30 delivery + 5% GST); `ToolError` codes; shared API error responses and `tooManyRequests`; shared Postgres fixed-window rate limiter; city centres and haversine distance. |
 | `scripts/eval.ts` | Runs the 40 intents from `data/intents.json` end to end. In-process by default; with `BASE_URL` it drives the live HTTP API with the same checks. Writes `evals/results/latest.json`. |
 | `scripts/mcp-smoke.ts`, `scripts/http-smoke.ts`, `scripts/seed.ts` | Real MCP SDK client smoke test; HTTP smoke test for auth, chat, orders and isolation; explicit seed command. |
-| `tests/` | 48 Vitest tests in `guardrails.test.ts`, `tools.test.ts`, `agent.test.ts`, `auth.test.ts`, using in-memory PGlite. |
-| `evals/` | Eval results folder; `evals/results/latest.json` holds the latest summary and per-intent output. |
+| `tests/` | Vitest suites (15 files; 154 passed, 16 skipped on in-memory PGlite; the skipped suites need real PostgreSQL and run in CI): guardrails, tools, agent, auth, email, config, fuzz, prompt injection, body limit, indexes, logout session, profile city, rate limits, fail-closed limiter, concurrency, plus 38 Playwright scenarios in `tests/e2e/browser.spec.ts`. |
+| `evals/` | Eval results folder. `npm run eval` writes the latest summary and per-intent output to `evals/results/latest.json` (generated file, ignored by git). |
 | `data/` | The provided dataset: `restaurants.json`/`.csv` (120), `dishes.json`/`.csv` (3,000), `intents.json` (40 sample requests) and `data/README.md`. |
 
 ---
@@ -56,7 +57,7 @@ One Next.js app holds the UI, the REST API and the MCP endpoint. The commerce ru
 
 Example request: "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian", then "yes".
 
-1. **Chat box → `/api/chat`.** In `app/page.tsx`, `sendMessage` sends `POST /api/chat` (SSE) with `{ message, conversation_id }` and reads `data:` events.
+1. **Chat box → `/api/chat`.** In `components/Dashboard.tsx`, `sendMessage` sends `POST /api/chat` (SSE) with `{ message, conversation_id }` and reads `data:` events.
 2. **Chat route.** `POST` in `app/api/chat/route.ts` calls `sessionUserId(req)` to verify the `twiggy_session` cookie, applies `rateLimit('chat:' + userId, 60)`, parses the body with `ChatSchema`, gets the database with `getDb()`, opens a `ReadableStream` and calls `runAgentTurn({ db, userId, message, conversationId, onEvent })`.
 3. **Agent starts the turn.** `runAgentTurn` in `src/agent/index.ts` loads or creates a row in `conversations`, inserts the user text into `messages`, loads the profile with `getProfile`, and parses the text with `parseOrderText` (`src/agent/nlu.ts`). If an LLM key is set, `enhanceWithLlm` may fill only empty parsing fields.
 4. **Search.** The agent calls its local `call('search_restaurants', …)` helper. That helper emits a `tool_call` event, then calls `callTool({ db, userId }, 'search_restaurants', input)` in `src/core/tools.ts`. `callTool` checks the input with the tool's Zod schema and runs `searchRestaurants` → `findDishes` in `src/core/search.ts`, which joins `dishes` and `restaurants`, applies filters and ETA, and marks dishes safe or blocked with `checkDish`.
@@ -84,7 +85,7 @@ Only real issues from this build.
 2. **Postgres SSL warning on every cold start.**
    - **Symptom:** Runtime logs had `SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'` from `pg-connection-string`.
    - **Cause:** The Neon URL contains `sslmode=require`, and the pg library warns that this mode will change meaning in its next major version.
-   - **Fix:** In `src/db/index.ts`, when SSL is needed, I remove the `sslmode` query parameter from the URL and set `ssl: { rejectUnauthorized: false }` explicitly on the `pg` Pool.
+   - **Fix:** In `src/db/index.ts`, when SSL is needed, I remove the `sslmode` query parameter from the URL and set `ssl: { rejectUnauthorized: true }` explicitly on the `pg` Pool.
    - **Check:** After redeploy, runtime logs were empty (no SSL warning). The home page, MCP smoke and HTTP smoke all still passed against Neon.
 
 3. **Git push rejected because of a private email.**
@@ -104,7 +105,7 @@ Only real issues from this build.
 ## Where AI helped and where I checked it
 
 - **AI help:** Freebuff (AI coding agent) wrote most of the code, tests, eval and smoke scripts, commit messages and docs in this repo. It also ran many build, test and deploy commands. Kartik gave the brief and dataset, set up the Vercel project and Neon database, set the environment variables, authorised the GitHub login, and corrected brief details.
-- **Checked by tests and compiler:** `npm run typecheck`, `npm run build` and `npm test` (48 tests) ran before commits and caught code and type errors. The eval script caught real agent gaps: the first run was 33/40 (strict ETA left no dish, and some cities had no biryani/Chinese/dessert options). I fixed the ETA speed and fallback logic, then reran to 40/40 with 0 violations.
+- **Checked by tests and compiler:** `npm run typecheck`, `npm run build` and `npm test` ran before commits and caught code and type errors. The suite has grown to 15 files: 154 tests pass and 16 skip on PGlite; the skipped PostgreSQL-only concurrency and rate-limit tests run in CI against Postgres 16. The eval script caught real agent gaps: the first run was 33/40 (strict ETA left no dish, and some cities had no biryani/Chinese/dessert options). I fixed the ETA speed and fallback logic, then reran to 40/40 with 0 violations.
 - **Checked against the live app:** `http:smoke` (26 checks), `mcp:smoke` (35 live checks + local short-TTL 36), and live `BASE_URL` eval (40/40) ran on the real Vercel + Neon deployment. I also ran live probe scripts for the exact demo prompts to confirm the reply text, totals and screen results in DEMO.md; I corrected the doc when the earlier "prawn curry" example did not show a real allergen block in Bengaluru, and used the soy/Chinese example instead.
 - **Checked with logs:** I read Vercel runtime logs, not only HTTP status codes. That is how the `GET /mcp` 300-second timeout and the SSL warning were found. After fixes, I checked logs again after the timeout window.
 - **Checked with git errors:** The GitHub push rejection (private email) was caught by the remote, not by me guessing. I fixed the new commit's author email to noreply and verified the remote ref.
@@ -149,22 +150,22 @@ Only real issues from this build.
     Production uses Neon Postgres through the `pg` library with plain SQL; Neon has a free tier and works with serverless functions. Locally and in tests, the same SQL runs on embedded PGlite (`.data/pglite`, or in-memory in tests) with no account or setup. `src/db/index.ts` picks the driver based on `DATABASE_URL`, runs the schema, and auto-seeds 120 restaurants and 3,000 dishes on first connection.
 
 12. **How is it hosted for free? Is it reliable?**
-    The app, API and `/mcp` run on Vercel Hobby; the database is Neon free Postgres (pooled, us-east-1). The MCP server is stateless and the order simulator works on read, so there is no background worker or extra service. It stays free with no card, and the free accounts need to stay active until 31 Jan 2027. Known limit: the rate limiter is in memory per warm serverless instance, not global.
+    The app, API and `/mcp` run on Vercel Hobby; the database is Neon free Postgres (pooled, us-east-1). The MCP server is stateless and the order simulator works on read, so there is no background worker or extra service. It stays free with no card, and the free accounts need to stay active until 31 Jan 2027. Rate limits use a shared Postgres store across instances; sensitive paths fail closed when that store is unavailable.
 
 13. **How does rate limiting work?**
-    `src/lib/rate-limit.ts` keeps a `Map` of fixed-window buckets (60-second window) per key and returns `allowed`, `remaining` and `retryAfterSeconds`. Keys and limits: eval token 120/min per IP, signup 20/min per IP, login 30/min per IP, chat 60/min per user, MCP 300/min per user; over the limit returns HTTP 429 with `Retry-After` (or a JSON-RPC error on `/mcp`). It is per process, so it is not a shared global limit across serverless instances; `RATE_LIMIT_ENABLED` can turn it off in load tests.
+    `src/lib/rate-limit.ts` stores fixed-window buckets (60-second window) in Postgres with an atomic upsert on `(bucket_key, window_start)`, so counts are shared across serverless instances, and returns `allowed`, `remaining` and `retryAfterSeconds`. Keys and limits: eval token 120/min per IP, signup 20/min per IP, login 30/min per IP (plus 10/min per account), chat 60/min per user, MCP 300/min per user, place order 60/min per user; over the limit returns HTTP 429 with `Retry-After` (or a JSON-RPC error on `/mcp`). Sensitive endpoints fail closed when the shared store is unavailable; `RATE_LIMIT_ENABLED` can turn it off in tests and evals.
 
 14. **How do login sessions and MCP tokens work?**
     Passwords are hashed with scrypt and a random salt (`src/auth/password.ts`). Login sets an HttpOnly, SameSite=Lax, Secure-in-production JWT cookie (`twiggy_session`, HS256 via `jose`, 7 days). MCP tokens are random `tgp_…` values returned once by `POST /api/eval/token` or `POST /api/auth/me`; only their SHA-256 hash is stored in `api_tokens`, and a token is tied to one user. Secrets (`SESSION_SECRET`, `DATABASE_URL`) are env vars on Vercel, not in the repo.
 
 15. **What does your eval measure, and what is the result?**
-    `scripts/eval.ts` runs the 40 intents in `data/intents.json` end to end through the real agent, tools, guardrails and database, with a fresh user per intent; the scripted user says yes only after a preview. It checks diet, allergens, max total (or an honest stop), confirmation before ordering, extra confirmation above ₹2,000, clarifying questions, refusal with alternatives, prompt-injection resistance and a universal guardrail check. Result: 40/40 passed, 0 constraint violations, 3.05 average tool calls, about 110–120 ms per intent locally, 0 tokens and $0 cost; live `BASE_URL` mode also passed 40/40, and 6 repeated rounds were all green.
+    `scripts/eval.ts` runs the 40 intents in `data/intents.json` end to end through the real agent, tools, guardrails and database, with a fresh user per intent; the scripted user says yes only after a preview. It checks diet, allergens, max total (or an honest stop), confirmation before ordering, extra confirmation above ₹2,000, clarifying questions, refusal with alternatives, prompt-injection resistance and a universal guardrail check. Result: 40/40 passed, 0 constraint violations, 3.05 average tool calls, 52 ms per intent locally in the latest run, 0 tokens and $0 cost; live `BASE_URL` mode also passed 40/40 in earlier rounds.
 
 16. **What broke during the build, and what did you learn?**
     The real issues were: `GET /mcp` held an SSE stream open and hit Vercel's 300-second timeout, fixed by returning 405; Postgres logged an SSL warning from `sslmode=require`, fixed by setting SSL explicitly; a push was rejected because a commit used a private email, fixed with the GitHub noreply address; and the live expiry check was skipped, so I covered it with a local short-TTL server (36 passed, 0 skipped). I learned to check runtime logs, not just response status, and to test the deployed URL separately from local tests.
 
 17. **How do you test the app, and what is covered?**
-    `npm test` has 48 Vitest tests covering guardrails, allergen normalisation, prompt injection stripping, NLU, cart/order tools, confirmation ids, expiry, idempotency, simulator, per-user isolation, agent flows, auth, JWT and rate limiting. `scripts/http-smoke.ts` checks 26 HTTP flows (signup, login, sessions, profile, SSE chat, preview-before-order, placement, tracking, cancel, isolation, headers). `scripts/mcp-smoke.ts` uses the real MCP SDK client for 36 checks including expiry with a short TTL (35 pass + 1 skipped live); evals and typecheck/build ran too. I also ran 6 consecutive rounds of unit tests, live MCP smoke, live HTTP smoke and live eval: all 6 rounds passed.
+    `npm test` has 154 passing tests (16 skipped) across 15 files, covering guardrails, allergen normalisation, prompt injection stripping, NLU, cart/order tools, confirmation ids, expiry, idempotency, simulator, per-user isolation, agent flows, auth, email, config, body limits, index coverage, logout session revocation, profile city changes, JWT, rate limiting and fail-closed behaviour; the 16 skipped tests are the PostgreSQL-only concurrency and rate-limit-abuse suites, which run in CI. `npx playwright test` has 38 browser scenarios (CI). `scripts/http-smoke.ts` checks the HTTP flows (signup, login, sessions, profile, SSE chat, preview-before-order, placement, tracking, cancel, isolation, headers). `scripts/mcp-smoke.ts` uses the real MCP SDK client for 36 checks including expiry with a short TTL (35 pass + 1 skipped live). Evals, typecheck, lint and build ran too.
 
 18. **How do order tracking and cancellation work?**
     `src/core/simulator.ts` derives status from `now - placed_at`: `ACCEPTED` at 10 s, `PREPARING` at 25 s, `OUT_FOR_DELIVERY` at 55 s, `DELIVERED` at 80 s (configurable by env). `syncOrderStatus` is called on every read (`track_order`, `list_orders`, `/api/orders`) and saves each step to `order_events` so the timeline is complete. Cancel is allowed only while `PLACED` or `ACCEPTED`; later it returns `CANNOT_CANCEL`. The UI polls `/api/orders` every 4 seconds; the displayed ETA is a separate realistic estimate from prep time + travel at about 30 km/h.
@@ -173,7 +174,7 @@ Only real issues from this build.
     One cart holds dishes from one restaurant so there is one delivery fee, one ETA and a simple cart hash for confirmation. Passing `replace_cart: true` clears the old items and switches restaurant; the agent does this with a notice. Totals are subtotal + flat ₹30 delivery fee + 5% GST on the subtotal (`computeTotals` in `src/lib/money.ts`). ETA is dish prep minutes plus travel time from haversine distance at about 30 km/h (minimum 3 minutes), or the city centre when the user has no coordinates.
 
 20. **What would you do with more time?**
-    Move rate limiting to a shared store (for example Redis/VK) so limits hold across serverless instances, and add more cities, menu data and tests. Add OAuth-style auth for third-party MCP clients, real payment and delivery integrations, and better observability. Improve the optional LLM parser with more evals, add group carts and a real UI test suite. I would keep all guardrails in code and keep the deterministic agent as the fallback.
+    Add OAuth-style auth for third-party MCP clients, real payment and delivery integrations, more cities, menu data and more tests, and better observability. Improve the optional LLM parser with evals for free-form phrasing, and add group carts with shared links. I would keep all guardrails in code and keep the deterministic agent as the fallback.
 
 ---
 
@@ -189,7 +190,7 @@ If you cannot explain a word in one plain sentence, do not use it in the intervi
 - **"Redis", "global cache"** — Not used. The rate limiter uses the shared Postgres store (Neon in production); a per-process in-memory map is only a fallback for non-sensitive paths when storage is unavailable.
 - **"OAuth", "Google login"** — Not used. It has its own email/password login with scrypt hashing and a signed HttpOnly cookie; MCP uses random bearer tokens stored as hashes.
 - **"Live rider GPS", "real payments", "real delivery"** — Not built. Order status is a time-based simulator, and there is no payment gateway.
-- **"100% secure", "production-grade", "unbreakable"** — Too strong. Say what is tested and name the known limits (per-instance rate limiter, single-restaurant cart, simulator).
+- **"100% secure", "production-grade", "unbreakable"** —   Too strong. Say what is tested and name the known limits (deterministic NLU vocabulary, single-restaurant cart, best-effort allergen metadata, time-based simulator, third-party MCP clients not individually tested).
 - **"We use Groq/Gemini/OpenAI"** — The code supports an optional OpenAI-compatible endpoint, but no LLM key is set on the live URL. Say "optional, not enabled live."
 - **"PGlite is a toy" or "PGlite is a fake database"** — Say: "embedded Postgres-compatible database used locally and in tests; production uses real Postgres on Neon."
 
@@ -209,7 +210,7 @@ Read these aloud a few times. Technical names stay in English because the interv
 
 ### एक ऑर्डर, स्टेप बाय स्टेप
 
-1. **चैट बॉक्स से `/api/chat` तक:** `app/page.tsx` का `sendMessage` यूज़र का मैसेज `POST /api/chat` पर SSE रिक्वेस्ट से भेजता है।
+1. **चैट बॉक्स से `/api/chat` तक:** `components/Dashboard.tsx` का `sendMessage` यूज़र का मैसेज `POST /api/chat` पर SSE रिक्वेस्ट से भेजता है।
 2. **चैट रूट:** `app/api/chat/route.ts` का `POST` पहले `sessionUserId(req)` से कुकी (cookie) जांचता है, फिर `rateLimit('chat:' + userId, 60)` लगाता है, और `getDb()` से डेटाबेस लेता है। इसके बाद रेस्पॉन्स स्ट्रीम खोलकर `runAgentTurn(...)` चलाता है।
 3. **एजेंट शुरू:** `src/agent/index.ts` का `runAgentTurn` बातचीत (`conversations` टेबल) लोड या बनाता है, यूज़र का मैसेज `messages` में सेव करता है, `getProfile` से प्रोफ़ाइल पढ़ता है और `parseOrderText` (`src/agent/nlu.ts`) से मैसेज समझता है।
 4. **सर्च:** एजेंट `call('search_restaurants', ...)` चलाता है। यह `src/core/tools.ts` के `callTool` पर जाता है, जो Zod स्कीमा से इनपुट जांचकर `searchRestaurants` → `findDishes` (`src/core/search.ts`) को कॉल करता है और सुरक्षित डिश लौटाता है।

@@ -20,13 +20,13 @@
 | `npm run typecheck` | pass, 0 errors |
 | `npm run lint` | pass, 0 errors, 57 warnings |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite) | 152 passed, 16 skipped (168 total); 12 files passed, 2 skipped |
+| `npm test` (PGlite) | 154 passed, 16 skipped (170 total); 13 files passed, 2 skipped (15 files) |
 | `npm run build` | pass |
-| `npm run eval` | 40/40 intents passed, 0 constraint violations, 3.05 avg tool calls, 47 ms avg, 0 tokens, $0 |
+| `npm run eval` | 40/40 intents passed, 0 constraint violations, 3.05 avg tool calls, 52 ms avg, 0 tokens, $0 |
 | `npm run http:smoke` | all checks passed |
 | `npm run mcp:smoke` | 35 passed, 1 skipped (expired confirmation) |
-| Playwright (38 scenarios) | 38 passed in CI run [52050244473](https://github.com/kartikkparik/twiggy-genie/actions/runs/52050244473); not run on this machine (Chromium system libraries missing) |
-| Vitest with real PostgreSQL | passed in CI run [52050244473](https://github.com/kartikkparik/twiggy-genie/actions/runs/52050244473) (`verify` job); not run on this machine (no local Postgres) |
+| Playwright (38 scenarios) | 38 passed in the CI `e2e` job on `main` ([Actions](https://github.com/kartikkparik/twiggy-genie/actions/workflows/ci.yml?query=branch%3Amain)); not run on this machine (Chromium system libraries missing) |
+| Vitest with real PostgreSQL | passed in the CI `verify` job on `main` ([Actions](https://github.com/kartikkparik/twiggy-genie/actions/workflows/ci.yml?query=branch%3Amain)); not run on this machine (no local Postgres) |
 
 The 16 skipped PGlite tests are the suites that need real PostgreSQL: `tests/concurrency.test.ts` (6), `tests/rate-limit-abuse.test.ts` (9) and one auth concurrency case. They run in CI with a Postgres 16 service container, and locally with `DATABASE_URL=postgres://… npm test`.
 

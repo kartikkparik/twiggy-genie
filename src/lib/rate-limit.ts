@@ -5,9 +5,9 @@ import { config } from './config';
 //
 // Primary storage is the shared Postgres database (Neon in production, PGlite
 // in tests/dev): an atomic upsert on (bucket_key, window_start) gives correct
-// counts across serverless instances. When the database is unavailable or the
-// limiter is disabled, we fall back to a per-process in-memory map so that a
-// storage outage never turns into a denial of service for legitimate users.
+// counts across serverless instances. Sensitive endpoints pass failClosed:true
+// and are denied when storage is unavailable. Other endpoints fall back to a
+// per-process in-memory map so a storage outage does not block them.
 
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();

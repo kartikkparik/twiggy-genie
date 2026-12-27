@@ -12,7 +12,7 @@
 - HTTP smoke: `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run http:smoke` (auth and chat checks).
 
 ## Latest in-process result (2026-12-27, Node 24, PGlite)
-- 40/40 intents passed, 0 constraint violations, 3.05 average tool calls, about 50 ms average latency, 0 LLM tokens, $0 cost.
+- 40/40 intents passed, 0 constraint violations, 3.05 average tool calls, 52 ms average latency, 0 LLM tokens, $0 cost.
 
 The eval is a deterministic sample of 40 scripted intents, not proof of open-ended language coverage. The same numbers are in the README "Eval results" section.
 
