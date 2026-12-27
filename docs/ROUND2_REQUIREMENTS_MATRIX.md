@@ -43,6 +43,7 @@ Columns: Requirement | Implementation | Test | Evidence | Status.
 | NL ordering, multi-turn | `src/agent/index.ts`, `nlu.ts` | tests/agent.test.ts | CI | Verified |
 | Cart mods via NL | agent tools | tests/agent.test.ts | CI | Verified |
 | Clarification on ambiguity | agent | tests/agent.test.ts | CI | Verified |
+| Natural replies for missing dishes and restaurants, pending suggestion, yes/haan adds the suggested dish and reaches preview | `src/agent/index.ts` | tests/agent.test.ts (4 new) | PR #24 | Verified |
 | Visible tool calls/results | SSE events | browser E2E | CI | Verified |
 | Live cart updates | SSE + view_cart | E2E | CI | Verified |
 | Explicit confirmation before place | nlu isAffirmative + backend confirmation | tests/guardrails.test.ts | CI | Verified |
