@@ -102,7 +102,7 @@ Verified on main at `a9686f1` on 27 December 2026 (Node 24, PGlite locally, real
 - Browser E2E (Playwright, real UI + real backend): 38 passed in the CI e2e job (run 52046019261).
 - MCP smoke with the official SDK client (local server): 35 checks passed, 1 skipped (expired-confirmation case needs a short-TTL server).
 - HTTP smoke (local server): all auth, chat, cart, order and isolation checks passed.
-- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~109 ms average latency, 0 LLM tokens, $0 cost.
+- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~104 ms average latency, 0 LLM tokens, $0 cost.
 - Production read-only probes: GET / 200 with security headers; /api/auth/me and /api/orders 401; POST /mcp without auth 401 JSON-RPC -32001; GET /mcp 405; /api/test/otp and /api/test/expire-otp 404.
 - Production deployment: state READY, built from main commit a9686f1, served on twiggy-genie-opal-three.vercel.app (checked through the Vercel API).
 ```
