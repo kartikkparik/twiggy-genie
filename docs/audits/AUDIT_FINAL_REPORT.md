@@ -1,94 +1,80 @@
-# AUDIT_FINAL_REPORT.md — Twiggy Genie final round-2 security hardening
+# Final release audit — Twiggy Genie
 
-## A. Executive Summary
+Last updated 27 December 2026, on branch `audit/final-release-closure`, from `main` at `8617f54a26f0aa8bd7ce964b3f1d664ff96908b7` (PR #21).
 
-**Inspected.** Closure work is on branch `chore/audit-closure-evidence` from actual latest main `556620a`. The earlier hardening round ran on `final/round2-complete-security-hardening` from `3dad700`. Source (auth, users, verifications, cart, orders, confirmations, search, simulator, agent, MCP server, tools), database schema/migrations, all API routes, config, email driver, guardrails, rate limiter, CI workflow, tests, docs. Live deployment probed over real HTTP (read-only).
+**Verdict: READY WITH DOCUMENTED LIMITATIONS.** No open Critical or High issue. Every remaining limitation is listed in section 6 and is covered by a test or a documented manual step.
 
-**Changed this round.**
-- Branch `final/round2-complete-security-hardening` created from `3dad700` (squash of prior PR #12).
-- Test-only endpoints (`/api/test/otp`, `/api/test/expire-otp`) now fail-closed on Vercel via `config.e2eTestMode` (never active in production even if `E2E_TEST_MODE=true`).
-- Rate limiter: added `failClosed` option; sensitive auth/eval endpoints now fail closed when shared storage is unavailable (prevents DB-pressure bypass). Per-account login limit added. Fallback path now logs.
-- Timing side channels: padded early-return paths in signup/resend/password-reset to reduce registration-state leakage.
-- Request body size limit (1 MB) in `readJson`.
-- Security headers: added `Strict-Transport-Security`.
-- Config: `e2eTestMode` getter.
-- Docs and evidence files.
+## 1. Scope and starting point
 
-**Unresolved / blocked.**
-- Concurrency tests run in CI against real Postgres only.
-- Deployed-SHA comparison needs a Vercel token (lead-owned); the live app exposes no build SHA (see AUDIT_EVIDENCE/deployment-sha-proof.md).
-- Independent review pass 1 on head `e61421ebe71426b7d395cc60fac9eb4a5e68201a` (2026-12-26): verdict READY WITH DOCUMENTED LIMITATIONS. Core flows, auth, isolation, order lifecycle, MCP tools and CI passed. Findings N1-N6 recorded below.
-- Independent review pass 2 on head `dd3b105` (2026-12-26): all findings verified/fixed (N1, N3, N4, N5 VERIFIED_FIXED; N2 accepted risk; N6 not applied with reason).
-- Doc-only fix `81cb77cd91fb84b94c05f522e88c3d397ebcf08d` (CI-verified only, N7 wording).
-- PR #13 squash-merged into main as `556620a14cdbec53d31bf4243ecb7c703c54cc95` (production deployed, deployment dpl_AAUb5AzRD8zegaQX2gDkKieMrekL, state READY).
-- Verified chain (in order): pass 1 `e61421e` -> pass 2 `dd3b105` -> doc-only `81cb77c` -> squash `556620a`.
-- Deployment SHA proof: live response exposes no git SHA (no NEXT_PUBLIC build sha / version route / header). Vercel API proof (lead-owned) confirms alias -> deployment with git commit `556620a`. Build id in HTML (`6hnvLSojAy_BiM2GiZGNs`) is deployment-specific but not a git SHA. Smallest safe addition proposed for later: expose `NEXT_PUBLIC_BUILD_SHA` from `VERCEL_GIT_COMMIT_SHA` at build time. Not added now.
-- Live HTTP smoke against production passed (see AUDIT_EVIDENCE/live-http-smoke.md and mcp-smoke-production.txt): security headers incl. HSTS present, /api/test/otp 404, fresh signup + demo login, cart/preview, place order above ₹2,000 with confirmation, track, cancel, per-user isolation. Two test users max.
-- MCP smoke against production /mcp passed for all 9 tools (see AUDIT_EVIDENCE/mcp-smoke-production.txt).
-- Rate-limit abuse tests added (tests/rate-limit-abuse.test.ts); they run inside the existing real-Postgres CI step with RATE_LIMIT_ENABLED=true (no new CI job). Fail-closed covered by tests/rate-limit-failclosed.test.ts.
-- Confirmation expiry (TTL 600s) live verify: COMPLETED. place_order rejected (CONFIRMATION_EXPIRED), no order created. Evidence: AUDIT_EVIDENCE/expiry-wait-production.txt.
+Inspected the real code on current `main`: `src/` (agent, auth, core commerce, db, lib, mcp), `app/` routes, `components/`, `scripts/`, `tests/`, `data/`, CI workflow and the docs set. Earlier rounds are kept in `AUDIT_ROUNDS.md`, `AUDIT_FINDINGS.md` and the archive; this file records the final state only.
 
-**Release recommendation.** READY WITH DOCUMENTED LIMITATIONS. No known Critical/High exploitable production dependency vulnerability (audit clean). Core auth, isolation, order lifecycle, confirmation replay and cancellation verified. Residual gaps documented in section E.
+- Starting commit: `8617f54` (PR #21 squash).
+- Production before this pass: deployment `dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g`, state READY, git commit `8617f54`, alias `twiggy-genie-opal-three.vercel.app`.
 
-## B. Code Changes (this branch)
+## 2. What changed in this pass
 
-- `src/lib/config.ts` — `e2eTestMode` getter (Vercel fail-closed).
-- `app/api/test/otp/route.ts`, `app/api/test/expire-otp/route.ts` — use `config.e2eTestMode`.
-- `src/lib/rate-limit.ts` — `failClosed` option + logging.
-- `app/api/auth/*` — failClosed on sensitive limits; per-account login limit.
-- `src/core/verifications.ts` — timing padding on early returns.
-- `src/lib/http.ts` — request body size limit.
-- `next.config.mjs` — HSTS header.
-- Docs and evidence files.
+- **Lint**: removed unused imports and variables (`app/api/auth/me/route.ts`, `app/mcp/route.ts`, `tests/email.test.ts`, `tests/logout-session.test.ts`, `tests/rate-limit-abuse.test.ts`, `scripts/mcp-smoke.ts`), used `const` where the variable is never reassigned (`scripts/eval.ts`, `scripts/http-smoke.ts`), and fixed the anonymous default export in `eslint.config.mjs`. 70 → 57 warnings, 0 errors.
+- **Types**: `components/Dashboard.tsx` now types streamed chat events (`ChatEvent`) instead of `any`, and `src/core/orders.ts` casts the dish row to `GuardSubject` instead of `any`.
+- **Docs**: README, `docs/SUBMISSION.md`, `docs/TESTING.md`, `docs/DEPLOYMENT.md`, `SECURITY.md` and this report were rewritten against measured results; stale counts, old branch names and old commit references were removed. The README contact name was corrected.
 
-## C. Test Evidence
+## 3. Test evidence (run on 2026-12-27)
 
-- Typecheck: `npm run typecheck` exit 0.
-- Lint: `npm run lint` 0 errors (warnings pre-existing policy).
-- Tests (CI verify job 51882429525, 2026-12-26): PGlite step — 128 passed, 13 skipped (11 test files passed, 2 skipped). Real Postgres step — 141 passed (13 test files). Run URL: https://github.com/kartikkparik/twiggy-genie/actions/runs/51882429525
-- Build: `npm run build` exit 0.
-- Audit: `npm audit` and `npm audit --omit=dev` — 0 vulnerabilities.
-- Browser E2E: 28 scenarios in CI.
-- Concurrency: passes in CI real Postgres.
+| Check | Result |
+|---|---|
+| `npm run typecheck` | pass, 0 errors |
+| `npm run lint` | 0 errors, 57 warnings |
+| `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
+| `npm test` (PGlite) | 146 passed, 16 skipped (162 total) |
+| `npm run build` | pass |
+| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, ~54 ms avg |
+| `npm run http:smoke` (local server) | all checks passed |
+| `npm run mcp:smoke` (local server, official SDK) | 35 passed, 1 skipped |
+| Vitest on real PostgreSQL 16 | run in CI `verify` job |
+| Playwright, 38 scenarios | run in CI `e2e` job |
 
-## D. Ten-Round Results
+Skipped, with the reason:
 
-See `AUDIT_ROUNDS.md`. Round 10 independent verification completed on `e61421e` (2026-12-26): PASSED WITH DOCUMENTED LIMITATIONS.
+- 16 PGlite tests need a real PostgreSQL server (concurrency, rate-limit abuse, one auth concurrency case). No Postgres binary on this machine; CI runs them against a Postgres 16 service.
+- 1 MCP smoke case (expired confirmation) needs a server started with a short `CONFIRMATION_TTL_SECONDS`. Unit tests cover expiry, and it was verified once against production in an earlier round.
+- Playwright cannot launch on this machine: Chromium is present but the container lacks the system libraries (`libnspr4` and others) and has no package manager access. CI installs them.
 
-## Round 10 independent review (2026-12-26)
+## 4. Security review
 
-Independent red-team review of head `e61421ebe71426b7d395cc60fac9eb4a5e68201a`. Verdict: READY WITH DOCUMENTED LIMITATIONS. Core flows, auth, isolation, order lifecycle, MCP tools and CI all passed. Findings:
+Re-checked against the code and tests, no new Critical or High issue:
 
-| ID | Severity | Title | Status |
-|---|---|---|---|
-| N1 | Medium | Request body limit bypassable (chunked / spoofed Content-Length; /mcp uncapped) | VERIFIED_FIXED (streaming cap in readJson + /mcp; 413) |
-| N2 | Low-Medium | Timing side channel on signup/resend/password reset (email-send path not constant-time) | ACCEPTED_RISK (documented with measured numbers below) |
-| N3 | Low-Medium | MCP, chat, place-order not fail-closed on limiter storage outage | VERIFIED_FIXED (failClosed on all three) |
-| N4 | Low | Vercel detection brittle (VERCEL === '1') | VERIFIED_FIXED (deployed-env detection + local-only opt-in) |
-| N5 | Low | Stale docs (rate-limit in-memory claim; timing dummy-hash claim) | VERIFIED_FIXED (SECURITY.md corrected) |
-| N6 | Low | HSTS preload optional | NOT_APPLIED (reason: production domain not registered in the HSTS preload list; adding the directive alone would advertise an unregistered commitment) |
-| N7 | Low | Stale in-memory rate-limit wording in docs | VERIFIED_FIXED (docs corrected; rate limits are shared Postgres, sensitive paths fail-closed on storage outage) |
+| Area | State | Evidence |
+|---|---|---|
+| Passwords | scrypt with random salt | `tests/auth.test.ts` |
+| Sessions | HS256 JWT in HttpOnly SameSite=Lax cookie, Secure in production, `session_version` bump on logout and reset | `tests/logout-session.test.ts`, E2E 29 and 37 |
+| OTP | 6-digit, HMAC-hashed, 10-min TTL, 5 attempts, 3 sends per email per hour, advisory-lock serialised | `tests/email.test.ts`, `tests/auth.test.ts` |
+| MCP tokens | random `tgp_…`, stored as SHA-256, user-bound, revocable | `tests/tools.test.ts`, MCP smoke |
+| Authz / IDOR | every cart, order, confirmation and token query filters by `user_id`; cross-user reads return not-found | `tests/tools.test.ts`, HTTP smoke isolation checks, E2E 23 |
+| Input / injection | Zod on every route and tool, SQL only through parameterised queries, restaurant text sanitised before prompt use | `tests/prompt-injection.test.ts`, `tests/fuzz.test.ts` |
+| CSRF / XSS | session cookie SameSite=Lax, JSON-only APIs, React escaping, no `dangerouslySetInnerHTML` in app code | code review |
+| Body limits | 1 MB cap on JSON and on `/mcp`, enforced while streaming | `tests/body-limit.test.ts` |
+| Rate limiting | shared Postgres limiter; auth, eval, MCP, chat and place-order fail closed | `tests/rate-limit-abuse.test.ts`, `tests/rate-limit-failclosed.test.ts` |
+| Orders | single-use confirmation id bound to user + cart hash + total, 10-min TTL, transactional placement, idempotency key, `confirm_over_limit` above ₹2,000 | `tests/concurrency.test.ts`, `tests/tools.test.ts`, HTTP smoke |
+| Guardrails | diet, allergen (unknown allergen data treated as unsafe), closed restaurant, budget | `tests/guardrails.test.ts`, `tests/tools.test.ts` |
+| Secrets | no secrets in tracked files or git history; test-only endpoints 404 in production | `git log` review, production probe |
 
-Measured timing (local, 20 iterations each, PGlite dev mail driver, no network): signup existing-email path median 152 ms (150 ms setTimeout pad + DB lookup); signup new-email path median 44 ms (scrypt + verification insert + dev mail). Observed gap ~108 ms remains because the early-return path cannot safely replicate the email send or avoid the pad without leaking registration state the other way. Password reset shows a similar shape (existing account ~150 ms pad vs unknown account ~150 ms pad, plus send on the known path). This is accepted as a residual risk.
+Dependency audit is clean on both `npm audit` and `npm audit --omit=dev`.
 
-## E. Residual risks and documented limitations
+## 5. Frontend review
 
-- Timing side channels reduced but not eliminated (email-send path not constant-time).
-- Rate-limit fallback is per-process when shared storage is unavailable; sensitive endpoints now fail closed.
-- `sessionUserId` DB round trip per request; transient DB error can log a user out.
-- Test-only endpoints ship in production build but are unreachable on Vercel (fail-closed guard).
-- Concurrency tests run in CI against real Postgres only.
-- Short-TTL confirmation expiry: VERIFIED on production. TTL 600s (expires_in_seconds 600, expires_at 2026-12-26T02:06:15.294Z). Confirmation id cf_ksrnIMvfVr9NcHcRo7Iigm7GsPyydMx4. Waited 610s; place_order returned CONFIRMATION_EXPIRED; orders list empty before and after. Evidence: AUDIT_EVIDENCE/expiry-wait-production.txt.
-- Deployed-SHA comparison: Vercel API proof lead-owned; live app exposes no build SHA (see AUDIT_EVIDENCE/deployment-sha-proof.md).
+The only frontend change is a type annotation in `components/Dashboard.tsx`; no visual or behavioural change. Navigation, dialog focus handling, Escape-to-close, keyboard send, responsive widths without horizontal overflow, and the loading/empty/error states are covered by the 38 Playwright scenarios listed in `docs/TESTING.md`. Those scenarios run in CI, not on this machine.
 
-## F. Release Decision
+## 6. Remaining limitations
 
-READY WITH DOCUMENTED LIMITATIONS. Independent Round 10 verification completed on `e61421e` (2026-12-26); see Round 10 section.
+- Real-PostgreSQL suites and Playwright run in CI only for this pass.
+- 57 lint warnings remain, all `no-explicit-any` at test and dynamic-JSON boundaries. No rule is disabled.
+- The live app exposes no build SHA, so the deployed commit is confirmed through the Vercel API, not from an HTTP header.
+- Timing side channels on signup, resend and password reset are narrowed but not removed; the email send path is not constant-time.
+- Third-party MCP clients other than the official SDK client are configured but not individually tested.
+- Allergen safety is dataset-based and not medical-grade.
+- Carts hold one restaurant at a time; the order simulator runs in seconds for demo speed.
+- The deployed agent is deterministic; no LLM key is set in production.
 
-## G. Repository State
+## 7. Deployment and branch state
 
-- Starting commit: `3dad7002affe8dc061944d8dbac837e6c81d2756`.
-- Working branch: `final/round2-complete-security-hardening`.
-- Final commit: see git log after push.
-- Tests: typecheck 0, lint 0 errors, PGlite 132 passed/16 skipped, real Postgres 148 passed, build 0, audit 0 vulns, browser E2E 38.
-- Deployment status: not deployed (no deploy performed). Live alias probed read-only: `twiggy-genie-opal-three.vercel.app` (deployed from `3dad700`).
+- Production: `dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g`, READY, git commit `8617f54`, aliases `twiggy-genie-opal-three.vercel.app` and `twiggy-genie-kartikkparik.vercel.app`. Verified through the Vercel API on 2026-12-27.
+- This branch is not merged and not deployed. The merge and the redeploy are separate, owner-approved steps.

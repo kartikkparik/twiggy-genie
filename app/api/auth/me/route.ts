@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionUserId } from '@/auth/http';
-import { createApiToken, createUser, getUser, ProfileInputSchema, updateProfile } from '@/core/users';
+import { createApiToken, getUser, ProfileInputSchema, updateProfile } from '@/core/users';
 import { getDb } from '@/db';
 import { errorResponse, readJson, unauthorized } from '@/lib/http';
 

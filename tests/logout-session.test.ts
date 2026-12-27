@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signSessionToken } from '@/auth/jwt';
-import { createApiToken, createUser, userIdFromApiToken } from '@/core/users';
+import { createUser, userIdFromApiToken } from '@/core/users';
 import { getDb } from '@/db';
 import { sessionUserId } from '@/auth/http';
 import { NextRequest } from 'next/server';

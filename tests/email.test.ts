@@ -5,7 +5,6 @@ import {
   getDevMailOutbox,
   mailDriver,
   parseMailAddress,
-  resendMailDriver,
   sendMail,
   verificationEmail,
 } from '@/lib/email';

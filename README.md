@@ -14,7 +14,7 @@ Twiggy Genie is a food-ordering agent for 6 Indian cities (120 restaurants, 3,00
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Submission pack: [docs/SUBMISSION.md](docs/SUBMISSION.md)
 
-Production runs the code on `main`; deployment SHAs are managed in Vercel and are not exposed by the live app. Deployment history is tracked by the owner (see `docs/DEPLOYMENT.md`). CI status for the current commit is shown by the badge above — it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
+Production serves `main`. The live app does not expose a build SHA, so the deployed commit is checked with the Vercel API; the current production deployment is `dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g` in state READY, built from `8617f54` (verified 2026-12-27, steps in `docs/DEPLOYMENT.md`). CI status for the current commit is shown by the badge above, and it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
 
 ## What it does
 
@@ -181,22 +181,24 @@ npm run db:seed        # seed restaurants/dishes into DATABASE_URL
 
 ## Testing
 
-Latest verification on this branch (2026-12-26, Node 24, local PostgreSQL 16):
+Latest verification on branch `audit/final-release-closure` (2026-12-27, Node 24, PGlite):
 
 | Check | Result |
 |---|---|
 | `npm run typecheck` | Pass, 0 errors |
-| `npm run lint` | Pass, 0 errors, 67 warnings (non-blocking) |
+| `npm run lint` | Pass, 0 errors, 57 warnings (all `no-explicit-any` in tests and smoke scripts) |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite, no `DATABASE_URL`) | 132 passed, 16 skipped (148 total) |
-| `DATABASE_URL=… npm test` (real PostgreSQL 16) | 148 passed, 0 skipped |
+| `npm test` (PGlite, no `DATABASE_URL`) | 146 passed, 16 skipped (162 total) |
+| `npm test` with `DATABASE_URL` (real PostgreSQL 16) | run in CI `verify` job; not run on this machine (no local Postgres) |
 | `npm run build` | Pass |
-| Playwright `npx playwright test` (real UI + backend, PostgreSQL 16) | 38 passed, 0 failed |
-| `npm run eval` | 40/40 intents, 0 constraint violations, ~104 ms avg, 0 LLM tokens |
+| Playwright `npx playwright test` (real UI + backend) | 38 scenarios, run in CI `e2e` job |
+| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, ~54 ms avg, 0 LLM tokens |
+| `npm run http:smoke` (local server) | all checks passed |
+| `npm run mcp:smoke` (local server, official SDK client) | 35 passed, 1 skipped (expired-confirmation case needs a short-TTL server) |
 
 Notes:
 
-- PGlite skips only the suites that require real PostgreSQL (`tests/concurrency.test.ts`, `tests/rate-limit-abuse.test.ts`, and one auth concurrency case). Those run and pass with `DATABASE_URL`.
+- PGlite skips only the suites that require real PostgreSQL (`tests/concurrency.test.ts`, `tests/rate-limit-abuse.test.ts`, and one auth concurrency case). Those run with `DATABASE_URL`, and in the CI `verify` job against a Postgres 16 service container.
 - **Browser E2E**: 38 scenarios in `tests/e2e/browser.spec.ts` — signup/login/OTP, logout and server-side session revocation (copied cookie rejected), profile, diet/allergens, discovery, menu, cart, preview/decline/place, tracking, cancel, cross-user isolation, mobile + responsive widths with no horizontal overflow, keyboard send, dialog focus trap/Escape/focus restore, Generate token ownership, reorder, error recovery, network interception. Only the two failure-recovery scenarios and the chat-error scenario use request interception.
 - Real-PostgreSQL tests are mandatory for concurrency/idempotency, rate-limit abuse and the transaction-ordering cases; they are not emulated on PGlite.
 - Production checks performed during the audit were read-only (no orders, no user creation, no token creation): `GET /` 200 with security headers, `/api/auth/me` and `/api/orders` 401, `POST /mcp` without auth 401 JSON-RPC `-32001`, `GET /mcp` 405, `/api/test/otp` and `/api/test/expire-otp` 404, invalid eval-token budget 400.
@@ -249,4 +251,4 @@ docs/                architecture, testing, MCP guide, demo, interview, submissi
 
 ## Contact
 
-Kartik Parik — <kartikkparik@gmail.com>. Report security issues privately; do not open public issues for vulnerabilities (see [SECURITY.md](SECURITY.md)).
+Kartik Pareek — <kartikkparik@gmail.com>. Report security issues privately; do not open public issues for vulnerabilities (see [SECURITY.md](SECURITY.md)).

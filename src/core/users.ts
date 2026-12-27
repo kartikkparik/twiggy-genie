@@ -252,7 +252,8 @@ export async function getUser(db: Db, userId: string): Promise<PublicUser | null
   );
   if (!user) return null;
   const profile = await getProfile(db, userId);
-  const { user_id: _ignored, ...publicProfile } = profile;
+  const { user_id, ...publicProfile } = profile;
+  void user_id; // internal key, never returned to clients
   return { ...user, profile: publicProfile };
 }
 

@@ -1,6 +1,6 @@
 # Security
 
-Security model, production configuration requirements and known limitations for Twiggy Genie. Audit evidence: `docs/audits/AUDIT_FINAL_REPORT.md`, `docs/audits/AUDIT_ROUNDS.md`.
+Security model, production configuration requirements and known limitations for Twiggy Genie. Last reviewed 27 December 2026 against `main` at `8617f54`. Evidence: `docs/audits/AUDIT_FINAL_REPORT.md` for the current state, `docs/audits/AUDIT_ROUNDS.md` for the earlier rounds.
 
 ## Reporting
 Report vulnerabilities privately to kartikkparik@gmail.com. Do not open public issues for security bugs.

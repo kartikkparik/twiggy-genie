@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 
 const compat = new FlatCompat({ baseDirectory: __dirname });
 
-export default [
+const config = [
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   { ignores: ['.next/**', 'node_modules/**', 'evals/results/**', 'next-env.d.ts'] },
   {
@@ -18,3 +18,5 @@ export default [
     },
   },
 ];
+
+export default config;
