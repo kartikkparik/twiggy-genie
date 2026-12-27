@@ -32,7 +32,7 @@ Checked on `main` on 27 December 2026, against the code, the dataset files and a
 | M4 Natural-language ordering, multi-turn, one clarifying question, preview then yes | `src/agent/index.ts`, `nlu.ts` | `tests/agent.test.ts`, 40-intent eval, browser E2E | Verified |
 | M4 Missing dish or restaurant: plain "not on the menu" reply with real safe alternatives, then a "yes" adds the suggestion and reaches preview | `src/agent/index.ts` | `tests/agent.test.ts` (poha, pizza, unknown restaurant, yes follow-up); live reply for "poha order karo", "pizza", "sushi order karo" | Verified |
 | M5 Guardrails in code: allergens, diet, ₹2,000 limit, injected descriptions ignored | `src/lib/guardrails.ts`, `src/core/cart.ts`, `orders.ts` | `tests/guardrails.test.ts`, `tests/prompt-injection.test.ts`, `tests/tools.test.ts` | Verified |
-| M6 Eval script runs at least 25 sample intents end to end | `scripts/eval.ts` | 40/40 passed, 0 constraint violations, 3.05 average tool calls, 47 ms average latency, 0 tokens, $0 | Verified |
+| M6 Eval script runs at least 25 sample intents end to end | `scripts/eval.ts` | 40/40 passed, 0 constraint violations, 3.05 average tool calls, 52 ms average latency, 0 tokens, $0 | Verified |
 | M6 Results in README | `README.md` → Eval results | Table with the metrics above | Verified |
 
 ## Good to have and bonus
@@ -52,7 +52,7 @@ Checked on `main` on 27 December 2026, against the code, the dataset files and a
 | Public repo created after 21 Dec 2026 | GitHub | `kartikkparik/twiggy-genie`, created 2026-12-25, public | Verified |
 | Live link that works without the user | Vercel | `https://twiggy-genie-opal-three.vercel.app` returns 200 on the sign-in page | Verified |
 | README.md and ARCHITECTURE.md | repo root, `docs/ARCHITECTURE.md` | Both present and current | Verified |
-| Tests and eval script | `tests/`, `scripts/` | 152 passed, 16 skipped locally; real PostgreSQL and 38 Playwright scenarios in CI | Verified |
+| Tests and eval script | `tests/`, `scripts/` | 154 passed, 16 skipped locally; real PostgreSQL and 38 Playwright scenarios in CI | Verified |
 | 3-line submission pitch | `docs/SUBMISSION.md` → 3-line submission pitch | Ready to paste into the portal | Verified |
 | Free tools only, no paid API | whole stack | Vercel Hobby + Neon free tier; deterministic agent needs no LLM key; eval cost $0 | Verified |
 

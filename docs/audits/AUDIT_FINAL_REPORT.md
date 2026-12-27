@@ -1,6 +1,6 @@
 # Release audit record — Twiggy Genie
 
-> Point-in-time record of the 27 December 2026 release audit pass. Commits, counts and deployment ids below are from that pass and are kept as history. For the current state see `README.md`, `docs/ROUND2_COMPLIANCE_CHECK.md` and the latest CI run on `main`. Later changes: PR #24 and #26 (plain replies when a dish or restaurant is not on the menu), PR #25 (docs cleanup and compliance check).
+> Point-in-time record of the 27 December 2026 release audit pass. Commits, counts and deployment ids below are from that pass and are kept as history. For the current state see `README.md`, `docs/ROUND2_COMPLIANCE_CHECK.md` and the latest CI run on `main`. Later changes: PR #24 and #26 (plain replies when a dish or restaurant is not on the menu), PR #25 and #27 (docs cleanup, compliance check, archive logs removed), PR #28 (preview card keeps its delivery address), PR #29 (city change clears a cart from another city), PR #30 (mobile city sheet opens above the bottom tabs and scrolls).
 
 Last updated 27 December 2026, from `main` at `8617f54a26f0aa8bd7ce964b3f1d664ff96908b7` (PR #21).
 

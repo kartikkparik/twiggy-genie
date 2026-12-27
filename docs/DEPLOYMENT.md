@@ -27,7 +27,7 @@ curl -s -H "Authorization: Bearer $VERCEL_TOKEN" \
 # confirms which aliases point at that deployment
 ```
 
-Every deploy creates a new deployment id, so read the current one from the API instead of trusting a note in this file. On 2026-12-27 production was READY, built from `main` at `4db0fcf`, with both aliases `twiggy-genie-opal-three.vercel.app` and `twiggy-genie-kartikkparik.vercel.app` pointing at it.
+Every deploy creates a new deployment id, so read the current one from the API instead of trusting a note in this file. On 2026-12-27 production was READY, built from `main` at `69dedea` (PR #30), with both aliases `twiggy-genie-opal-three.vercel.app` and `twiggy-genie-kartikkparik.vercel.app` pointing at it.
 
 ## Notes
 

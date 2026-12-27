@@ -185,11 +185,11 @@ Latest verification on `main` (2026-12-27, Node 24, PGlite):
 | `npm run typecheck` | Pass, 0 errors |
 | `npm run lint` | Pass, 0 errors, 57 warnings (all `no-explicit-any` in tests and smoke scripts) |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite, no `DATABASE_URL`) | 152 passed, 16 skipped (168 total) |
-| `npm test` with `DATABASE_URL` (real PostgreSQL 16) | passed in CI `verify` job (run 52050244473) |
+| `npm test` (PGlite, no `DATABASE_URL`) | 154 passed, 16 skipped (170 total) |
+| `npm test` with `DATABASE_URL` (real PostgreSQL 16) | passed in CI `verify` job (latest run on `main`) |
 | `npm run build` | Pass |
-| Playwright `npx playwright test` (real UI + backend) | 38 passed in CI `e2e` job (run 52050244473) |
-| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, 47 ms avg, 0 LLM tokens, $0 cost |
+| Playwright `npx playwright test` (real UI + backend) | 38 passed in CI `e2e` job (latest run on `main`) |
+| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, 52 ms avg, 0 LLM tokens, $0 cost |
 | `npm run http:smoke` (local server) | all checks passed |
 | `npm run mcp:smoke` (local server, official SDK client) | 35 passed, 1 skipped (expired-confirmation case needs a short-TTL server) |
 
@@ -213,10 +213,10 @@ Latest run on 2026-12-27 (Node 24, PGlite):
 | Intents passed | 40 / 40 (100%) |
 | Constraint violations | 0 |
 | Average tool calls per intent | 3.05 |
-| Average latency per intent | 47 ms |
+| Average latency per intent | 52 ms |
 | LLM tokens / cost | 0 tokens / $0 |
 
-Cost is $0 because the deployed agent is deterministic and the app runs on free hosting (Vercel Hobby + Neon free tier); no paid API is called. The same script can run against the live URL: `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`. Raw results are in `evals/results/latest.json`.
+Cost is $0 because the deployed agent is deterministic and the app runs on free hosting (Vercel Hobby + Neon free tier); no paid API is called. The same script can run against the live URL: `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`. Running `npm run eval` writes the raw results to `evals/results/latest.json` (generated file, not committed).
 
 This is a deterministic sample of 40 scripted intents, not proof of open-ended reliability.
 

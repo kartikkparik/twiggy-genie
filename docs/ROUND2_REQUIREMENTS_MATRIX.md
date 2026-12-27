@@ -12,6 +12,7 @@ Columns: Requirement | Implementation | Test | Evidence | Status.
 | Profile edit, address, city, diet, allergens, budget | `src/core/users.ts`, `/api/auth/me` | tests/tools.test.ts, E2E 9-11 | CI | Verified |
 | Diets: veg, nonveg, Jain, eggetarian | `src/lib/guardrails.ts` DIETS | tests/guardrails.test.ts | CI | Verified |
 | User data isolation | queries filter by user_id | tests/tools.test.ts, concurrency | CI | Verified |
+| Profile edits keep UI state consistent | `app/api/auth/me/route.ts` (city change clears a cart from another city), `tests/profile-city.test.ts` | tests/profile-city.test.ts, E2E 9-11, 32 | CI verify/e2e | Verified |
 
 ## M2 — Commerce API
 | Requirement | Implementation | Test | Evidence | Status |
@@ -47,7 +48,7 @@ Columns: Requirement | Implementation | Test | Evidence | Status.
 | Live cart updates | SSE + view_cart | E2E | CI | Verified |
 | Explicit confirmation before place | nlu isAffirmative + backend confirmation | tests/guardrails.test.ts | CI | Verified |
 | Error handling | agent catch | tests/agent.test.ts | CI | Verified |
-| Missing dish or restaurant: plain reply plus real safe alternatives, then "yes" adds the suggestion and reaches preview | `src/agent/index.ts` pending-suggestion state | tests/agent.test.ts | CI verify (run 52050244473) | Verified |
+| Missing dish or restaurant: plain reply plus real safe alternatives, then "yes" adds the suggestion and reaches preview | `src/agent/index.ts` pending-suggestion state | tests/agent.test.ts | CI verify | Verified |
 
 ## M5 — Guardrails
 | Requirement | Implementation | Test | Evidence | Status |
