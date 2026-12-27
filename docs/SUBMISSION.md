@@ -49,7 +49,7 @@ Order food from any AI assistant, over MCP.
 
 ```text
 Twiggy Genie is a food-ordering agent for 6 Indian cities (120 restaurants, 3,000 dishes) that works inside Twiggy's own web chat and inside any MCP-capable assistant through a remote, per-user authenticated MCP server at /mcp.
-It gets real constraints right — diet, allergens, budget, ETA, closed restaurants and a ₹2,000 re-confirmation limit — because every safety rule lives in server code, not only in a prompt, and no order can be placed without a server-side, single-use, expiring confirmation id created by preview_order.
+It gets real constraints right — diet, allergens, budget, ETA, closed restaurants and a ₹2,000 re-confirmation limit — because every safety rule lives in server code, not only in a prompt, and no order can be placed without a server-side, single-use, expiring confirmation id created by preview_order. When a dish or restaurant is not in the dataset, it replies in plain words with 2-4 real safe alternatives and adds the suggested dish after a yes or haan.
 It runs on free tools and free hosting, ships a deterministic fallback agent that needs no LLM key, and passes 40/40 scripted intents with 0 constraint violations in its eval.
 ```
 
@@ -90,21 +90,21 @@ Next.js 15 App Router + React 19 + TypeScript 6 on Node.js. PostgreSQL via pg on
 
 ### Verified numbers
 
-Verified on branch `audit/final-release-closure` on 27 December 2026 (Node 24, PGlite locally, real PostgreSQL 16 and Chromium in CI):
+Verified on main at `a9686f1` on 27 December 2026 (Node 24, PGlite locally, real PostgreSQL 16 and Chromium in CI):
 
 ```text
 - TypeScript: npm run typecheck passes, 0 errors.
 - Lint: npm run lint passes, 0 errors, 57 warnings (all no-explicit-any in tests and smoke scripts).
 - Dependency audit: npm audit and npm audit --omit=dev report 0 vulnerabilities.
-- Unit/integration tests (Vitest, in-memory PGlite): 146 passed, 16 skipped, 162 total (the skipped suites require real PostgreSQL).
+- Unit/integration tests (Vitest, in-memory PGlite): 150 passed, 16 skipped, 166 total (the skipped suites require real PostgreSQL).
 - Unit/integration tests (Vitest, real PostgreSQL 16): passed in the CI verify job (run 52046019261), includes concurrent idempotency, duplicate placement, rate-limit abuse and cross-user isolation.
 - Production build: npm run build passes.
 - Browser E2E (Playwright, real UI + real backend): 38 passed in the CI e2e job (run 52046019261).
 - MCP smoke with the official SDK client (local server): 35 checks passed, 1 skipped (expired-confirmation case needs a short-TTL server).
 - HTTP smoke (local server): all auth, chat, cart, order and isolation checks passed.
-- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~54 ms average latency, 0 LLM tokens, $0 cost.
+- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~109 ms average latency, 0 LLM tokens, $0 cost.
 - Production read-only probes: GET / 200 with security headers; /api/auth/me and /api/orders 401; POST /mcp without auth 401 JSON-RPC -32001; GET /mcp 405; /api/test/otp and /api/test/expire-otp 404.
-- Production deployment: state READY, built from main commit 4db0fcf, served on twiggy-genie-opal-three.vercel.app (checked through the Vercel API).
+- Production deployment: state READY, built from main commit a9686f1, served on twiggy-genie-opal-three.vercel.app (checked through the Vercel API).
 ```
 
 MCP compatibility: the MCP server was exercised with the official `@modelcontextprotocol/sdk` client (local HTTP smoke: initialize, tool discovery, schemas, all 9 tools, auth failures, invalid input, error responses, cross-user isolation, repeated calls). Claude, ChatGPT, Cursor, Gemini and MCP Inspector were not individually tested.
