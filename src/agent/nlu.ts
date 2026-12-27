@@ -122,7 +122,7 @@ export function parseOrderText(text: string): ParsedOrder {
     /\b(?:from|at)\s+([a-z0-9][a-z0-9 .'-]*?)(?=\s+(?:whatever|anything|what|which|that|under|below|in|for|please|only|and|but)\b|[,.;:!?]|$)/i.exec(
       work,
     );
-  if (fromMatch && (isReorder || /restaurant|spice|house|kitchen|hub|dhaba|corner|cafe|point|express|bistro|bhojanalaya|canteen|grill|wok/i.test(fromMatch[1] + ' '))) {
+  if (fromMatch && (isReorder || /restaurant|spice|house|kitchen|hub|dhaba|corner|cafe|point|express|bistro|bhojanalaya|canteen|grill|wok|junction|darbar|diner|bakery|sweets/i.test(fromMatch[1] + ' '))) {
     out.restaurantQuery = fromMatch[1].trim().toLowerCase();
     blank(fromMatch[0]);
   } else if (fromMatch) {

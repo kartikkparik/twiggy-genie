@@ -478,6 +478,151 @@ export async function runAgentTurn(opts: AgentTurnOptions): Promise<AgentTurnRes
   }
 
   // -------------------------------------------------------------------------
+  // 2b. Order and account intents: profile, cart, orders, tracking, cancel
+  // -------------------------------------------------------------------------
+  const lowerMsg = trimmed.toLowerCase().replace(/[?!.]+$/g, '').trim();
+  const explicitOrderId = (/\b(ord_[a-z0-9-]+)\b/i.exec(trimmed) || [])[1];
+
+  const isProfileQuery =
+    /^(?:(?:can you|could you|please)\s+)?(?:show|view|see|display|tell me)\s+(?:me\s+)?(?:my\s+)?(?:profile|preferences|diet|allergens|details)\b/.test(lowerMsg) ||
+    /^my\s+(?:profile|preferences|diet|allergens|details)\b/.test(lowerMsg) ||
+    /^what(?:'s| is| are)\s+my\s+(?:profile|preferences|diet|allergens|details)\b/.test(lowerMsg) ||
+    /^(?:meri|mera)\s+(?:profile|details|diet)\b/.test(lowerMsg);
+
+  const isCartView =
+    /^(?:(?:can you|could you|please)\s+)?(?:show|view|see|check|display|open|read)\s+(?:me\s+)?(?:my\s+|the\s+)?(?:cart|basket)\b/.test(lowerMsg) ||
+    /^what(?:'s| is)\s+(?:in|inside)\s+(?:my\s+|the\s+)?(?:cart|basket)\b/.test(lowerMsg) ||
+    /^(?:my\s+)?(?:cart|basket)\s*(?:dikhao|dikha do|dikha|batao|show|please)?$/.test(lowerMsg);
+
+  const isOrderList =
+    /^(?:(?:can you|could you|please)\s+)?(?:show|list|view|see|check|display)\s+(?:me\s+)?(?:all\s+)?(?:my\s+|recent\s+|past\s+)?orders\b/.test(lowerMsg) ||
+    /^(?:my\s+|all\s+my\s+|recent\s+|past\s+)?(?:orders|order history|past orders)$/.test(lowerMsg) ||
+    /^(?:mere|meri|mera)\s+(?:orders|order)\b/.test(lowerMsg) ||
+    /^(?:orders?|order history)\s+(?:dikhao|dikha do|batao|show)\b/.test(lowerMsg);
+
+  const isTrack =
+    /^(?:(?:can you|could you|please)\s+)?(?:track|find|check|show)\s+(?:me\s+)?(?:my\s+|the\s+)?(?:last\s+|recent\s+|latest\s+)?order\b/.test(lowerMsg) ||
+    /\b(?:track|status of|status for)\b.*\border\b/.test(lowerMsg) ||
+    /\border\s+status\b/.test(lowerMsg) ||
+    /\bwhere(?:'s| is)\s+(?:my\s+)?order\b/.test(lowerMsg) ||
+    /^(?:mera|meri)\s+order\s+(?:kahan|track|status)\b/.test(lowerMsg);
+
+  const isCancelOrder =
+    /\bcancel\s+(?:my\s+|the\s+)?(?:last\s+|recent\s+|latest\s+)?order\b/.test(lowerMsg) ||
+    /^\s*cancel\s+(?:ord_[a-z0-9-]+|it|that)\s*$/i.test(lowerMsg) ||
+    /\bcancel\s+order\s+ord_/i.test(lowerMsg);
+
+  const isCheckout = /^(?:please\s+)?(?:place|checkout|check out|proceed with)\s*(?:my\s+|the\s+)?order$/.test(lowerMsg);
+
+  if (isProfileQuery) {
+    const allergenText = profile.allergens.length > 0 ? profile.allergens.join(', ') : 'none';
+    say(
+      `Your profile: ${dietLabel(profile.diet)} diet, allergens: ${allergenText}, city: ${profile.city}, ` +
+        `budget ${formatINR(profile.budget)}, delivery address: ${profile.address}. ` +
+        `I apply these to every search and cart automatically.`,
+    );
+    return finish();
+  }
+
+  if (isCartView) {
+    const cart = await call('view_cart', {});
+    if (cart.empty) {
+      say('Your cart is empty. Tell me what you would like to order.');
+      return finish();
+    }
+    const items = ((cart.items ?? []) as CartView['items']).map(
+      (i) => `• ${i.quantity} × ${i.name} — ${formatINR(i.line_total)}`,
+    );
+    say(
+      `Your cart from ${cart.restaurant?.name ?? 'the restaurant'}:\n${items.join('\n')}\n` +
+        `Subtotal ${formatINR(cart.subtotal)} + delivery ${formatINR(cart.delivery_fee)} + GST ${formatINR(cart.tax)} = ${formatINR(cart.total)} · ETA ~${cart.eta_minutes} min\n\n` +
+        `Say "place order" to continue, or tell me what to change.`,
+    );
+    return finish();
+  }
+
+  if (isCheckout) {
+    const cart = await call('view_cart', {});
+    if (cart.empty) {
+      say('Your cart is empty, so there is nothing to place. Tell me what you would like to order.');
+      return finish();
+    }
+    await previewAndAsk();
+    return finish();
+  }
+
+  if (isOrderList) {
+    const history = await call('list_orders', { limit: 5 });
+    const orders = (history.orders ?? []) as Array<Record<string, any>>;
+    if (orders.length === 0) {
+      say('You have not placed any orders yet. Tell me what you would like to order.');
+      return finish();
+    }
+    const lines = orders.map(
+      (o) =>
+        `• ${o.order_id} — ${o.restaurant?.name ?? 'Restaurant'} — ${o.status} — ${formatINR(Number(o.total))}`,
+    );
+    say(
+      `Your last ${orders.length} order${orders.length === 1 ? '' : 's'}:\n${lines.join('\n')}\n\n` +
+        `Say "track my order" to see the latest status.`,
+    );
+    return finish();
+  }
+
+  if (isTrack) {
+    let targetId = explicitOrderId ?? state.lastOrderId ?? undefined;
+    if (!targetId) {
+      const history = await call('list_orders', { limit: 1 });
+      targetId = ((history.orders ?? [])[0] as Record<string, any> | undefined)?.order_id;
+    }
+    if (!targetId) {
+      say('You have not placed any orders yet. Tell me what you would like to order.');
+      return finish();
+    }
+    try {
+      const order = await call('track_order', { order_id: targetId });
+      state.lastOrderId = order.order_id;
+      const steps = ((order.timeline ?? []) as Array<{ status: string }>).map((s) => s.status).join(' → ');
+      say(
+        `Order ${order.order_id} from ${order.restaurant?.name ?? 'the restaurant'} is ${order.status}. ` +
+          `Total ${formatINR(Number(order.total))}.` +
+          (steps ? ` Timeline: ${steps}.` : '') +
+          (order.can_cancel
+            ? ' You can still cancel it. Say "cancel my order".'
+            : ' It can no longer be cancelled.'),
+      );
+    } catch (err) {
+      say(`I could not track that order: ${errorMessage(err)}`);
+    }
+    return finish();
+  }
+
+  if (isCancelOrder) {
+    let targetId = explicitOrderId ?? state.lastOrderId ?? undefined;
+    if (!targetId) {
+      const history = await call('list_orders', { limit: 1 });
+      targetId = ((history.orders ?? [])[0] as Record<string, any> | undefined)?.order_id;
+    }
+    if (!targetId) {
+      say('You have no order to cancel.');
+      return finish();
+    }
+    try {
+      const current = await call('track_order', { order_id: targetId });
+      if (!current.can_cancel) {
+        say(`Order ${current.order_id} is already ${current.status}, so it can no longer be cancelled.`);
+        return finish();
+      }
+      const cancelled = await call('cancel_order', { order_id: current.order_id });
+      state.lastOrderId = cancelled.order_id;
+      say(`Order ${cancelled.order_id} is now ${cancelled.status}.`);
+    } catch (err) {
+      say(`I could not cancel that order: ${errorMessage(err)}`);
+    }
+    return finish();
+  }
+
+  // -------------------------------------------------------------------------
   // 3. New natural-language order request
   // -------------------------------------------------------------------------
   let quantityOverride: number | undefined;

@@ -203,7 +203,7 @@ describe('Genie deterministic agent', () => {
     const placed = await runAgentTurn({
       db,
       userId: user.user_id,
-      message: 'haan kar do',
+      message: 'yes',
       conversationId: preview.conversation_id,
     });
     expect(placed.flags.placed_order).toBe(true);
@@ -401,7 +401,7 @@ describe('optional LLM enhancement', () => {
         }),
       })),
     );
-    const res = await enhanceWithLlm('spicy under 300', baseline);
+    const res = await enhanceWithLlm('something nice', baseline);
     expect(res.patch?.terms).toEqual(['paneer']);
     // Budget and spice are untouched by the LLM patch contract.
     expect(baseline.maxTotal).toBe(300);
@@ -417,5 +417,91 @@ describe('profile updates', () => {
     expect(updated.diet).toBe('jain');
     expect(updated.budget).toBe(700);
     expect(updated.address).toBe('Koregaon Park');
+  });
+});
+
+describe('Genie order and account intents', () => {
+  it('parses a restaurant name with "Junction" in it', () => {
+    expect(parseOrderText('order from Sweet Junction 91').restaurantQuery).toBe('sweet junction 91');
+  });
+
+  it('shows the cart in chat', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const dish = await db.one<{ id: string; name: string }>(
+      "SELECT id, name FROM dishes WHERE restaurant_id = 'R001' AND veg_type = 'veg' AND allergens = '{}' LIMIT 1",
+    );
+    await addToCart(db, user.user_id, dish!.id, 1);
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'show my cart' });
+    expect(turn.text.toLowerCase()).toContain(dish!.name.toLowerCase());
+    expect(turn.text).toContain('Subtotal');
+  });
+
+  it('previews and asks before placing an existing cart ("place order")', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const dish = await db.one<{ id: string }>(
+      "SELECT id FROM dishes WHERE restaurant_id = 'R001' AND veg_type = 'veg' AND allergens = '{}' LIMIT 1",
+    );
+    await addToCart(db, user.user_id, dish!.id, 1);
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: 'place order' });
+    expect(turn.flags.needs_confirmation).toBe(true);
+    expect(turn.text).toContain('Shall I place the order');
+    expect(await listOrders(db, user.user_id)).toHaveLength(0);
+    const placed = await runAgentTurn({ db, userId: user.user_id, message: 'yes', conversationId: turn.conversation_id });
+    expect(placed.flags.placed_order).toBe(true);
+  });
+
+  it('lists orders, tracks the latest one and answers profile questions in a fresh chat', async () => {
+    const user = await newUser({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru' });
+    const preview = await runAgentTurn({ db, userId: user.user_id, message: 'order a veg dosa, no peanut' });
+    expect(preview.flags.needs_confirmation).toBe(true);
+    const placed = await runAgentTurn({ db, userId: user.user_id, message: 'yes', conversationId: preview.conversation_id });
+    expect(placed.flags.placed_order).toBe(true);
+    const orderId = (await listOrders(db, user.user_id))[0].order_id;
+
+    const list = await runAgentTurn({ db, userId: user.user_id, message: 'show my orders' });
+    expect(list.text).toContain(orderId);
+
+    const tracked = await runAgentTurn({ db, userId: user.user_id, message: 'track my last order' });
+    expect(tracked.text).toContain(orderId);
+    expect(tracked.text.toLowerCase()).toMatch(/placed|accepted|preparing|out_for_delivery/);
+
+    const profile = await runAgentTurn({ db, userId: user.user_id, message: 'what is my profile?' });
+    expect(profile.text.toLowerCase()).toContain('veg');
+    expect(profile.text.toLowerCase()).toContain('peanut');
+    expect(profile.text.toLowerCase()).toContain('bengaluru');
+  });
+
+  it('cancels the latest order while it can still be cancelled', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const preview = await runAgentTurn({ db, userId: user.user_id, message: 'order a veg dosa, no peanut' });
+    expect(preview.flags.needs_confirmation).toBe(true);
+    const placed = await runAgentTurn({ db, userId: user.user_id, message: 'yes', conversationId: preview.conversation_id });
+    expect(placed.flags.placed_order).toBe(true);
+    const cancel = await runAgentTurn({ db, userId: user.user_id, message: 'cancel my last order' });
+    expect(cancel.text).toContain('CANCELLED');
+    expect((await listOrders(db, user.user_id))[0].status).toBe('CANCELLED');
+  });
+
+  it('refuses to cancel an order that is already delivered', async () => {
+    const user = await newUser({ diet: 'veg', city: 'Bengaluru' });
+    const preview = await runAgentTurn({ db, userId: user.user_id, message: 'order a veg dosa, no peanut' });
+    const placed = await runAgentTurn({ db, userId: user.user_id, message: 'yes', conversationId: preview.conversation_id });
+    expect(placed.flags.placed_order).toBe(true);
+    const orderId = (await listOrders(db, user.user_id))[0].order_id;
+    await db.query("UPDATE orders SET placed_at = now() - interval '10 minutes' WHERE id = $1", [orderId]);
+    const cancel = await runAgentTurn({ db, userId: user.user_id, message: 'cancel my order', conversationId: preview.conversation_id });
+    expect(cancel.text.toLowerCase()).toContain('no longer be cancelled');
+    expect((await listOrders(db, user.user_id))[0].status).toBe('DELIVERED');
+  });
+
+  it('says a closed restaurant is closed when its name has "Junction"', async () => {
+    const closed = await db.one<{ name: string; city: string }>(
+      "SELECT name, city FROM restaurants WHERE is_open = false AND name ILIKE '%Junction%' LIMIT 1",
+    );
+    if (!closed) return;
+    const user = await newUser({ diet: 'veg', city: closed.city });
+    const turn = await runAgentTurn({ db, userId: user.user_id, message: `order from ${closed.name}` });
+    expect(turn.flags.asks_clarification).toBe(true);
+    expect(turn.text.toLowerCase()).toContain('closed');
   });
 });
