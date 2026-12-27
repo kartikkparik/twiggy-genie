@@ -23,7 +23,7 @@ Full adversarial security audit and hardening of Twiggy Genie: auth, sessions, a
 - Production deploy or merge (lead-owned).
 
 ## Evidence
-All round evidence goes under `docs/archive/historical/audit-evidence-2026-12-26/`. Commands and outputs are recorded in `AUDIT_ROUNDS.md` and `AUDIT_FINAL_REPORT.md`.
+Commands and outputs are recorded in `AUDIT_ROUNDS.md` and `AUDIT_FINAL_REPORT.md`. The raw terminal logs were removed before submission to keep the repository clean; the summaries stay here.
 
 ## Status legend
 OPEN / CONFIRMED / FIXED_PENDING_VERIFICATION / VERIFIED_FIXED / ACCEPTED_RISK / NOT_REPRODUCIBLE_WITH_EVIDENCE / BLOCKED. A blocked round is not a pass. A skipped test is not a passed test.
