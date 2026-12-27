@@ -26,6 +26,7 @@ const STOPWORDS = new Set(
    they recommend recommends recommendation suggestion suggestions office people person persons one two three four five single
    minutes minute mins min arrives arrive arriving delivery deliver can could you my it be very really today tonight now
    karo kar do dedo de chahiye hai bhai yaar rupees rs inr craving mood eat have give bring send show find suggest options
+   bhejo bhej bhejna bhejdo bhejde laao lao la lana mangao manga mangwao kardo chaiye chahie banade banao pleej
    option dish dishes plate plates also too just only something's and/or jain make`
     .split(/\s+/)
     .filter(Boolean),
@@ -122,7 +123,15 @@ export function parseOrderText(text: string): ParsedOrder {
     /\b(?:from|at)\s+([a-z0-9][a-z0-9 .'-]*?)(?=\s+(?:whatever|anything|what|which|that|under|below|in|for|please|only|and|but)\b|[,.;:!?]|$)/i.exec(
       work,
     );
-  if (fromMatch && (isReorder || /restaurant|spice|house|kitchen|hub|dhaba|corner|cafe|point|express|bistro|bhojanalaya|canteen|grill|wok|junction|darbar|diner|bakery|sweets/i.test(fromMatch[1] + ' '))) {
+  // "order from Pizza Hut" names a restaurant even when the name has no
+  // restaurant-like keyword, so a missing name can be reported as missing.
+  const explicitOrderFrom = /^\s*(?:please\s+)?(?:order|get|bring|la|mangao)\s+from\s+/i.test(raw);
+  if (
+    fromMatch &&
+    (isReorder ||
+      explicitOrderFrom ||
+      /restaurant|spice|house|kitchen|hub|dhaba|corner|cafe|point|express|bistro|bhojanalaya|canteen|grill|wok|junction|darbar|diner|bakery|sweets/i.test(fromMatch[1] + ' '))
+  ) {
     out.restaurantQuery = fromMatch[1].trim().toLowerCase();
     blank(fromMatch[0]);
   } else if (fromMatch) {

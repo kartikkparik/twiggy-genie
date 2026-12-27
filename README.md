@@ -185,7 +185,7 @@ Latest verification on `main` (2026-12-27, Node 24, PGlite):
 | `npm run typecheck` | Pass, 0 errors |
 | `npm run lint` | Pass, 0 errors, 57 warnings (all `no-explicit-any` in tests and smoke scripts) |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite, no `DATABASE_URL`) | 150 passed, 16 skipped (166 total) |
+| `npm test` (PGlite, no `DATABASE_URL`) | 152 passed, 16 skipped (168 total) |
 | `npm test` with `DATABASE_URL` (real PostgreSQL 16) | passed in CI `verify` job (run 52050244473) |
 | `npm run build` | Pass |
 | Playwright `npx playwright test` (real UI + backend) | 38 passed in CI `e2e` job (run 52050244473) |
