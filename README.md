@@ -243,7 +243,7 @@ src/mcp/             MCP server (9 tools, auth, transport)
 data/                restaurants, dishes, intents dataset
 tests/                Vitest suites + tests/e2e/browser.spec.ts
 scripts/             eval, smoke scripts, seed
-docs/                architecture, testing, MCP guide, demo, interview, submission, audits, archive
+docs/                architecture, testing, MCP guide, demo, interview, submission, compliance, audits
 ```
 
 ## Limitations and constraints

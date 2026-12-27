@@ -1,6 +1,8 @@
-# Final release audit — Twiggy Genie
+# Release audit record — Twiggy Genie
 
-Last updated 27 December 2026, on branch `audit/final-release-closure`, from `main` at `8617f54a26f0aa8bd7ce964b3f1d664ff96908b7` (PR #21).
+> Point-in-time record of the 27 December 2026 release audit pass. Commits, counts and deployment ids below are from that pass and are kept as history. For the current state see `README.md`, `docs/ROUND2_COMPLIANCE_CHECK.md` and the latest CI run on `main`. Later changes: PR #24 and #26 (plain replies when a dish or restaurant is not on the menu), PR #25 (docs cleanup and compliance check).
+
+Last updated 27 December 2026, from `main` at `8617f54a26f0aa8bd7ce964b3f1d664ff96908b7` (PR #21).
 
 **Verdict: READY WITH DOCUMENTED LIMITATIONS.** No open Critical or High issue. Every remaining limitation is listed in section 6 and is covered by a test or a documented manual step.
 
