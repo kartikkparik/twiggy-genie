@@ -150,7 +150,7 @@ Flow for a new request:
    - safe matches exist but ETA too tight → pick the fastest, disclose the ETA, still preview/confirm
    - try partial dish-term matches in user word order (e.g. "chicken biryani" → "chicken"); all blocked → refuse + alternatives
    - missing meal/dessert category in that city → closest safe option within the same budget, disclosed, still preview/confirm
-   - otherwise (e.g. cuisine not served in the city) → explain and offer alternatives, no order
+   - otherwise (e.g. cuisine not served in the city) → explain in plain words, offer 2-4 real safe alternatives, track a pending suggestion; a yes or haan adds that dish through the shared tool layer and continues to preview
 
 Why ask vs act: the agent acts when the request has at least one concrete signal (dish, cuisine, category, restaurant, budget/spice/ETA constraint) and a safe candidate exists; it asks exactly one question when the request is vague ("something nice"), when an edit has no target ("make it two" with an empty cart), when a named restaurant is unknown or closed, or when nothing fits the constraints. It never places an order without a preview and an explicit confirmation.
 
