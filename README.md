@@ -13,8 +13,9 @@ Twiggy Genie is a food-ordering agent for 6 Indian cities (120 restaurants, 3,00
 - MCP guide: [docs/MCP_GUIDE.md](docs/MCP_GUIDE.md)
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Submission pack: [docs/SUBMISSION.md](docs/SUBMISSION.md)
+- Round 2 compliance check: [docs/ROUND2_COMPLIANCE_CHECK.md](docs/ROUND2_COMPLIANCE_CHECK.md)
 
-Production serves `main`. The live app does not expose a build SHA, so the deployed commit is checked with the Vercel API (steps in `docs/DEPLOYMENT.md`). On 2026-12-27 production was READY and built from `main` at `4db0fcf`. CI status for the current commit is shown by the badge above, and it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
+Production serves `main`. The live app does not expose a build SHA, so the deployed commit is checked with the Vercel API (steps in `docs/DEPLOYMENT.md`). CI status for the current commit is shown by the badge above, and it runs typecheck, lint, dependency audit, PGlite tests, real-PostgreSQL tests, production build and Playwright browser tests on every push and pull request.
 
 ## What it does
 
@@ -27,13 +28,9 @@ Production serves `main`. The live app does not expose a build SHA, so the deplo
 - Commerce: restaurants, menus, single-restaurant carts, orders, profile, auth, order-status simulator, confirmation ids.
 - MCP: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`, `list_orders` — Zod input/output schemas, structured JSON responses, bearer-token auth, rate limiting (300 req/min per user, shared store, fails closed).
 - Guardrails in code: veg/Jain/non-veg and allergen blocking (unknown allergen data is treated as unsafe), closed restaurants rejected, cart above ₹2,000 needs an explicit extra confirmation, confirmation ids are single-use, expire in 10 minutes and are bound to user + cart snapshot, prompt-injection stripping from restaurant data, per-user isolation on every query.
-- Deterministic agent: rule-based NLU with multi-turn edits, clarification, refusals with safe alternatives, partial-match disclosure, reorder by restaurant name. An optional OpenAI-compatible LLM can fill parsing gaps only; it never decides safety, price, availability, identity, confirmation or order state and is not required.
+- Deterministic agent: rule-based NLU with multi-turn edits, clarification, refusals with safe alternatives, partial-match disclosure, reorder by restaurant name. When a dish or a restaurant is not on the menu, it says so plainly, lists real safe alternatives, and a following "yes" adds the suggested dish and moves to preview. An optional OpenAI-compatible LLM can fill parsing gaps only; it never decides safety, price, availability, identity, confirmation or order state and is not required.
 - Auth: scrypt password hashes, HttpOnly SameSite=Lax JWT session cookie, email OTP verification (10 min TTL, 5 attempts, 3 sends/email/hour), password reset, Brevo/Resend email drivers (console driver for local dev). Logout bumps `session_version` server-side, so copied session cookies stop working immediately.
 - Evals and tests: 40 scripted intents in-process, Vitest on PGlite and real PostgreSQL, Playwright browser E2E, HTTP smoke, MCP smoke with the official MCP SDK client.
-
-## Screenshots
-
-No screenshot or GIF assets are committed in this repository. The live app and the manual test script in [docs/DEMO.md](docs/DEMO.md) are the visual references.
 
 ## Architecture
 
@@ -181,18 +178,18 @@ npm run db:seed        # seed restaurants/dishes into DATABASE_URL
 
 ## Testing
 
-Latest verification on branch `audit/final-release-closure` (2026-12-27, Node 24, PGlite):
+Latest verification on `main` (2026-12-27, Node 24, PGlite):
 
 | Check | Result |
 |---|---|
 | `npm run typecheck` | Pass, 0 errors |
 | `npm run lint` | Pass, 0 errors, 57 warnings (all `no-explicit-any` in tests and smoke scripts) |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
-| `npm test` (PGlite, no `DATABASE_URL`) | 146 passed, 16 skipped (162 total) |
-| `npm test` with `DATABASE_URL` (real PostgreSQL 16) | passed in CI `verify` job (run 52046019261) |
+| `npm test` (PGlite, no `DATABASE_URL`) | 150 passed, 16 skipped (166 total) |
+| `npm test` with `DATABASE_URL` (real PostgreSQL 16) | passed in CI `verify` job (run 52050244473) |
 | `npm run build` | Pass |
-| Playwright `npx playwright test` (real UI + backend) | 38 passed in CI `e2e` job (run 52046019261) |
-| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, ~54 ms avg, 0 LLM tokens |
+| Playwright `npx playwright test` (real UI + backend) | 38 passed in CI `e2e` job (run 52050244473) |
+| `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, 47 ms avg, 0 LLM tokens, $0 cost |
 | `npm run http:smoke` (local server) | all checks passed |
 | `npm run mcp:smoke` (local server, official SDK client) | 35 passed, 1 skipped (expired-confirmation case needs a short-TTL server) |
 
@@ -204,6 +201,24 @@ Notes:
 - Production checks performed during the audit were read-only (no orders, no user creation, no token creation): `GET /` 200 with security headers, `/api/auth/me` and `/api/orders` 401, `POST /mcp` without auth 401 JSON-RPC `-32001`, `GET /mcp` 405, `/api/test/otp` and `/api/test/expire-otp` 404, invalid eval-token budget 400.
 
 See [docs/TESTING.md](docs/TESTING.md) for the browser scenario list and CI job description.
+
+## Eval results
+
+`npm run eval` runs all 40 sample intents from `data/intents.json` end to end through the real agent, tools, guardrails and database. Each intent gets a fresh user, and the scripted user says "yes" only after a preview. The checks are diet, allergens, budget, ETA, confirmation before ordering, the ₹2,000 re-confirmation, clarification, refusal with alternatives, prompt-injection resistance and per-user safety.
+
+Latest run on 2026-12-27 (Node 24, PGlite):
+
+| Metric | Result |
+|---|---|
+| Intents passed | 40 / 40 (100%) |
+| Constraint violations | 0 |
+| Average tool calls per intent | 3.05 |
+| Average latency per intent | 47 ms |
+| LLM tokens / cost | 0 tokens / $0 |
+
+Cost is $0 because the deployed agent is deterministic and the app runs on free hosting (Vercel Hobby + Neon free tier); no paid API is called. The same script can run against the live URL: `BASE_URL=https://twiggy-genie-opal-three.vercel.app npm run eval`. Raw results are in `evals/results/latest.json`.
+
+This is a deterministic sample of 40 scripted intents, not proof of open-ended reliability.
 
 ## Build and deploy
 

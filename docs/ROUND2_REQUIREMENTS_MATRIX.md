@@ -47,6 +47,7 @@ Columns: Requirement | Implementation | Test | Evidence | Status.
 | Live cart updates | SSE + view_cart | E2E | CI | Verified |
 | Explicit confirmation before place | nlu isAffirmative + backend confirmation | tests/guardrails.test.ts | CI | Verified |
 | Error handling | agent catch | tests/agent.test.ts | CI | Verified |
+| Missing dish or restaurant: plain reply plus real safe alternatives, then "yes" adds the suggestion and reaches preview | `src/agent/index.ts` pending-suggestion state | tests/agent.test.ts | CI verify (run 52050244473) | Verified |
 
 ## M5 — Guardrails
 | Requirement | Implementation | Test | Evidence | Status |

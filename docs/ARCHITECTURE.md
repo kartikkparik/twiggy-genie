@@ -152,7 +152,7 @@ Flow for a new request:
    - missing meal/dessert category in that city → closest safe option within the same budget, disclosed, still preview/confirm
    - otherwise (e.g. cuisine not served in the city) → explain and offer alternatives, no order
 
-Why ask vs act: the agent acts when the request has at least one concrete signal (dish, cuisine, category, restaurant, budget/spice/ETA constraint) and a safe candidate exists; it asks exactly one question when the request is vague ("something nice"), when an edit has no target ("make it two" with an empty cart), when a named restaurant is unknown or closed, or when nothing fits the constraints. It never places an order without a preview and an explicit confirmation.
+Why ask vs act: the agent acts when the request has at least one concrete signal (dish, cuisine, category, restaurant, budget/spice/ETA constraint) and a safe candidate exists; it asks exactly one question when the request is vague ("something nice"), when an edit has no target ("make it two" with an empty cart), when a named restaurant is unknown or closed, or when nothing fits the constraints. It never places an order without a preview and an explicit confirmation. When the named dish or restaurant is not in the dataset, it says plainly that it is not on the menu, lists two to four real safe dishes from the user's city, stores that suggestion in the conversation state, and a following "yes" adds exactly that dish and moves to preview. This path runs for every missing item, not a fixed list.
 
 ### 7.2 Optional LLM enhancement
 
