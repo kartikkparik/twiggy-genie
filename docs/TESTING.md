@@ -25,8 +25,8 @@
 | `npm run eval` | 40/40 intents passed, 0 constraint violations |
 | `npm run http:smoke` | all checks passed |
 | `npm run mcp:smoke` | 35 passed, 1 skipped (expired confirmation) |
-| Playwright (38 scenarios) | run in the CI `e2e` job; not run on this machine (Chromium system libraries missing) |
-| Vitest with real PostgreSQL | run in the CI `verify` job; not run on this machine (no local Postgres) |
+| Playwright (38 scenarios) | 38 passed in CI run [52046019261](https://github.com/kartikkparik/twiggy-genie/actions/runs/52046019261); not run on this machine (Chromium system libraries missing) |
+| Vitest with real PostgreSQL | passed in CI run [52046019261](https://github.com/kartikkparik/twiggy-genie/actions/runs/52046019261) (`verify` job); not run on this machine (no local Postgres) |
 
 The 16 skipped PGlite tests are the suites that need real PostgreSQL: `tests/concurrency.test.ts` (6), `tests/rate-limit-abuse.test.ts` (9) and one auth concurrency case. They run in CI with a Postgres 16 service container, and locally with `DATABASE_URL=postgres://… npm test`.
 

@@ -29,8 +29,8 @@ Inspected the real code on current `main`: `src/` (agent, auth, core commerce, d
 | `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, ~54 ms avg |
 | `npm run http:smoke` (local server) | all checks passed |
 | `npm run mcp:smoke` (local server, official SDK) | 35 passed, 1 skipped |
-| Vitest on real PostgreSQL 16 | run in CI `verify` job |
-| Playwright, 38 scenarios | run in CI `e2e` job |
+| Vitest on real PostgreSQL 16 | passed in CI `verify` job (run 52046019261) |
+| Playwright, 38 scenarios | passed in CI `e2e` job (run 52046019261) |
 
 Skipped, with the reason:
 

@@ -189,9 +189,9 @@ Latest verification on branch `audit/final-release-closure` (2026-12-27, Node 24
 | `npm run lint` | Pass, 0 errors, 57 warnings (all `no-explicit-any` in tests and smoke scripts) |
 | `npm audit` / `npm audit --omit=dev` | 0 vulnerabilities / 0 vulnerabilities |
 | `npm test` (PGlite, no `DATABASE_URL`) | 146 passed, 16 skipped (162 total) |
-| `npm test` with `DATABASE_URL` (real PostgreSQL 16) | run in CI `verify` job; not run on this machine (no local Postgres) |
+| `npm test` with `DATABASE_URL` (real PostgreSQL 16) | passed in CI `verify` job (run 52046019261) |
 | `npm run build` | Pass |
-| Playwright `npx playwright test` (real UI + backend) | 38 scenarios, run in CI `e2e` job |
+| Playwright `npx playwright test` (real UI + backend) | 38 passed in CI `e2e` job (run 52046019261) |
 | `npm run eval` | 40/40 intents, 0 constraint violations, 3.05 avg tool calls, ~54 ms avg, 0 LLM tokens |
 | `npm run http:smoke` (local server) | all checks passed |
 | `npm run mcp:smoke` (local server, official SDK client) | 35 passed, 1 skipped (expired-confirmation case needs a short-TTL server) |
