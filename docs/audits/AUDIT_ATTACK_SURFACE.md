@@ -1,3 +1,5 @@
+> Historical record from the 26 December 2026 audit rounds. Commits, counts and deployment ids in this file are from that day. The current state is in `AUDIT_FINAL_REPORT.md`.
+
 # Audit Attack Surface
 
 Externally reachable or security-sensitive components. Updated for branch `final/round2-complete-security-hardening` (base `3dad700`).

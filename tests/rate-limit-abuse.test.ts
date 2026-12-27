@@ -1,7 +1,7 @@
 // Ensure the shared limiter is enabled before any module reads config.
 process.env.RATE_LIMIT_ENABLED = 'true';
 
-import { describe, expect, it, beforeAll, beforeEach, afterAll } from 'vitest';
+import { describe, expect, it, beforeAll, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { getDb, resetDb } from '@/db';
 import { resetRateLimits, rateLimit } from '@/lib/rate-limit';

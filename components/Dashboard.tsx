@@ -12,6 +12,16 @@ import { IconCart, IconChat, IconReceipt } from './Icons';
 
 type MobileTab = 'genie' | 'cart' | 'orders';
 
+/** Events streamed by POST /api/chat. */
+type ChatEvent =
+  | { type: 'text'; text: string }
+  | { type: 'error'; message: string }
+  | { type: 'tool_call'; name: string; input: Record<string, unknown> }
+  | { type: 'tool_result'; name: string; ok: boolean; summary: string }
+  | { type: 'cart'; cart: Cart }
+  | { type: 'order'; order: Order }
+  | { type: 'done'; conversation_id?: string };
+
 function uid(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -91,8 +101,8 @@ export default function Dashboard({
   /* ------------------------------ Chat ---------------------------------- */
 
   const applyEvent = useCallback(
-    (assistantId: string, event: any) => {
-      if (event.type === 'cart') setCart(event.cart as Cart);
+    (assistantId: string, event: ChatEvent) => {
+      if (event.type === 'cart') setCart(event.cart);
       if (event.type === 'order') void fetchOrders();
       if (event.type === 'done') {
         if (event.conversation_id) setConversationId(event.conversation_id);
@@ -127,7 +137,7 @@ export default function Dashboard({
               return { ...m, trace };
             }
             case 'cart': {
-              const nextCart = event.cart as Cart;
+              const nextCart = event.cart;
               let trace = m.trace;
               let dishes = m.dishes ?? [];
               let preview = m.preview;
@@ -173,7 +183,7 @@ export default function Dashboard({
               return { ...m, trace, dishes, preview };
             }
             case 'order': {
-              const order = event.order as Order;
+              const order = event.order;
               const orderTrace = [...m.trace]
                 .reverse()
                 .find(

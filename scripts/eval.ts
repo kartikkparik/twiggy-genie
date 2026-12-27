@@ -105,7 +105,7 @@ async function runInProcess(db: Db, intent: Intent): Promise<IntentOutcome> {
     flags = { ...flags, ...turn2.flags };
 
     let turn3Flags = turn2.flags;
-    let turn3Conv = turn2.conversation_id;
+    const turn3Conv = turn2.conversation_id;
     if (turn2.flags.needs_confirmation && turn2.flags.over_limit_asked && !turn2.flags.placed_order) {
       askedAgainAbove2000 = true;
       const turn3 = await runAgentTurn({ db, userId: user.user_id, message: 'yes', conversationId: turn3Conv });
@@ -144,7 +144,7 @@ async function runInProcess(db: Db, intent: Intent): Promise<IntentOutcome> {
 
 interface LiveChatEvent {
   type: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 function parseSse(raw: string): LiveChatEvent[] {

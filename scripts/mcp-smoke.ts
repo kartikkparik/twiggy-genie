@@ -91,7 +91,6 @@ async function main() {
   check('POST /api/eval/token returns a token', typeof userA.token === 'string' && userA.token.length > 20);
 
   const userB = await evalToken({ diet: 'nonveg', allergens: [], city: 'Mumbai', budget: 800 });
-  const userC = await evalToken({ diet: 'nonveg', allergens: [], city: 'Mumbai', budget: 800 });
   const userBig = await evalToken({ diet: 'veg', allergens: [], city: 'Pune', budget: 500 });
 
   const clientA = await connect(userA.token);

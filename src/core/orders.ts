@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Db } from '@/db';
 import { config } from '@/lib/config';
 import { ToolError } from '@/lib/errors';
-import { checkDish } from '@/lib/guardrails';
+import { checkDish, GuardSubject } from '@/lib/guardrails';
 import { round2 } from '@/lib/money';
 import { rateLimit } from '@/lib/rate-limit';
 import { cartHash, clearCart, getCartView, CartView } from './cart';
@@ -232,7 +232,7 @@ export async function placeOrder(db: Db, userId: string, input: PlaceOrderInput)
           price: number;
         }>('SELECT id, name, veg_type, jain_friendly, allergens, price FROM dishes WHERE id = $1', [item.dish_id]);
         if (!dish) throw new ToolError('NOT_FOUND', `Dish ${item.dish_id} was not found.`);
-        const guard = checkDish(dish as any, profile);
+        const guard = checkDish(dish as GuardSubject, profile);
         if (!guard.ok) throw new ToolError(guard.code!, guard.reason!);
         if (round2(Number(dish.price)) !== round2(item.unit_price)) {
           throw new ToolError(

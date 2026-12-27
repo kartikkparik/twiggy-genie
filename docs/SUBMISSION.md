@@ -90,18 +90,21 @@ Next.js 15 App Router + React 19 + TypeScript 6 on Node.js. PostgreSQL via pg on
 
 ### Verified numbers
 
-Verified on branch `audit/final-comprehensive-release` on 26 December 2026 (Node 24, local PostgreSQL 16, Chromium 158 via Playwright):
+Verified on branch `audit/final-release-closure` on 27 December 2026 (Node 24, PGlite locally, real PostgreSQL 16 and Chromium in CI):
 
 ```text
 - TypeScript: npm run typecheck passes, 0 errors.
-- Lint: npm run lint passes, 0 errors, 67 warnings.
+- Lint: npm run lint passes, 0 errors, 57 warnings (all no-explicit-any in tests and smoke scripts).
 - Dependency audit: npm audit and npm audit --omit=dev report 0 vulnerabilities.
-- Unit/integration tests (Vitest, in-memory PGlite): 132 passed, 16 skipped, 148 total (the skipped suites require real PostgreSQL).
-- Unit/integration tests (Vitest, real PostgreSQL 16): 148 passed, 0 skipped — includes concurrent idempotency, duplicate placement, rate-limit abuse and cross-user isolation.
+- Unit/integration tests (Vitest, in-memory PGlite): 146 passed, 16 skipped, 162 total (the skipped suites require real PostgreSQL).
+- Unit/integration tests (Vitest, real PostgreSQL 16): passed in the CI verify job (run 52046019261), includes concurrent idempotency, duplicate placement, rate-limit abuse and cross-user isolation.
 - Production build: npm run build passes.
-- Browser E2E (Playwright, real UI + real backend + PostgreSQL 16): 38 passed, 0 failed.
-- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~104 ms average latency, 0 LLM tokens, $0 cost.
+- Browser E2E (Playwright, real UI + real backend): 38 passed in the CI e2e job (run 52046019261).
+- MCP smoke with the official SDK client (local server): 35 checks passed, 1 skipped (expired-confirmation case needs a short-TTL server).
+- HTTP smoke (local server): all auth, chat, cart, order and isolation checks passed.
+- Eval (in-process, 40 scripted intents): 40/40 passed, 0 constraint violations, 3.05 average tool calls per intent, ~54 ms average latency, 0 LLM tokens, $0 cost.
 - Production read-only probes: GET / 200 with security headers; /api/auth/me and /api/orders 401; POST /mcp without auth 401 JSON-RPC -32001; GET /mcp 405; /api/test/otp and /api/test/expire-otp 404.
+- Production deployment: Vercel deployment dpl_3MT5TELVe8BZNdKu4RCVSHMJ4f4g, state READY, built from main commit 8617f54, served on twiggy-genie-opal-three.vercel.app.
 ```
 
 MCP compatibility: the MCP server was exercised with the official `@modelcontextprotocol/sdk` client (local HTTP smoke: initialize, tool discovery, schemas, all 9 tools, auth failures, invalid input, error responses, cross-user isolation, repeated calls). Claude, ChatGPT, Cursor, Gemini and MCP Inspector were not individually tested.

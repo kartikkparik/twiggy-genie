@@ -2,7 +2,6 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { userIdFromApiToken } from '@/core/users';
 import { getDb } from '@/db';
 import { createMcpServer } from '@/mcp/server';
-import { config } from '@/lib/config';
 import { readCappedBody } from '@/lib/http';
 import { rateLimit } from '@/lib/rate-limit';
 
